@@ -87,8 +87,8 @@ Setup keeps every file it replaces, leaves your games and saves alone, and can t
 
 ## Good to know
 
-- Some games can't be paused.
-- You can pause and resume homebrew, but it closes when you start another game.
+- Every game tested so far can be paused, but not every game has been tested.
+- Homebrew and DSi games close when you start another game. Porchlight asks first.
 - A paused game can stop working after an update, so save and close your games before you update.
 - Porchlight includes no games, and no artwork, music or video from games.
 
