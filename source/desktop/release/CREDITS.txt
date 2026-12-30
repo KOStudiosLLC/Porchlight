@@ -1,4 +1,4 @@
-Porchlight 0.3 beta 1
+Porchlight 0.3 beta 2
 Published by KO Studios
 
 Porchlight is an independent modification of TWiLight Menu++ and
@@ -8,6 +8,12 @@ The upstream projects and Nintendo do not provide support for Porchlight.
 Claude and Codex helped with implementation and testing under human direction.
 
 The manual uses pages from DS-Homebrew's twilight-manual.
+<!--maker-->
+Previews are recorded with a changed version of melonDS by Arisotura and
+the melonDS team, who do not provide support for Porchlight either.
+<!--/maker-->
+The Windows, Mac and Linux programs also contain Python, NumPy, Pillow with
+FreeType, LZ4, and PDFium through pypdfium2. The Python download does not.
 Game descriptions come from Wikipedia contributors under CC BY-SA 4.0.
 Other game information comes from Wikidata and Universal-DB.
 See kit/files/library-credits.md for article links, authors and data credits.

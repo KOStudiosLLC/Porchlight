@@ -1703,7 +1703,7 @@ void d2Backdrop() { if (slideOn) slideEntry0 = backdrop; else BG_PALETTE[0] = ba
 #elif defined(HOME_GUEST)
 void d2Backdrop() { BG_PALETTE[0] = backdrop; }
 #elif QUICK_SWAP
-void d2Backdrop() { const u16 is = homePaperFirst(0, backdrop); if (slideOn) slideEntry0 = is; else BG_PALETTE[0] = is; }
+void d2Backdrop() { const u16 is = themeCircleFirst(0, homePaperFirst(0, backdrop)); if (slideOn) slideEntry0 = is; else BG_PALETTE[0] = is; }
 #else
 void d2Backdrop() { BG_PALETTE[0] = themeCircleFirst(0, homePaperFirst(0, backdrop)); }
 #endif

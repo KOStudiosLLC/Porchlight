@@ -1,8 +1,8 @@
-# Porchlight 0.3 beta 1
+# Porchlight 0.3 beta 2
 
 Published by KO Studios
 
-This folder is the complete source of Porchlight 0.3-beta1, a home menu for the Nintendo DSi, and of its installer.
+This folder is the complete source of Porchlight 0.3-beta2, a home menu for the Nintendo DSi, and of its installer.
 
 | Folder | What | Stands on |
 |---|---|---|
@@ -12,11 +12,12 @@ This folder is the complete source of Porchlight 0.3-beta1, a home menu for the 
 | `boot-helper` | a small start program from TWiLight Menu++, with its source | the same |
 | `installer` | puts Porchlight on a card and takes it off | our own |
 | `desktop` | Setup, its launchers, guide and packaging tools | our own |
+| `maker` | records previews from a person's own games; the whole source of its recorder is in `maker/recorder` | melonDS 1.1 by Arisotura and the melonDS team, changed |
 | `start` | the porch with the lamp, shown when the console starts: its scene, the tools that pack it into `menu/booter`, and the shared code that program stands on | scene and tools our own; `start/universal` is TWiLight Menu++, commit `d3078436b`, 15 August 2026 |
 | `word-sounds` | makes the menu's small sounds (`fxvocab-P.bin`) from numbers | our own |
 | `facts` | facts about games, and who wrote them (`library-credits.md`) | Wikidata, Wikipedia, Universal-DB |
 
-Porchlight is a **changed version** of those two programs. It is not made, checked or supported by their makers. Their credits
+Porchlight is a **changed version** of TWiLight Menu++ and nds-bootstrap, and its preview recorder is a changed melonDS. It is not made, checked or supported by their makers. Their credits
 stand in `menu/UPSTREAM-README.md` and `loader/UPSTREAM-README.md`. What we changed, and when: `CHANGES.md`.
 Claude and Codex helped with implementation and testing under human direction.
 
@@ -25,9 +26,10 @@ Claude and Codex helped with implementation and testing under human direction.
 needs. The version of the official TWiLight Menu++ is named in `installer/make_kit.py`.
 
 To assemble Setup with Python 3.9 or newer, start in this folder and run
-`python3 desktop/release/make_program.py NEW_FOLDER KIT_FOLDER OFFICIAL_FOLDER .`
+`python3 desktop/release/make_program.py NEW_FOLDER KIT_FOLDER OFFICIAL_FOLDER . --maker maker`
 Use the kit built above and the unpacked official release. Setup checks the kit and copies the guide and licence texts.
-To bundle Python on a supported computer, see `desktop/release/pack_program.py`.
+The three recorders come from `maker/recorder/build.sh`, once for each system. Without `--maker maker` they are not needed, and Setup records no previews.
+To bundle Python on a supported computer, see `desktop/release/pack_program.py`. It takes PyInstaller, NumPy, Pillow, lz4 and pypdfium2 from the folder you name.
 
 ## Version history
 Keep the newest entry first in `versions.txt`. The first heading must use the version in `VERSION` and the date of that build. The build checks the text and produces `gameinfo/versions.bin`.

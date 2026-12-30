@@ -63,8 +63,8 @@ int main(int, char **argv) {
         memcpy(was, tex().hostStage, sizeof was); const bool plain = casePlain() && comes == Comes::No && scale == 4096 && exteriorRasterValid, ran0 = sweepRoom || coverRuns > 0;
         ++vblankCount; if (!tex().together) tex().waits = false;
         if (clock && t % (how == 7 ? 10 : how == 6 ? 4 : 1) == 0) { tex()._caseStageHeld = false; tex()._caseTaken[0] = 0; tex()._caseTaken[1] = 5; } gameCaseCoverVBlank();   // (a theme's tall clock)
-        if (t == 40) { clock = how >= 6; ms().cursorPosition[0] = 5; gameCaseLeaveNow(); gameCaseLeave(true, 1); boxArtLoaded = false; }
-        if (t == 49) { gameCaseFromFile(); boxArtLoaded = true; }
+        if (t == 18) { clock = how >= 6; ms().cursorPosition[0] = 5; gameCaseLeaveNow(); gameCaseLeave(true, 1); boxArtLoaded = false; }
+        if (t == 27) { gameCaseFromFile(); boxArtLoaded = true; }
         if (stop && !stopped && sweepRoom && sweeps.at == stop) {
             stopped = true;
             if (how == 4) busy = 20;                               // the menu does not come by for that long
@@ -77,10 +77,10 @@ int main(int, char **argv) {
         }
         const int closes = tex().closes, draws = tex().draws; const CaseBody::Pose stood = bodyDrawn;
         if (busy) --busy; else if (t % each == 0) gameCaseTick();
-        if (t > 49 && comes == Comes::No && scale == 4096 && tex().closes != closes && !memcmp(&stood, &bodyDrawn, sizeof stood)) ++again;      // drawn anew, just as it stood
-        if (t > 49 && comes == Comes::No && scale == 4096 && climbs == Climb && tex().draws != draws) ++old;
+        if (t > 27 && comes == Comes::No && scale == 4096 && tex().closes != closes && !memcmp(&stood, &bodyDrawn, sizeof stood)) ++again;      // drawn anew, just as it stood
+        if (t > 27 && comes == Comes::No && scale == 4096 && climbs == Climb && tex().draws != draws) ++old;
         if (clock && !sweepRoom && coverRuns > 0) taken = 100;           // the refresh has lost it: from here on it would be drawn anew
-        if (t <= 49 || !plain) continue;
+        if (t <= 27 || !plain) continue;
         const int d = apart(was, tex().hostStage, of); const bool runs = sweepRoom || coverRuns > 0;
         if (ran0 || runs) { most = std::max(most, d); ran = true; if (memcmp(was, tex().hostStage, sizeof was)) { if (!pictures++) first = t; refreshes = t - first + 1; } }
         if (ran && !runs && coverRuns < 0 && end < 0) { anew(fresh); end = 0; for (int y = 0; y < Height; ++y) for (int x = CaseStage::span0[y]; x < CaseStage::span1[y]; ++x) end += fresh[(y + 20) * 256 + x] != tex().hostStage[(y + 20) * 256 + x]; }

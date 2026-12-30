@@ -11,7 +11,7 @@ CARD is the card's top folder, the one with "_nds" in it; without it the cards i
 for a game that has none. It never changes a game, and never a file that it did not make itself or that was changed since: those
 are yours. What it made is listed in _nds/TWiLightMenu/helper/made.json.
 Box art needs the internet and is fetched only after you say yes. Previews are recorded on this computer from your own game file."""
-import argparse, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
+import argparse, hashlib, importlib.util, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / 'library')]
@@ -68,7 +68,7 @@ class Game:
     def __init__(self, card, row, word):
         self.file, self.path, self.damaged, self.word = row['file'], card / row['path'], bool(row.get('damaged')), word
         self.stem = stem(self.file); self.dsi_only = row.get('unit') == 3; self.id = row.get('id', '')
-        apart = '%s-%04X' % (self.id, row.get('header_crc', 0))
+        self.apart = apart = '%s-%04X' % (self.id, row.get('header_crc', 0))
         self.sum = '~%04X-%d' % (row.get('header_crc', 0), row['size'])                 # homebrew has no ID: known again by this
         self.key = {'own': self.id, 'copy': apart, 'other': apart}.get(word)             # what its own things are kept under
         self.finds = {'own': [self.id], 'copy': [apart, self.id], 'other': [apart]}.get(word, [])   # and what it is given
@@ -123,13 +123,13 @@ def follow(menu, made, games):
     for name, (_, _, owner) in sorted(made.files.items()):
         old = Path(name).parent.name if name.startswith('preview/') else stem(Path(name).name)
         if owner not in now or old.lower() in stems or not made.ours(name): continue
-        g = now[owner][0]; new = name_for(name.split('/')[0], g.stem)
+        g = now[owner][0]; new = name_for(name.split('/')[0], g.stem, Path(name).name)
         try:
             if made.put(new, (menu / name).read_bytes(), owner): made.drop(name); moved += name.startswith('preview/')
         except OSError as e: passed(menu, g, e)
     if moved: print('%s followed its new file name.' % many(moved, 'preview'))
 
-def name_for(kind, name): return 'preview/%s/%s/clip.pv' % (bucket(name), name) if kind == 'preview' else 'gamesfx/%s/%s.wav' % (bucket(name), name)
+def name_for(kind, name, file='clip.pv'): return 'preview/%s/%s/%s' % (bucket(name), name, file) if kind == 'preview' else 'gamesfx/%s/%s.wav' % (bucket(name), name)
 
 def tidy(menu, made, games, ask):
     here = set().union(*(g.uses for g in games)) if games else set()
@@ -164,31 +164,49 @@ class Studio:
     """Recordings wait in a folder on this computer until somebody has looked at them, so none is made twice."""
     def __init__(self, folder, maker, more): self.folder, self.maker, self.more = folder, maker, more
     def at(self, g, seed, anyway): return self.folder / ('%s-%d%s' % (hashlib.sha256(('%s %s' % (g.owner, g.file)).encode('utf-8')).hexdigest()[:16], seed, 'a' if anyway else ''))
+    def ready(self, g, seed, anyway=False): return (self.at(g, seed, anyway) / 'done.json').exists()
     def record(self, g, seed, anyway):
-        """(code, words): the maker's own exit code. 0: look.png, clip.pv and sound.wav lie in at()."""
+        """(code, words): the maker's own exit code. 0: look.png, clip.pv and sound.wav lie in at(), and "doubtful" is said of a likely poor one. 0 or 2: the
+        title as a standing picture too, title.bin and title.png, when the maker found one."""
         to = self.at(g, seed, anyway); done = to / 'done.json'
         if done.exists(): return tuple(json.loads(done.read_text('utf-8')))
         to.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='recording-', dir=self.folder) as t:
-            r = subprocess.run([sys.executable, *(['--make-preview'] if getattr(sys, 'frozen', False) else [str(self.maker)]), str(g.path), t, '--seed', str(seed), '--sheet', str(to / 'look.png')] + ['--anyway'] * anyway + self.more, stdin=subprocess.DEVNULL, capture_output=True, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8'))
-            words = (r.stderr.strip() or r.stdout.strip() or 'no word').splitlines()[-1]
-            if r.returncode == 0:
+            code, said, wrong = self.run([sys.executable, *(['--make-preview'] if getattr(sys, 'frozen', False) else [str(self.maker)]), str(g.path), t, '--seed', str(seed), '--sheet', str(to / 'look.png'), '--still', str(Path(t) / 'title')] + ['--anyway'] * anyway + self.more, t)
+            words = 'doubtful' if code == 0 and 'doubtful' in said.split('\n') else (wrong.strip() or said.strip() or 'no word').splitlines()[-1]
+            if code == 0:
                 clips, sounds = list(Path(t).glob('preview/*/*/clip.pv')), [p for p in Path(t).glob('gamesfx/*/*.wav') if p.name[:2] != '._']
                 if len(clips) != 1 or len(sounds) != 1 or clips[0].read_bytes()[:4] != b'TWPV' or not (to / 'look.png').is_file(): self.forget(g, seed, anyway); return 1, 'the recording is incomplete'
                 os.replace(clips[0], to / 'clip.pv'); os.replace(sounds[0], to / 'sound.wav')
-            elif r.returncode not in (2, 3): self.forget(g, seed, anyway); return 1, words   # the next run tries again
-        done.write_text(json.dumps([r.returncode, words]), 'utf-8'); return r.returncode, words
+            elif code != 2: self.forget(g, seed, anyway); return 1, words   # the next run tries again
+            for n in ('0.png', '0.bin'):
+                if (Path(t) / 'title' / n).is_file(): os.replace(Path(t) / 'title' / n, to / ('title' + n[1:]))
+        done.write_text(json.dumps([code, words]), 'utf-8'); return code, words
+    def run(self, command, folder):
+        """(code, what it said, what it complained about). What it keeps meanwhile lies in the folder, so nothing is left when it is stopped."""
+        p = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, encoding='utf-8', errors='replace', env=dict(os.environ, PYTHONUTF8='1', PYTHONIOENCODING='utf-8', TMPDIR=folder, TEMP=folder, TMP=folder))
+        try: said, wrong = p.communicate(); return p.returncode, said, wrong
+        except BaseException:
+            try: p.wait(5)                                                 # Ctrl+C reaches it as well, and it closes its files by itself
+            except subprocess.TimeoutExpired: p.kill(); p.wait()
+            raise
+    def clear(self):
+        """What a run left that was cut off: the window closed, the computer off."""
+        for p in self.folder.glob('recording-*') if self.folder.is_dir() else ():
+            if time.time() - p.stat().st_mtime > 86400: shutil.rmtree(p, ignore_errors=True)
     def forget(self, g, seed, anyway):
         to = self.at(g, seed, anyway)
-        for n in ('done.json', 'clip.pv', 'sound.wav', 'look.png'): (to / n).unlink(missing_ok=True)
-        if to.exists(): to.rmdir()
+        try:
+            for n in ('done.json', 'clip.pv', 'sound.wav', 'look.png', 'title.bin', 'title.png'): (to / n).unlink(missing_ok=True)
+            if to.exists(): to.rmdir()
+        except OSError: pass                                               # a picture that is still open elsewhere: without done.json the rest counts for nothing
     def settled(self, g, seed):
         for n in range(1, seed + 1): self.forget(g, n, False); self.forget(g, n, True)
-    def turned_down(self, g, seed, menus):
+    def turned_down(self, g, seed, poor):
         """Another one is wanted: only the word of it stays, so that a later run does not offer this one again."""
-        self.forget(g, seed, True); self.forget(g, seed, False); to = self.at(g, seed, False); to.mkdir(); (to / 'done.json').write_text(json.dumps([-1, menus]), 'utf-8')
+        self.forget(g, seed, True); self.forget(g, seed, False); to = self.at(g, seed, False); to.mkdir(exist_ok=True); (to / 'done.json').write_text(json.dumps([-1, poor]), 'utf-8')
     def first(self, g):
-        """(the seed to go on with, how many before it showed mostly menus)"""
+        """(the seed to go on with, how many before it had too little in them)"""
         seed, plain = 1, 0
         while (f := self.at(g, seed, False) / 'done.json').exists() and (d := json.loads(f.read_text('utf-8')))[0] == -1: seed += 1; plain += d[1]
         return seed, plain
@@ -201,39 +219,64 @@ def show(picture, viewer):
     elif os.name == 'nt': os.startfile(picture)
     else: subprocess.run(['xdg-open', str(picture)])
 
+def how_many(n):
+    print('How many now? Type a number, or press Enter for all %d. The others can wait for another day.' % n, flush=True)
+    while True:
+        try: said = input('> ').strip()
+        except EOFError: raise Stop() from None
+        if not said or said.isdigit() and int(said): return min(n, int(said or n))
+        print('A number, please, or just Enter for all.', flush=True)
+
 def previews(menu, made, games, studio, viewer):
-    print('\nPreviews: %s. This computer plays each game by itself for one to four minutes and picks ten seconds.\nYou can leave meanwhile; afterwards you choose what to keep. Nothing goes to the card before that.' % (many(len(games), 'game has', 'games have') + ' none'))
-    if not yes('Record them?'): return
-    todo = [(g, seed, False, plain) for g in sorted(games, key=lambda g: g.stem.lower()) for seed, plain in [studio.first(g)]]; kept = 0
+    todo = [(g, seed, False, plain) for g in sorted(games, key=lambda g: g.stem.lower()) for seed, plain in [studio.first(g)]]; kept = 0; studio.clear()
+    seen = [t for t in todo if studio.ready(t[0], t[1])]; new = [t for t in todo if t not in seen]
+    if seen: print('\nPreviews: %s from last time. Nothing is on the card yet.' % many(len(seen), 'recording is waiting', 'recordings are waiting')); kept += look_through(menu, made, seen, studio, viewer)
+    if new:
+        print('\nPreviews: %s none. This computer can play each game by itself, without a window, and pick ten seconds with sound.\nThat takes about ten minutes a game. Leave the computer on and this window open. Afterwards you see every one and\nchoose what to keep. Nothing goes on the card before that. Ctrl+C stops; finished recordings are kept for next time.' % many(len(new), 'game has', 'games have'))
+        if yes('Record them?'): kept += look_through(menu, made, new[:how_many(len(new))] if len(new) > 3 else new, studio, viewer)
+        elif not seen: return
+    print('\n%s added.' % many(kept, 'preview'))
+
+def look_through(menu, made, todo, studio, viewer):
+    """Records what is not recorded yet, then shows each and asks. Gives how many went on the card."""
+    kept = 0
     while todo:
         ready = []; again = []
         for n, (g, seed, anyway, plain) in enumerate(todo, 1):
-            print('  %d of %d: %s' % (n, len(todo), g.stem), flush=True); ready.append((g, seed, anyway, plain) + studio.record(g, seed, anyway))
-            if ready[-1][4] not in (0, 2, 3): print('    It could not be recorded: %s' % ready[-1][5], flush=True)   # said at once: a run left alone may stop before the end
+            if not studio.ready(g, seed, anyway): print('  Recording %d of %d: %s' % (n, len(todo), g.stem), flush=True)
+            ready.append((g, seed, anyway, plain) + tuple(studio.record(g, seed, anyway)))
+            if ready[-1][4] not in (0, 2): print('    It could not be recorded: %s' % ready[-1][5], flush=True)   # said at once: a run left alone may stop before the end
         for g, seed, anyway, plain, code, words in ready:
+            at = studio.at(g, seed, anyway); name = g.key or g.stem; poor = code == 2 or anyway or words == 'doubtful'
             print('\n' + g.stem)
+            if code not in (0, 2): print('    It could not be recorded.'); continue
+            title = dict(title='Title picture only') if poor and (at / 'title.bin').is_file() and (at / 'title.png').is_file() else {}
             if code == 0:
-                show(studio.at(g, seed, anyway) / 'look.png', viewer)
-                said = choose('Keep this one? It should show the game being played, not menus.', keep='Keep', again='Try again', none='No preview', later='Ask me later', quit='Stop')
-            elif code in (2, 3):
-                print('    ' + ('The recording showed mostly menus.' if code == 3 else 'The recording found too little that moves.')); plain += code == 3
-                said = choose('What now?', again='Try again', **({'show': 'Show it anyway'} if plain >= 2 else {}), none='No preview', later='Ask me later', quit='Stop')
-            else: print('    It could not be recorded.'); continue
+                show(at / 'look.png', viewer)
+                if words == 'doubtful': print('    This may not be a good one. Look closely.')
+                ask = 'Keep this one? It should show the game being played, not menus.'; ways = dict(keep='Keep', **title, again='Try again', none='No preview', later='Ask me later', quit='Stop')
+            else:
+                print('    Not enough happened for a good preview.'); plain += 1
+                ask = 'What now?'; ways = dict(again='Try again', **title, **({'show': 'Show it anyway'} if plain >= 2 else {}), none='No preview', later='Ask me later', quit='Stop')
+            while (said := choose(ask, **ways)) == 'title':
+                show(at / 'title.png', viewer)
+                if yes('Use this picture? It stands still and has no sound.'): break
             if said == 'quit': raise Stop()
             if said == 'later': continue
-            if said == 'keep':
-                at = studio.at(g, seed, anyway); name = g.key or g.stem
-                try:
+            try:
+                if said == 'title' and made.put(name_for('preview', name, '0.bin'), (at / 'title.bin').read_bytes(), g.owner): kept += 1; print('    On the card.')
+                if said == 'keep':
                     theirs = [n for n in (name_for('gamesfx', x) for x in [g.stem] + g.finds) if (menu / n).exists() and not made.ours(n)]   # the menu would play that one
                     sound = not theirs and made.put(name_for('gamesfx', name), (at / 'sound.wav').read_bytes(), g.owner)
                     if made.put(name_for('preview', name), (at / 'clip.pv').read_bytes(), g.owner): kept += 1; print('    On the card%s.' % ('' if sound else '; the sound that was there stays'))
-                except OSError as e: passed(menu, g, e); continue
+            except OSError as e: passed(menu, g, e); continue
             if said == 'none': made.no_preview.add(g.owner); made.save()
             if said == 'show': again.append((g, seed, True, plain))
-            elif said == 'again': studio.turned_down(g, seed, anyway or code == 3); again.append((g, seed + 1, False, plain))
+            elif said == 'again': studio.turned_down(g, seed, anyway or code == 2); again.append((g, seed + 1, False, plain))
             else: studio.settled(g, seed)
         todo = again
-    print('\n%s added.' % many(kept, 'preview'))
+        if todo: print()
+    return kept
 
 def options(words=None):
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('card', nargs='?', default='')
@@ -241,6 +284,19 @@ def options(words=None):
     a.add_argument('--maker', type=Path, help='dsclip.py, when it is not in the folder "maker" beside this program'); a.add_argument('--recorder', type=Path, help="the maker's recorder, when it is not beside it")
     a.add_argument('--work', type=Path, default=Path.home() / '.ds-menu-helper', help='where recordings wait on this computer'); a.add_argument('--viewer', default='', help='a program that shows a picture; "none" only prints where it is')
     a.add_argument('--art-site', help=argparse.SUPPRESS); a.add_argument('--art-wait', type=float, default=4, help=argparse.SUPPRESS); return a.parse_args(words)
+
+def fronts(card, games):
+    """The box fronts the menu shows at once (covers.py). Nothing here is worth stopping for: without them the menu makes its own, one by one."""
+    import covers; live = sys.stdout.isatty(); told = []
+    def tell(n, of):
+        if n == 0 and of > 20: told.append(1); print('\nGetting %s ready for the menu. This takes a minute or two.' % many(of, 'box', 'boxes'), flush=True)
+        elif live and told and n % 5 == 0: print('\r  %d of %d' % (n, of), end='', flush=True)
+    try: n = covers.update(card, games, tell)
+    except (Fail, OSError) as e:
+        if not Path(card).is_dir(): raise
+        print('\nThe box fronts could not be prepared (%s). The menu makes them by itself.' % e); return
+    if live and told: print('\r' + ' ' * 20 + '\r', end='')
+    if n: print('%s will show at once in the menu.' % many(n, 'box', 'boxes'))
 
 def pick():
     """The card somebody means, out of those in this computer."""
@@ -281,12 +337,19 @@ def look_after(o):
     tidy(menu, made, games, o.tidy)
     want = [g for g in bare + cover if g.word == 'own' and g.id not in made.no_art]
     if want and importlib.util.find_spec(ART): box_art(menu, made, want, o.art_site, o.art_wait)
+    fronts(o.card, games)
     want = [g for g in whole if not g.preview(menu) and not g.dsi_only and g.owner not in made.no_preview]
     maker = o.maker or next((p for p in (HERE / 'maker/dsclip.py', HERE / 'dsclip.py') if p.exists()), None)
+    parts = [] if o.maker or getattr(sys, 'frozen', False) else [n for n, m in (('numpy', 'numpy'), ('Pillow', 'PIL'), ('lz4', 'lz4')) if not importlib.util.find_spec(m)]
     if want and maker is None: print('\nPreviews: the preview maker is not here (the folder "maker" beside this program), so none can be recorded.')
+    elif want and parts: print('\nPreviews: %s none. To record some, Python needs %s, free of charge. Type this in a terminal, then start again:\n    %s -m pip install %s' % (many(len(want), 'game has', 'games have'), many(len(parts), 'more part', 'more parts'), 'py -3' if os.name == 'nt' else 'python3', ' '.join(parts)))
     elif want:
         ENDED = ' What you kept is on the card; recordings nobody looked at yet are used next time.'
         previews(menu, made, list({g.owner: g for g in want}.values()), Studio(o.work, maker, ['--recorder', str(o.recorder)] if o.recorder else []), o.viewer)
+    if any(g.key for g in whole):
+        parts = [n for n, m in (('numpy', 'numpy'), ('Pillow', 'PIL')) if not importlib.util.find_spec(m)]
+        if parts: print('\nManuals: Setup can put a manual into a game\'s box. For that Python needs %s, free of charge. Type this in a terminal, then start again:\n    %s -m pip install numpy Pillow pypdfium2' % (many(len(parts), 'more part', 'more parts'), 'py' if os.name == 'nt' else 'python3'))
+        elif yes('\nManuals: put a manual into the box of one of your games?'): import manuals; manuals.ask(menu, made, games, o.viewer, o.work, sys.modules[__name__])
     print('\nDone. Eject the card before you take it out.')
 
 def run(what):

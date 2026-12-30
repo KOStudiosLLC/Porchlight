@@ -275,6 +275,11 @@ bool NavArtwork::both(int slot) {
 
 bool navGameGuessed() { return guessed; }
 
+bool navGameWithoutArt(int slot, const char *key) {
+	const std::string file = navSlotFile(slot);
+	return *key && !file.empty() && file.size() < 60 && navSlotBeside(slot, NavBeside::Cover).empty() && !lies(key, Kept::Case, false) && !lies(key, Kept::Cover, false) && !lies(file.c_str(), Kept::Cover, false);
+}
+
 bool navCoverMayBeEnglish(int slot) {
 	if (slot < 0 || slot >= 40 || bnrRomType[slot] || isHomebrew[slot] || !idUsable(gameTid[slot]) || NavArtwork::original(gameTid[slot], headerCRC[slot])) return false;
 	for (const bool apart : {false, true}) {

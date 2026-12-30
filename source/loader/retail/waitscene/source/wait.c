@@ -341,7 +341,7 @@ static void expect(int frames, int after)
     if (W.stands == 2) { W.leapt = after; after = 0; W.waited = W.t; }
     if (W.stands) frames = (frames & 0x3FFF);                  /* until the picture stands: the handful is up by then */
     else W.gone = 0;                                           /* Home does not come after all: the last handful lands here */
-    if (!W.called) W.pace = W.stands ? 16 : least(most((NEEDS - W.t) * 16 / most(frames, 1), 16), 32);          /* a loading that is over before the scene could be: the same scene, up to twice as quick; settled before the first bead jumps */
+    if (!W.landed) { W.pace = W.stands ? 16 : least(most((NEEDS - W.t) * 16 / most(frames, 1), 16), 32); if (W.next) W.hurry = W.pace > 16; }          /* a loading that is over before the scene could be: the same scene, up to twice as quick; settled before the first bead jumps */
     W.goal = W.t + frames * W.pace / 16; W.after = after * W.pace / 16; W.over = 0;
 }
 static int since(int i) { return (W.t - WHEN(i)) & 0xFF; }  /* a bead that has jumped: how long ago */
@@ -354,7 +354,7 @@ static void call(int dt)
     const int end = W.stands ? W.n - W.up <= MANY ? CROUCH - 3 + LIFTS(W.n - W.up) + UPWARD : 16 : W.hurry ? 36 : 2 * BEAT + SHINE + LEAP; int k, sum = 0, left, want;
     if (W.goal < W.t + W.after) { W.goal = W.t + W.after; W.over += dt; }       /* later than said: the longer already, the longer it may still be */
     if (W.t < W.ground + 2 + POUR + 8 + FALL - CROUCH) return;                  /* all have come down first */
-    if (!W.next && !W.called) W.hurry = !W.stands && W.goal - W.t < 170;
+    if (!W.next) W.hurry = !W.stands && W.goal - W.t < 170;
     left = W.goal - W.t - end + W.over;
     if (!W.gone && W.stands && (left <= 0 || W.stands == 2)) {                  /* the last handful, and whatever is left with it; none at all if nobody had said that Home comes */
         W.first = W.last = W.called = W.up; W.due = W.n; W.next = W.parts + 1; W.gone = 1; W.from = W.t + (W.n - W.last <= MANY ? CROUCH - 3 : 1); W.handAt = W.from + LIFTS(W.n - W.last) + UPWARD;

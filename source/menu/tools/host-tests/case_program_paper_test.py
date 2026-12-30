@@ -33,6 +33,7 @@ sb.csp.DRAWN = {a: b.replace('if (!hostDrawn(s)', 'if (!hostDrawn(s) || (left[s]
 sb.MAIN = r'''
 #ifdef HOME_GUEST
 static bool hostHeld = false; bool homeMenuPausedSelection() { return hostHeld && CURPOS == 6; }
+bool homeMenuHeldBox() { return false; }   // the held game has its picture
 void homeEndingAheadDrop() {}
 bool navInputRuns() { return false; }
 #endif
@@ -84,7 +85,7 @@ ASKED = "    if (gamePreviewSuppressCover()) return soon;\n"
 LATE = " || (!soon && strcmp(bareKey, id))"
 CLAIM = next(l for l in sb.csp.SOURCE.splitlines(True) if l.lstrip().startswith("tex().stageClaim();") and "a folder was opened" in l)
 START = "upGround = tex().gameCaseBackdropReady();"
-HELD = "    if (homeMenuPausedSelection()) return false;   // no paper comes there (nextComes)\n"
+HELD = "    if (homePictured() || (unseen && homeMenuPausedSelection())) return false;   // no paper comes there (nextComes)\n"
 BEFORE = "    if (!wanted && bareVb != selectedVb) bareKey[0] = 0;   // that was for another step\n"
 
 

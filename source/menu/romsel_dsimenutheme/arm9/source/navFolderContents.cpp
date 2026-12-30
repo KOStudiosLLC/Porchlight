@@ -65,7 +65,8 @@ bool isDSRomExtension(const char *name) {
 // path is not "close enough", it can name a different file or directory
 // entirely, or none.
 bool joinPath(char *out, size_t outLen, const char *dir, const char *name) {
-    const int n = std::snprintf(out, outLen, "%s/%s", dir, name);
+    const bool anywhere = !std::strncmp(dir, "games:/", 7);          // a genre or a letter is no folder of the card: its games come with their whole paths
+    const int n = anywhere ? std::snprintf(out, outLen, "%s", name) : std::snprintf(out, outLen, "%s/%s", dir, name);
     return n > 0 && (size_t)n < outLen;
 }
 

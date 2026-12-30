@@ -5,7 +5,7 @@
 <h3 align="center">A home menu for the Nintendo DSi.<br>Pause a game, play another, and come back to where you were.</h3>
 
 <p align="center">
-  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta1"><img src="media/button-download.png" height="48" alt="Download 0.3 beta 1"></a>&nbsp;
+  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta2"><img src="media/button-download.png" height="48" alt="Download 0.3 beta 2"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/"><img src="media/button-features.png" height="48" alt="See everything it does"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/guide.html"><img src="media/button-guide.png" height="48" alt="Installation guide"></a>
 </p>
@@ -31,23 +31,52 @@
 
 <table>
 <tr>
-<td width="25%" valign="top" align="center">
-<img src="media/start.webp" width="210" alt="A game's box opens, its card slides in, and beads build its icon">
+<td width="50%" valign="top" align="center">
+<img src="media/preview.webp" width="360" alt="Resting on a game plays its preview on the top screen: a car at sunset, a submarine, kites">
+<h3>Rest on a game and it plays a preview.</h3>
+<p>Ten seconds of the game on the top screen, with its sound. Move on and the next preview starts.</p>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="media/manual.webp" width="360" alt="A game's manual comes out of its box, opens, and its pages turn">
+<h3>The manual is in the box.</h3>
+<p>Take it out, turn its pages and zoom in to read.</p>
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top" align="center">
+<img src="media/themes.webp" width="360" alt="The menu changes from one theme to the next in a closing and opening circle">
+<h3>Your themes work, too.</h3>
+<p>Themes made for TWiLight Menu++'s DSi menu work in Porchlight. Press SELECT, choose Theme, and the new one is there without a restart.</p>
+</td>
+<td width="50%" valign="top" align="center">
+<img src="media/box.webp" width="360" alt="A game's box turns, opens, and the card comes out">
+<h3>Every game has its box.</h3>
+<p>Turn it with the stylus, open it, and take out the card.</p>
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="media/english.webp" width="600" alt="The same game twice: with its Japanese box and manual, and with English ones"></p>
+<h3 align="center">A game from Japan? As it was made, or in English.</h3>
+<p align="center">Add English box art and an English manual to a Japanese game, and switch between the two versions whenever you like.</p>
+
+<table>
+<tr>
+<td width="33%" valign="top" align="center">
+<img src="media/start.webp" width="250" alt="A game's box opens, its card slides in, and beads build its icon">
 <h4>Games start in style</h4>
 <p>The card slides in, and beads in the game's own colours build its picture.</p>
 </td>
-<td width="25%" valign="top" align="center">
-<img src="media/folders.webp" width="210" alt="Folders by genre open and close, games fly in and out">
+<td width="33%" valign="top" align="center">
+<img src="media/folders.webp" width="250" alt="In every genre folder up to three games pop up, then one folder opens">
 <h4>Folders sort themselves</h4>
-<p>By genre, from A to Z, or your own. Your files stay where they are.</p>
+<p>By genre, from A to Z, or your own. Rest on one and its games pop up. Your files stay where they are.</p>
 </td>
-<td width="25%" valign="top" align="center">
-<img src="media/box.webp" width="210" alt="A game's box turns, opens, and the card comes out">
-<h4>A page for every game</h4>
-<p>Turn the box, open it, take out the card. Choose the language and how the game runs.</p>
-</td>
-<td width="25%" valign="top" align="center">
-<img src="media/volume.webp" width="210" alt="Bars for volume and brightness over the menu">
+<td width="33%" valign="top" align="center">
+<img src="media/volume.webp" width="250" alt="Bars for volume and brightness over the menu">
 <h4>Volume and brightness</h4>
 <p>Change them without leaving what you're doing.</p>
 </td>
@@ -68,13 +97,13 @@ This beta is not for the 3DS or 2DS, and not for flashcards. Pausing and Quick S
 
 | For | File | Size |
 |---|---|---:|
-| Windows 11, 64-bit Intel or AMD | [Porchlight-0.3-beta1-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/Porchlight-0.3-beta1-Windows.zip) | 36.6 MB |
-| Mac with Apple silicon | [Porchlight-0.3-beta1-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/Porchlight-0.3-beta1-Mac.dmg) | 42.0 MB |
-| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-0.3-beta1-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/Porchlight-0.3-beta1-Linux.tar.gz) | 39.7 MB |
-| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-0.3-beta1-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/Porchlight-0.3-beta1-Python.zip) | 30.7 MB |
-| Source code | [Porchlight-0.3-beta1-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/Porchlight-0.3-beta1-source.tar.gz) | 12.0 MB |
+| Windows 11, 64-bit Intel or AMD | [Porchlight-0.3-beta2-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Windows.zip) | 64.2 MB |
+| Mac with Apple silicon | [Porchlight-0.3-beta2-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Mac.dmg) | 65.6 MB |
+| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-0.3-beta2-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Linux.tar.gz) | 68.4 MB |
+| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-0.3-beta2-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Python.zip) | 34.6 MB |
+| Source code | [Porchlight-0.3-beta2-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-source.tar.gz) | 13.7 MB |
 
-You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta1/SHA256SUMS).
+You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/SHA256SUMS).
 
 ## Install
 
@@ -90,7 +119,7 @@ Setup keeps every file it replaces, leaves your games and saves alone, and can t
 - Every game tested so far can be paused, but not every game has been tested.
 - Homebrew and DSi games close when you start another game. Porchlight asks first.
 - A paused game can stop working after an update, so save and close your games before you update.
-- Porchlight includes no games, and no artwork, music or video from games.
+- Porchlight includes no games, and no artwork, music or video from games. Box art, previews and manuals belong to their makers, so Setup helps you make them from your own games: it plays a game on your computer and records the preview by itself, turns a PDF or photos of the manual into a booklet, and puts your cover picture on the 3D box. [How it works](https://kostudiosllc.github.io/Porchlight/guide.html#extras). A game without any of that gets a box with its icon and name.
 
 ## Something's wrong?
 
@@ -114,4 +143,4 @@ Published by KO Studios under the [GNU General Public License, version 3](LICENS
 
 The finished program includes sound effects made with ElevenLabs. They fall under the [ElevenLabs terms](https://elevenlabs.io/creative-terms), not the GPL, and may not be extracted and passed on by themselves. The source uses silent stand-ins.
 
-The moving pictures are recorded in an emulator at real speed and show sample games made for this page. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.
+The moving pictures are recorded in an emulator and show sample games made for this page. Pausing is shown as fast as it is with a DS game on a real DSi. The sample games themselves are homebrew, and homebrew takes about a second longer. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.

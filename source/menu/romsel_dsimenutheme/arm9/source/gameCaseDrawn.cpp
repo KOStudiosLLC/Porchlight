@@ -211,22 +211,24 @@ struct Job {
 		case Do::Front:
 			for (int n = 0; n < 4 && row < 128; ++n, ++row) front->row(row, pixels.get() + row * 128);
 			if (row < 128) return Step::Busy;
-			closeUp(icon, print.mask, picture.mx, picture.my);
-			oneColour(icon, own, picture.icon);
-			go(Do::Back);
+			spine = new (spineRoom) Spine(print, icon, title, own);
+			go(Do::Spine);
 			return Step::Busy;
 		case Do::Back:
 			if (!beads()) return Step::Failed;
 			if (row == Height) go(Do::BackTall);
 			return Step::Busy;
 		case Do::BackTall:
-			if (!spread()) return Step::Busy;
-			spine = new (spineRoom) Spine(print, icon, title, own);
-			go(Do::Spine);
-			return Step::Busy;
+			return spread() ? Step::Done : Step::Busy;
+		// The back last: nobody sees that first, and it is a third of the work. The box is shown without it, in its own colour there (frontAlone).
 		case Do::Spine:
 			for (int n = 0; n < 4 && row < 128; ++n, ++row) spine->row(row, pixels.get() + FacePixels * 2 + row * 16);
-			return row == 128 ? Step::Done : Step::Busy;
+			if (row < 128) return Step::Busy;
+			std::fill_n(pixels.get() + FacePixels, FacePixels, u16(0x8000 | own.r >> 3 | (own.g >> 3) << 5 | (own.b >> 3) << 10)); early = !apart;
+			closeUp(icon, print.mask, picture.mx, picture.my);
+			oneColour(icon, own, picture.icon);
+			go(Do::Back);
+			return Step::Busy;
 		}
 		return Step::Failed;
 	}
@@ -317,7 +319,7 @@ Job::Step advance(int us) {
 		const bool was = job->early;
 		step = job->step();
 		if (job->early && !was) {
-			for (auto &r : rowOf) if (!strcmp(r.key, job->key)) r.sides = 1;
+			for (auto &r : rowOf) if (!strcmp(r.key, job->key)) r.sides = job->sides;   // (a drawn one brings none)
 			if (navTrace()) { char note[96]; snprintf(note, sizeof(note), "case: box %s has its front after %lu passes, %lu us", job->key, (unsigned long)job->passes, (unsigned long)(job->time + spent)); navLogNote(note); }
 		}
 		const u32 now = clockUs(from);
@@ -397,6 +399,21 @@ bool letters(int slot, uint16_t *icon) {
 	while (!face->done()) face->next();
 	face->close();
 	letterIcon(*print, said, crc(title), icon);
+	return true;
+}
+bool ground(int slot, uint16_t *icon, CasePlain::Ground &to) {
+	const std::string title = titleOf(slot);
+	iconOf(bnriconTile[slot].icon, bnriconTile[slot].palette, icon);
+	if (!plainIcon(icon)) fillHoles(icon);
+#ifdef HOME_GUEST
+	else return false;   // its letters are on the card
+#else
+	else if (!letters(slot, icon)) return false;
+#endif
+	const Rgb own = paperFor(icon, crc(title)); const Color deep = deepOf(own);
+	const size_t n = lettersOf(title).size(); const int clear = n < 14 ? 107 : n < 21 ? 109 : n < 42 ? 100 : 92;   // (FrontTitle::clear without the letters' widths, which are on the card: one, two or three lines)
+	const Place at = Front::place(icon, clear - Front::Top); const auto tone = [](int r, int g, int b) { return CasePlain::rgb(r >> 3, g >> 3, b >> 3); };
+	to = {tone(own.r, own.g, own.b), tone(deep.r, deep.g, deep.b), at.left, at.top, at.size.n, at.size.d, at.size.m, at.size.e, clear - 3};
 	return true;
 }
 void path(char *out, size_t size, const char *key) {

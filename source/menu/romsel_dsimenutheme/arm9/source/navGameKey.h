@@ -10,6 +10,8 @@ const char *navGameKey(int slot, Kept what);
 // Asking the card who a game is takes as long as a whole step of the row. While the row moves (navRowMoves, fileBrowse.cpp) a game not
 // asked about yet is taken at its word, for Kept::Case only: was the last answer such a guess? Once the row rests the same question says it right.
 bool navGameGuessed();
+// Is there certainly no art of its own for the slot's game? Out of what is known by heart, never from the card. key: its case's, as asked above.
+bool navGameWithoutArt(int slot, const char *key);
 // Is an English flat cover wished for the slot's game, and may there be one? For a step of the row: only out of what is known by heart, never from
 // the card, so not who the game is either: one under its ID or under "ID-sum" says yes, and so does a folder whose names are not known yet.
 bool navCoverMayBeEnglish(int slot);

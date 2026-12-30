@@ -1491,7 +1491,9 @@ const u16 *handed(const char *key) {
 // kept, read in the same small steps as ever, while the menu has nothing else to do.
 constexpr unsigned Plain = 8;                                  // in current.flags
 constexpr unsigned Small = 16;                                 // there too: front and spine are the row's (rowCovers.h), and its artwork file has still to be read
-CasePlain::Paper paper; int coverRuns = -1;                    // how far the cover is over it; -1: none is on its way (it lies in `next`)
+CasePlain::Paper paper; CasePlain::Ground ground; bool grounded = false;   // a game without art: its paper is as the box will be that is drawn for it
+void paperLaid() { if (grounded) CasePlain::make(paper, current.pixels, ground); else CasePlain::make(paper, current.pixels); }
+int coverRuns = -1;                    // how far the cover is over it; -1: none is on its way (it lies in `next`)
 bool coverOnWay() { return coverRuns >= 0; }
 unsigned coverRunsNow() { return unsigned(std::max(coverRuns, 0)); }   // (at 0 it waits in `next`, and the paper is as it was: a picture made before that is still the right one)
 bool frontWaits = false;                                       // its flat cover is here (in `next`), and goes on if there is no artwork file
@@ -1636,7 +1638,7 @@ struct { u32 selected, asked; int slot = -1; bool made; char key[NavGameIdentity
 const char *aheadKey(bool behind) {
     const int slot = CURPOS + (behind ? -aheadSide : aheadSide);
     if (slot < 0 || slot >= 40 || isDirectory[slot] || navSlotFile(slot).empty()
-        || (ms().gamePreview && !navPreviewKnownAbsent(slot + PAGENUM * 40))) return "";
+        || (ms().gamePreview && !gamePreviewNoneFor(slot))) return "";
     auto &b = beside[behind];
     if (b.slot == slot && b.selected == selectedVb && !(b.made && vblankCount - b.asked >= 16)) return b.key;
     const bool program = navObjectOwnsBrowsingRow(false, false, bnrRomType[slot], isHomebrew[slot], isTwlm[slot]);   // its drawn box, when that is on the card
@@ -1734,7 +1736,7 @@ void aheadStep() {
     if (aside.on) return;   // one still slides
 #endif
     if (aheadRefused || unseen || frontOnly[0] || details || quickLaunch || (!held && (comes != Comes::No || scale != 4096 || !wanted || next.id[0] || asset || casePlain() || strcmp(attemptedId, current.id)))
-        || navInputPending() || cardRunBusy() || gamePreviewBusy() || gameSfxPriming() || vblankCount - selectedVb < 40) { if (aheadFile && ((!wanted && !held) || details)) aheadStop(); return; }
+        || navInputPending() || cardRunBusy() || gamePreviewBusy() || gameSfxPriming() || vblankCount - selectedVb < 20) { if (aheadFile && ((!wanted && !held) || details)) aheadStop(); return; }
     if (aheadFile) {
         const size_t bytes = std::min<size_t>(8192, StagingBytes - aheadRead); cardVb = vblankCount;
         if (fread(reinterpret_cast<u8 *>(aheadNow->art.pixels) + aheadRead, 1, bytes, aheadFile) != bytes) { aheadStop(); return; }
@@ -1811,13 +1813,16 @@ void caseBecomes(const char *key, bool guess, bool stands) {   // stands: there 
     } else
 #endif
     {
+        grounded = (GameCaseDrawn::is(key) || navGameWithoutArt(CURPOS, key)) && GameCaseDrawn::ground(CURPOS, paper.icon, ground);
+        if (!grounded) {
         const u8 *const tiles = bnriconTile[CURPOS].icon; const u16 *const colours = bnriconTile[CURPOS].palette;
         for (int i = 0; i < 1024; ++i) { const int x = i & 31, y = i >> 5, c = tiles[((y >> 3) * 4 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)] >> (x & 1 ? 4 : 0) & 15; paper.icon[i] = c ? 0x8000 | colours[c] : 0; }
         u16 only = 0; bool blank = true; for (const u16 v : paper.icon) if (v) { if (!only) only = v; else if (v != only) { blank = false; break; } }
 #if CASE_ROW && !defined(HOME_GUEST)
         if (blank) GameCaseDrawn::letters(CURPOS, paper.icon);   // nothing to be seen in its icon: the letters its drawn box shows
 #endif
-        CasePlain::make(paper, current.pixels); strcpy(current.id, key); current.flags = 7 | Plain; attemptedId[0] = 0;
+        }
+        paperLaid(); strcpy(current.id, key); current.flags = 7 | Plain; attemptedId[0] = 0;
     }
     artChanged(); next.id[0] = 0; guessedAt = guess ? CURPOS : -1;
 }
@@ -2523,7 +2528,7 @@ bool gameCaseBehindClip(bool pageMoves) {
 #if CASE_PAPER && defined(CLIP_FADES)
     // The clip goes to where this box will stand, and waits there for its cover (caseComes). Its own picture is the front of a box that has none.
     if (!bare && clipFadeFront(current.pixels)) { CasePlain::pictured(paper, current.pixels); current.flags = 7 | Plain; pageFirst = false; return true; }
-    if (details && !navObjectOnStage()) { CasePlain::make(paper, current.pixels); current.flags = 7 | Plain; pageFirst = false; return true; }      // no clip: plain paper, as on the row
+    if (details && !navObjectOnStage()) { paperLaid(); current.flags = 7 | Plain; pageFirst = false; return true; }      // no clip: plain paper, as on the row
 #endif
     const bool whole = !bare && pageMoves;
     pageFirst = CASE_HOME && !whole;

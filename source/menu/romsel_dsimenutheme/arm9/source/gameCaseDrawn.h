@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <memory>
 #include <string>
+#include "casePlain.h"
 #include "ownBox.h"
 
 // The box of a program nothing is kept for: the pictures it brings along (ownBox.h), or else drawn once from its own icon and title (navBeads.h, navBeadPrint.h), a few rows at a
@@ -23,6 +24,8 @@ u32 ownSum(u16 header, const std::string &beside, bool original);
 void keyOf(const std::string &title, const u8 *icon, const u16 *palette, char *key, u32 own);
 // The letters its box shows in place of an icon, at once: 32 x 32 colours, bit 15 where there is one.
 bool letters(int slot, uint16_t *icon);
+// What stands for its box until that is drawn (casePlain.h, Ground): its colour, and into `icon` the icon as it will be laid. false: not known at once.
+bool ground(int slot, uint16_t *icon, CasePlain::Ground &to);
 // Where the artwork file of any key lies: a drawn one in the cache, every other in caseart.
 void path(char *out, size_t size, const char *key);
 

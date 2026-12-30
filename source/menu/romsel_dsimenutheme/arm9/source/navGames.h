@@ -27,6 +27,7 @@ std::string home();                  // the row's own folder: ms().romfolder in 
 std::string pathOf(int letter);      // "games:/A - C", the whole path of a letter's entry
 int letterByPath(const std::string &fullPath);         // and back; -1: another path
 std::string firstGame(int which);
+std::vector<std::string> firstGames(int which, int most);   // whole paths
 bool letterGames(int which, std::vector<Loose> &to);   // read from the card
 bool gone(const std::string &path);  // taken away since the row was found (`path` without the device)
 

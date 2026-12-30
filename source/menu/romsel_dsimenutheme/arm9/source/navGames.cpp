@@ -380,11 +380,11 @@ bool gone(const std::string &path) {
 #else
 bool gone(const std::string &) { return false; }
 #endif
-// One record suffices for a folder face, including a group of thousands.
-std::string firstGame(int which) {
+// One record suffices for a folder face, including a group of thousands, and three for the games that stand in it.
+std::vector<std::string> firstGames(int which, int most) {
     if (which < 0 || which >= (int)kept.pieces.size()) return {};
     const auto p = kept.pieces[which];
-    const size_t n = std::min<size_t>(p.bytes, 10 + 256);
+    const size_t n = std::min<size_t>(p.bytes, most * (10 + 256));
     std::string bytes(n, 0);
     if (!inMemory.empty()) bytes = inMemory.substr(p.place, n);
     else {
@@ -395,12 +395,15 @@ std::string firstGame(int which) {
     }
     In in{bytes.data(), bytes.size()};
     std::vector<Loose> to;
-    if (!getLoose(in, kept.row.opened, to)) return {};
+    while ((int)to.size() < most && getLoose(in, kept.row.opened, to)) {}
 #ifndef HOME_GUEST
-    if (mode && gone(to.front().path) && (!letterGames(which, to) || to.empty())) return {};
+    if (!since.empty() && (!mode || std::any_of(to.begin(), to.end(), [](const Loose &l) { return gone(l.path); })) && !letterGames(which, to)) return {};
 #endif
-    return device() + to.front().path;
+    std::vector<std::string> paths;
+    for (const Loose &l : to) if ((int)paths.size() < most) paths.push_back(device() + l.path);
+    return paths;
 }
+std::string firstGame(int which) { const auto first = firstGames(which, 1); return first.empty() ? std::string() : first.front(); }
 bool letterGames(int which, std::vector<Loose> &to) {
 	if (!letterOfFile(which, to)) return false;
 #ifndef HOME_GUEST

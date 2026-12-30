@@ -8,3 +8,4 @@ bool gamePreviewLeaving();
 inline bool gamePreviewWaits() { return false; }      // no clip is on its way
 inline bool gamePreviewGiveRoom() { return true; }   // Home: no clip has the room it shares with the case
 inline bool navPreviewKnownAbsent(int) { return true; }
+inline bool gamePreviewNoneFor(int) { return true; }

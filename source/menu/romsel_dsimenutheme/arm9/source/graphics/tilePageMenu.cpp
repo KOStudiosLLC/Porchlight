@@ -128,7 +128,7 @@ struct BoxWay {                                        // from page to page: the
 	int dir = 0, splitWas = 0, splitWill = 0, left = 0, right = 0; bool stays = false, bar[2] = {false, false};      // the first line of the second one; the columns words are seen in; the second one is the same; the bar's two words are others
 };
 struct Worn {                                          // what a page needs while it is open: Home has no room for what lies there all the time
-	u16 colours[256] = {}, title[4] = {}; Heading head; std::unique_ptr<More> more;                   // title: the theme's colours for the box's words
+	u16 colours[256] = {}, title[4] = {}, given[4] = {}; Heading head; std::unique_ptr<More> more;                   // title: the theme's colours for the box's words; given: what stands there while the page does
 	int tip[2] = {-1, -1}, tipFrom[2] = {}, tipShown = 0;            // the pointer: its two pictures, from which line of it each one is, which one is on the screen
 	const int middle = kept->lineFirst + kept->lineRows / 2 - 22, down = middle + tallBy(*largeFont), rows = std::clamp(40 + down, 40, HeadMost);      // the calm lines of the box have their middle so much lower than at 22, and so much lower do its words stand; the lines they may take
 	const int iconX = std::max(14, kept->lineLeft + 3), iconY = std::max(0, 6 + middle);      // the little picture beside them
@@ -392,10 +392,13 @@ void inks() {                                          // the page's colours, an
 	d2OwnColours(colours);
 	for (int i = 0; i < 4; ++i) w->title[i] = title[i];
 	if ((w->title[3] & 0x7FFF) != kept->boxInk) for (int i = 1; i < 4; ++i) title[i] = between(kept->boxFace, kept->boxInk, i, 3);     // the theme's own one could not be read there
+	for (int i = 0; i < 4; ++i) w->given[i] = title[i];
 	for (int i = 0; i < 2 && kept->tipHigh; ++i) if ((w->tip[i] = d2RoomTake(TipUnits, nullptr)) >= 0) tipDraw(i, 0);
 }
 void inksBack() {
-	for (int i = 1; i < 4; ++i) BG_PALETTE[4 * int(FontPalette::titlebox) + i] = w->title[i];
+	vu16 *const title = BG_PALETTE + 4 * int(FontPalette::titlebox);
+	if (title[1] == w->given[1] && title[2] == w->given[2] && title[3] == w->given[3])       // else another theme has come under the page and has set its own
+		for (int i = 1; i < 4; ++i) title[i] = w->title[i];
 	d2OwnColours(nullptr); for (const int r : w->tip) d2RoomBack(r, TipUnits);
 }
 void roomsBack() { for (int i = 0; i < 3; ++i) { d2RoomBack(room[i], RoomUnits); room[i] = -1; } }

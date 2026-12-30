@@ -4326,7 +4326,7 @@ void ThemeTextures::drawDateTimeMacro(const char *str, int posX, int posY, bool 
 	}
 }
 
-void ThemeTextures::applyUserPaletteToAllGrfTextures() {
+__attribute__((optimize("Os"))) void ThemeTextures::applyUserPaletteToAllGrfTextures() {   // (nineteen files at most, once a theme: it waits for the card)
 	if (_bipsTexture && tc().bipsUserPalette())
 		_bipsTexture->applyUserPaletteFile(TFN_PALETTE_BIPS, effectDSiArrowButtonPalettes);
 	if (_boxTexture && tc().boxUserPalette())

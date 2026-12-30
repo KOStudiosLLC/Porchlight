@@ -63,7 +63,7 @@ def put(card):
     if not r['needed']: print('\n%s %s is on this card and complete. There is nothing to do.' % (NAME, r['version'])); return
     print('\n%s %s goes on the card. Your games, saves and settings stay as they are, and every file that is replaced is kept, so you can take it off again.\nIt takes a few minutes; leave the card in until it says "Done".' % (NAME, k['version']))
     if not confirm_change(card, 'Go on?', k): return
-    kit.install(card, at, lines(), folder); print('\n\n%s is on the card. Eject it, put it in your DSi and start it as you always do.' % NAME)
+    kit.install(card, at, lines(), folder); made = helper.Made(card / helper.MENU); helper.fronts(card, helper.read(card, made.menu, made)[0]); print('\n\n%s is on the card. Eject it, put it in your DSi and start it as you always do.' % NAME)
 
 def off(card):
     print('\n%s comes off, and TWiLight Menu++ is as it was before. This clears suspended games stored by Porchlight. Your games, in-game saves, box art, previews and settings stay.' % NAME)

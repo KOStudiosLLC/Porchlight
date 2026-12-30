@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.16)
+project(dsclip_record C CXX)
+# build.sh does all of it for one system
+set(MELON_SRC "${CMAKE_CURRENT_SOURCE_DIR}/melonDS" CACHE PATH "melonDS source tree")
+if (NOT EXISTS "${MELON_SRC}/src/NDS.cpp")
+    message(FATAL_ERROR "Set MELON_SRC to a melonDS source tree")
+endif()
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+add_compile_options(-ffile-prefix-map=${MELON_SRC}=melonDS -ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}=recorder -ffp-contract=off)     # no folder of the builder's in the program; the same sums on every processor
+foreach(o BUILD_QT_SDL ENABLE_JIT ENABLE_OGLRENDERER ENABLE_GDBSTUB ENABLE_LTO_RELEASE USE_VCPKG)
+    set(${o} OFF CACHE BOOL "" FORCE)
+endforeach()
+add_subdirectory("${MELON_SRC}" melon)
+add_executable(dsclip-record record.cpp platform_headless.cpp)
+target_include_directories(dsclip-record PRIVATE "${MELON_SRC}/src" "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(dsclip-record PRIVATE core)
+# These definitions change class layouts, so this program needs exactly the same set as the core.
+get_directory_property(MELON_DEFS DIRECTORY "${MELON_SRC}" COMPILE_DEFINITIONS)
+target_compile_definitions(dsclip-record PRIVATE ${MELON_DEFS})
+if (MINGW)
+    target_link_libraries(dsclip-record PRIVATE shell32)
+endif()
+if (MINGW OR CMAKE_SYSTEM_NAME STREQUAL "Linux")      # one file that runs on any Windows or Linux PC, without libraries beside it
+    target_link_options(dsclip-record PRIVATE -static)
+endif()

@@ -1,4 +1,4 @@
-Porchlight 0.3 beta 1
+Porchlight 0.3 beta 2
 =====================
 Published by KO Studios
 

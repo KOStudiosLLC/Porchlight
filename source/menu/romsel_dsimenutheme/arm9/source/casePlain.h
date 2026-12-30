@@ -2,6 +2,8 @@
 // A case whose cover has not been read yet: plain paper with a breath of its icon's main colour, the icon twice as large, a spine
 // to match. No case waits, and none wears another game's cover. The cover then runs over the paper from the spine outward, with a
 // little light on its front. No platform in it; colours are 15 bits, bit 15 set: there is a dot.
+// A game whose box will be drawn from its icon (gameCaseDrawn.h) has that box's own colour at once, and its icon as large and where its beads will lie (Ground):
+// what comes over it is the same box, finished, and not another one.
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -13,15 +15,30 @@ constexpr int Side = 128, Spine = 16, Runs = 12;   // Runs: refreshes the cover 
 // spine's lowest dot to where the last one of the cover has all of it.
 constexpr int Band = 24 * 4, Lean = 2, From = -(Spine * 4 + Lean * (Side - 1)), Way = 4 * (Side - 1) + Band - From;
 inline int front(int step) { return From + (Way * step + Runs - 1) / Runs; }
-struct Paper { uint16_t icon[32 * 32], row[Side], spine; bool bare = false, pictured = false; };   // bare: made, and nothing of a cover on it yet; pictured: its front is a picture of its own, not the icon
+struct Paper { uint16_t icon[32 * 32], row[Side], spine; uint8_t across[Side], down[Side]; /* the icon's column and row on each of the front's, 32: none */ bool bare = false, pictured = false; };   // bare: made, and nothing of a cover on it yet; pictured: its front is a picture of its own, not the icon
+struct Ground { uint16_t own, deep; int left, top, n, d, m, e, sunk; };   // its colour, the title's; the icon's first texel, n texels for d points across, m for e down; the row where the title's colour begins
 inline uint16_t rgb(int r, int g, int b) { return uint16_t(0x8000 | r | g << 5 | b << 10); }
 inline uint16_t mix(uint16_t a, uint16_t b, int k) {   // k of 32
     const uint32_t x = (a | uint32_t(a) << 16) & 0x03e07c1f, y = (b | uint32_t(b) << 16) & 0x03e07c1f, m = (x * uint32_t(32 - k) + y * uint32_t(k)) >> 5 & 0x03e07c1f; return uint16_t(0x8000 | m | m >> 16);
 }
-inline uint16_t at(const Paper &p, int x, int y) { if (unsigned(x - 32) < 64 && unsigned(y - 32) < 64) if (const uint16_t v = p.icon[((y - 32) >> 1) * 32 + ((x - 32) >> 1)]; v & 0x8000) return v; return p.row[y]; }
+inline uint16_t at(const Paper &p, int x, int y) { if ((p.across[x] | p.down[y]) < 32) if (const uint16_t v = p.icon[p.down[y] * 32 + p.across[x]]; v & 0x8000) return v; return p.row[y]; }
 // `out`: front, back, spine, as in an artwork file.
+inline void make(Paper &p, uint16_t *out, const Ground &as) {   // (its icon is as its box has it already)
+    p.bare = p.pictured = false; p.spine = as.deep;   // (not bare: the quick way knows the small icon's place only, caseBody.h)
+    uint16_t *const back = out + Side * Side, line[Side];
+    for (int k = 0; k < Side; ++k) {
+        const int x = (k - as.left) * as.d, y = (k - as.top) * as.e; p.across[k] = uint8_t(x < 0 || x >= 32 * as.n ? 32 : x / as.n); p.down[k] = uint8_t(y < 0 || y >= 32 * as.m || k >= as.sunk + 4 ? 32 : y / as.m);
+        p.row[k] = mix(as.own, as.deep, std::clamp((k - as.sunk) * 4, 0, 32));
+    }
+    for (int y = 0; y < Side; ++y) {   // (three rows in a row are the same one, mostly)
+        if (!y || p.down[y] != p.down[y - 1] || p.row[y] != p.row[y - 1]) for (int x = 0; x < Side; ++x) line[x] = at(p, x, y);
+        memcpy(out + y * Side, line, sizeof line); std::fill_n(back + y * Side, Side, p.row[y]);
+    }
+    std::fill_n(back + Side * Side, Side * Spine, p.spine);
+}
 inline void make(Paper &p, uint16_t *out) {
-    p.bare = true; p.pictured = false; IconCorners::clear(p.icon);
+    p.bare = true; p.pictured = false; uint16_t *const back = out + Side * Side, *const spine = back + Side * Side;
+    IconCorners::clear(p.icon); for (int k = 0; k < Side; ++k) p.across[k] = p.down[k] = uint8_t(unsigned(k - 32) < 64 ? (k - 32) >> 1 : 32);
     int c[3] = {0, 0, 0}, w = 1;
     for (const uint16_t v : p.icon) if (v & 0x8000) { const int r = v & 31, g = v >> 5 & 31, b = v >> 10 & 31, k = std::max({r, g, b}) - std::min({r, g, b}); c[0] += r * k; c[1] += g * k; c[2] += b * k; w += k; }
     for (int &v : c) v /= w;
@@ -35,7 +52,7 @@ inline void make(Paper &p, uint16_t *out) {
     const int g[3] = {ground & 31, ground >> 5 & 31, ground >> 10 & 31}; const bool own = there > 112 && best > 77 && second > 72 && 3 * g[0] * g[0] + 6 * g[1] * g[1] + g[2] * g[2] >= 2250; if (own) std::copy(g, g + 3, c);
     const auto tint = [&](int part) { if (own) part = 32; return rgb((c[0] * part + 31 * (32 - part)) / 32, (c[1] * part + 31 * (32 - part)) / 32, (c[2] * part + 31 * (32 - part)) / 32); };
     // Row by row from two that lie in fast memory: dot by dot into the big one this took a whole refresh, at every step of a row that runs.
-    uint16_t *const back = out + Side * Side, *const spine = back + Side * Side; p.spine = tint(22);
+    p.spine = tint(22);
     alignas(4) uint16_t bare[Side], line[Side], edge[Spine]; std::fill_n(edge, Spine, p.spine);
     for (int y = 0, part = 0; y < Side; ++y) {   // (no icon on the spine: of it a case at rest shows four dots across, a few specks)
         const bool anew = part != 5 + (y * 7 >> 7), icon = y >= 32 && y < 96;

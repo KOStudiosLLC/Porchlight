@@ -2,6 +2,7 @@
 """The drawn box (source/gameCaseDrawn.cpp, include/navBeads.h, navBeadFront.h, navBeadInside.h, navBeadPrint.h) under sanitizers against its models in tools/beads,
 byte for byte, with required failing controls. The back's model itself is held to the designer's own pictures by nav_beads_ref.json."""
 import desk_gate  # one check at a time on a Mac; probe/checks.sh runs them elsewhere
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import base64, hashlib, json, os, shutil, struct, subprocess, sys, tempfile, types
 from own_box_files import nds, png
@@ -53,8 +54,9 @@ CONTROLS = [('white-corners-stay', 'gameCaseDrawn.cpp', '	IconCorners::clear(ico
     ('the-front-missing-and-still-a-box', 'gameCaseDrawn.cpp', 'if (!side) { brought.reset(); go(Do::Letters); return Step::Busy; }', ''), ('another-build-the-same-box', 'gameCaseDrawn.cpp', 'if (own) sum = crc(', 'if (false) sum = crc('),
     ('an-old-cover-beside', 'gameCaseDrawn.cpp', 'return !read || !memcmp(now, said.mark, 8);', 'return !read || now[0] != 1;'), ('the-label-not-taken', 'gameCaseDrawn.cpp', 'if (o.label) {', 'if (false) {'), ('the-sides-of-another-cover', 'ownBox.cpp', 'parts->side[1] = parts->side[2] = {};', ''),
     ('which-sides-it-brings-forgotten', 'gameCaseDrawn.cpp', 'head[24] = finished.sides;', ''), ('a-missing-side-left-as-it-was', 'gameCaseDrawn.cpp', 'std::fill_n(to, across * 128, plain);', 'std::fill_n(to, across * 128, u16(0x8000));'),
-    ('the-back-waited-for', 'gameCaseDrawn.cpp', 'early = !apart;', 'early = false;'), ('a-half-box-for-the-question', 'gameCaseDrawn.cpp', 'job->apart = true; job->early = false;', 'job->apart = true;'), ('a-front-alone-for-the-question', 'gameCaseDrawn.cpp', 'early = !apart;', 'early = true;'),
-    ('the-back-said-to-be-there', 'gameCaseDrawn.cpp', 'r.sides = 1;', 'r.sides = 3;'), ('the-finished-box-not-used', 'gameCaseDrawn.cpp', 'brought->made() ? Do::Made : Do::Own', 'Do::Own'),
+    ('the-back-waited-for', 'gameCaseDrawn.cpp', 'plain); early = !apart; }', 'plain); early = false; }'), ('a-drawn-back-waited-for', 'gameCaseDrawn.cpp', '<< 10)); early = !apart;', '<< 10)); early = false;'),
+    ('the-close-up-in-the-title', 'gameCaseDrawn.cpp', '			spine = new (spineRoom) Spine(print, icon, title, own);\n', '			spine = new (spineRoom) Spine(print, icon, title, own); closeUp(icon, print.mask, picture.mx, picture.my);\n'), ('a-half-box-for-the-question', 'gameCaseDrawn.cpp', 'job->apart = true; job->early = false;', 'job->apart = true;'), ('a-front-alone-for-the-question', 'gameCaseDrawn.cpp', 'plain); early = !apart; }', 'plain); early = true; }'),
+    ('the-back-said-to-be-there', 'gameCaseDrawn.cpp', 'r.sides = job->sides;   // (a drawn', 'r.sides = 3;   // (a drawn'), ('the-finished-box-not-used', 'gameCaseDrawn.cpp', 'brought->made() ? Do::Made : Do::Own', 'Do::Own'),
     ('the-flat-front-cut-off', 'gameCaseDrawn.cpp', '(2 * y + 1) * 128 * 256 / FlatHeight - 256', '(2 * y + 1) * 256 - 256'), ('a-drawn-front-as-a-cover', 'gameCaseDrawn.cpp', '	if (!(row(slot, key).sides & 1)) return Draw::No;\n', ''),
     ('drawn-whole-before-it-says-no', 'gameCaseDrawn.cpp', '		if (begun(key) && !job->brings()) return Draw::No;\n', ''),
     ('nothing-to-look-at-until-it-is-drawn', 'gameCaseDrawn.cpp', 'bookletFor(slot); return *keyFor(slot) ? bookletOf().sides : 0;', 'return brings(slot);'),
@@ -72,7 +74,7 @@ def run(tmp, name, change=None):
     work = Path(tmp) / name; work.mkdir()
     for p, text in STUBS.items(): (work / 'inc' / p).parent.mkdir(parents=True, exist_ok=True); (work / 'inc' / p).write_text(text)
     (work / 'inc/common').mkdir(exist_ok=True); shutil.copy(ROOT / 'universal/include/common/firmFile.h', work / 'inc/common')
-    for p in (ARM9 / 'include/iconCorners.h', ARM9 / 'include/navBeads.h', ARM9 / 'include/navBeadPrint.h', ARM9 / 'include/navBeadFront.h', ARM9 / 'include/navBeadInside.h', ARM9 / 'include/navTitleOrder.h', ARM9 / 'include/navGameTitle.h', ARM9 / 'include/navHomebrewTitle.h', ARM9 / 'source/navGameKey.h', ARM9 / 'source/gameCaseDrawn.h', ARM9 / 'source/gameCaseDrawn.cpp', ARM9 / 'include/navBeside.h', ARM9 / 'include/navPng.h', ARM9 / 'include/navOwnBox.h', ARM9 / 'source/ownBox.h', ARM9 / 'source/navArtwork.h', ARM9 / 'include/navGameIdentity.h', ARM9 / 'source/ownBox.cpp', ARM9 / 'source/ownBoxPage.h', ARM9 / 'source/ownBoxGate.cpp'):
+    for p in (ARM9 / 'include/iconCorners.h', ARM9 / 'source/casePlain.h', ARM9 / 'include/navBeads.h', ARM9 / 'include/navBeadPrint.h', ARM9 / 'include/navBeadFront.h', ARM9 / 'include/navBeadInside.h', ARM9 / 'include/navTitleOrder.h', ARM9 / 'include/navGameTitle.h', ARM9 / 'include/navHomebrewTitle.h', ARM9 / 'source/navGameKey.h', ARM9 / 'source/gameCaseDrawn.h', ARM9 / 'source/gameCaseDrawn.cpp', ARM9 / 'include/navBeside.h', ARM9 / 'include/navPng.h', ARM9 / 'include/navOwnBox.h', ARM9 / 'source/ownBox.h', ARM9 / 'source/navArtwork.h', ARM9 / 'include/navGameIdentity.h', ARM9 / 'source/ownBox.cpp', ARM9 / 'source/ownBoxPage.h', ARM9 / 'source/ownBoxGate.cpp'):
         text = p.read_text()
         if change and change[0] == p.name: assert text.count(change[1]) == 1, (name, text.count(change[1])); text = text.replace(change[1], change[2])
         (work / 'inc' / p.name).write_text(text)
@@ -97,5 +99,8 @@ with tempfile.TemporaryDirectory(prefix='beads-') as tmp:
     print(f"PASS the model gives the designer's {len(REF)} pictures")
     r, wrong, work = run(tmp, 'real'); print(r.stdout, end=''); assert r.returncode == 0, r.stderr; assert not wrong, wrong; print(f'PASS {4 * len(JOBS)} faces byte for byte')
     if len(sys.argv) > 1: shutil.copytree(work, sys.argv[1])
-    for name, *change in CONTROLS:
-        r, wrong, _ = run(tmp, name, change); assert wrong or (r.returncode and ('ssertion' in r.stderr or 'Sanitizer' in r.stderr)), (name, r.stdout[-300:], r.stderr[-600:]); print('PASS caught negative control:', name, *wrong[:2])
+    def control(c):
+        name, *change = c; r, wrong, _ = run(tmp, name, change)
+        return name, wrong or (r.returncode and ('ssertion' in r.stderr or 'Sanitizer' in r.stderr)), wrong[:2], r.stdout[-300:], r.stderr[-600:]
+    with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) // 4)) as pool:   # each is a compiler of its own; a quarter of the machine
+        for name, caught, faces, *said in pool.map(control, CONTROLS): assert caught, (name, *said); print('PASS caught negative control:', name, *faces, flush=True)

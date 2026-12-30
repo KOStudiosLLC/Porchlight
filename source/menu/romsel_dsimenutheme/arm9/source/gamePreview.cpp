@@ -2087,6 +2087,8 @@ bool gamePreviewCaseFallback() {
 	const bool noneFound = probeLookup(titleStem) <= PkNone;
 	return (noneFound && navPreviewKnownAbsent(CURPOS + PAGENUM * 40)) || noPlaceFor(CURPOS, noneFound);
 }
+// The same of any tile of the page, without the card: the catalogue knows, or there is no folder it could lie in. (By the catalogue alone nothing was ever read ahead on a card without one. In "Recently played" one may still lie beside the game: its box is then read for nothing.)
+bool gamePreviewNoneFor(int slot) { return navPreviewKnownAbsent(slot + PAGENUM * 40) || noPlaceFor(slot, true); }
 // The folder itself or anything in it; not preview.log beside it, which the menu writes all the time.
 void gamePreviewNoteChange(const char *path) {
 	const char *const at = path ? strstr(path, "/preview") : nullptr;

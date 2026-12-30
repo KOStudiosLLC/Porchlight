@@ -1,5 +1,7 @@
 # What was changed, and when
 
+**Porchlight 0.3 beta 2 by KO Studios.** Setup records previews with sound from a person's own games, makes manuals from a PDF or pictures, and gets every box front ready for the menu. The preview recorder is a changed melonDS 1.1; its changes are in `maker/recorder/melonDS-changes.patch`.
+
 **Porchlight 0.3 beta 1 by KO Studios.** Paused games keep their pictures in Recent, folders and Quick Swap. Hold X in Quick Swap to close games in sequence. Release to stop. Setup prepares space for six paused games and a temporary slot.
 
 All changes are to the two programs at the commits named in `README.md`, made between September and December 2026.
@@ -33,6 +35,8 @@ pre-existing settings during removal. The package includes version history and a
 **27 December 2026, Quick Swap and sound.** Color returns across the upper picture during a slow switch. With six games paused, A or a tap can resume an existing game instead of starting the seventh. Canceling the new start clears the choice of which game to close. Home now uses the same audio checks for homebrew and DSi software when the sound processor is idle.
 
 **28 December 2026.** A paused game has the same framed picture in Recent, in folders and in Quick Swap. The picture moves between Home and Quick Swap instead of being drawn anew, and changes direction when another button is pressed. Closing a game from the row pulls its picture into the slot and puts the cartridge back in its box. The pictures slide at the full speed of the screen. A second POWER tap opens Quick Swap from every place in Home. Home answers at once while it prepares a theme. The booklet in Details keeps the title and the button line in place.
+
+**29 and 30 December 2026, for 0.3 beta 2.** A game without box art has its own drawn box from the first moment, and the box of the next homebrew game is read ahead in every list. A dark theme writes the box's words in its own colours at once, and the lower screen no longer goes black for a moment while another theme comes. The start of a small homebrew program picks its pace as for every other game. Genre and A to Z folders show their first games while the selection rests on them, like folders of the card.
 
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.

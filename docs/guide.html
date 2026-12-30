@@ -6,6 +6,7 @@
 <style>
 :root { color-scheme: light dark }
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 42em; margin: 2.5em auto; padding: 0 1.2em }
+h3 { font-size: 1em; margin: 1.3em 0 .3em } pre { padding: .7em .9em; border: 1px solid #8886; border-radius: .4em; overflow-x: auto; line-height: 1.4 } pre, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .92em }
 h1 { font-size: 1.7em; margin: 0 0 .2em } h2 { font-size: 1.15em; margin: 1.8em 0 .4em }
 ol, ul { padding-left: 1.3em } li { margin: .25em 0 } p { margin: .5em 0 }
 kbd { font: inherit; font-weight: 600; border: 1px solid; border-radius: .3em; padding: 0 .35em; opacity: .85 }
@@ -31,7 +32,7 @@ a { color: #145a93; text-underline-offset: .17em }
 }
 </style>
 <h1>Porchlight</h1>
-<p>0.3 beta 1 · KO Studios</p>
+<p>0.3 beta 2 · KO Studios</p>
 <p>Browse your games by folder, genre or name, or jump back into a recent game.</p>
 
 <p class="screen-link"><a href="#screens">See the menu on both screens</a></p>
@@ -41,7 +42,7 @@ a { color: #145a93; text-underline-offset: .17em }
 <li>A Nintendo DSi system that already starts TWiLight Menu++ from a FAT32 SD card.</li>
 <li>This beta is for the DSi and its own SD card slot. It has not been tested on a Nintendo 3DS or 2DS or with a flashcard, and pausing games and Quick Swap do not work there.</li>
 <li>A computer with a card slot: Windows, Mac or Linux.</li>
-<li>The Python download requires Python 3.9 or newer. The Windows, Apple silicon and Linux downloads include Python.</li>
+<!--python--><li>Python 3.9 or newer on that computer, a free program from python.org.</li><!--/python-->
 <li><b>TWiLight Menu++ v27.25.1</b> for this beta. If Porchlight is already installed, follow the update instructions below.</li>
 </ul>
 
@@ -83,9 +84,39 @@ a { color: #145a93; text-underline-offset: .17em }
 <p>Keep your games in the folders you prefer. Porchlight reads each title and icon and draws a box for the game. After adding, renaming or removing games, open Setup and choose <kbd>g</kbd> for “Look after my games”.</p>
 <ul>
 <li>Setup finds incomplete files so you can copy them again.</li>
+<li>Setup can add a preview or a manual to a game: see <a href="#extras">Box art, previews and manuals</a>.</li>
 <li>If you deleted a game, Setup asks before removing any files it created for that game.</li>
 </ul>
 <p>Your own box art, previews and sounds are never replaced or removed.</p>
+
+<h2 id="extras">Box art, previews and manuals</h2>
+<p>All of this is optional. A game without any of it still gets a box with its icon and name. Porchlight comes with no artwork, previews or manuals from real games, because those belong to their makers. Instead, Setup gives you the tools to make them from your own games: it plays a game on your computer and records the preview by itself, turns a PDF or photos of the manual into a booklet, and puts your cover picture on the 3D box.</p>
+<p>For previews and manuals, open Setup with the card in the computer and choose <kbd>g</kbd> for “Look after my games”. It tells you what is missing and asks before it adds anything.</p>
+<!--maker--><h3>Previews</h3>
+<p>A preview is ten seconds of a game with its sound, shown on the top screen when you rest on it. Setup makes them: your computer plays the game by itself, without a window, for up to ten minutes. Then you look at pictures of the preview and choose <b>Keep</b>, <b>Try again</b> or no preview. Where the scenes are poor, you can use only the title picture. Some games never give a good one, and games made only for the DSi can’t be recorded.</p><!--/maker-->
+<h3>Manuals</h3>
+<p>Choose a PDF or a folder with pictures of the pages. Setup cuts double pages in two, shows you all pages on one sheet and puts the booklet in the game’s box. Everything stays on your computer and your card. To read it, select the game, press Y, choose Box, then Manual. A manual with 40 pages takes about 15 MB on the card.</p>
+<h3>Box art</h3>
+<p>Save the cover as a PNG picture, 128 dots wide and 115 high. Give it the game’s name with <code>.menu.png</code> at the end and put it beside the game:</p>
+<p><code>My Game.nds</code><br><code>My Game.menu.png</code></p>
+<p>Box art you already have in <code>_nds/TWiLightMenu/boxart</code> keeps working.</p>
+<p>Added new box art? Open Setup and choose <kbd>g</kbd>. It gets every box ready, so they show at once in the menu. Without that, a new box first shows only the game’s icon for a moment.</p>
+<h3>Title, maker, year, genre and description</h3>
+<p>For homebrew or a changed game, put a text file beside it, named <code>My Game.menu.ini</code>. Every line after the first is optional:</p>
+<pre>[GAME]
+TITLE = My Game
+PUBLISHER = Its maker
+YEAR = 2008
+GENRE = Puzzle
+DESCRIPTION = What it is about.</pre>
+<h3>Games from Japan and other countries</h3>
+<p>A game can have its own manual and an English one beside it. When you add a manual to a Japanese game, Setup asks which of the two it is. The menu shows the English one first. To change that for one game, select it, press <kbd>Y</kbd>, choose Options, then Artwork: English or Original. For all games, press <kbd>SELECT</kbd> and choose Your DSi, then Artwork.</p>
+<p>English box art works the same way. Name the picture by the game’s four-letter code and put it in <code>_nds/TWiLightMenu/en/boxart</code>, with the original in <code>_nds/TWiLightMenu/boxart</code>.</p>
+<h3 id="themes">Themes</h3>
+<p>Themes made for TWiLight Menu++’s DSi menu work in Porchlight. You find many at <a href="https://skins.ds-homebrew.com/">skins.ds-homebrew.com</a>, under Nintendo DSi. Copy the theme’s folder to <code>_nds/TWiLightMenu/dsimenu/themes</code> on the card, so that its <code>theme.ini</code> lies in <code>themes/Name of the theme</code>. In the menu, press <kbd>SELECT</kbd>, choose Theme, move to the one you want and press <kbd>A</kbd>.</p>
+<p>The first change to a theme can take a few seconds. After that it’s there at once.</p>
+<h3>Keeping it tidy</h3>
+<p>Files that end in <code>.menu.png</code> and <code>.menu.ini</code> move with the game when you move, rename or delete it in the menu. For everything Setup made, open Setup again after you add, rename or delete games on the computer. It follows new names and asks before it removes what a deleted game left behind. Your own files are never replaced or removed unless you say so.</p>
 
 <h2>Take it off</h2>
 <p>If a game is paused, go back to it, save and close it first. Then start the program with the card in the computer and choose <kbd>t</kbd>. Removal clears the suspended games stored by Porchlight. Your in-game saves stay on the card. The official TWiLight Menu++ is back as it was. Check the removal report for files that changed and were left in place.</p>

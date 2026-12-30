@@ -41,7 +41,20 @@ static void setIcon(const uint16_t *px) {
 		const int x = i & 31, y = i >> 5; b.icon[((y >> 3) * 4 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)] |= ink[px[i]] << (x & 1 ? 4 : 0);
 	}
 }
-static int drawn(int rows) { for (int n = 1; n < 2000; ++n) { const Draw d = draw(0, rows * 1000); if (d == Draw::No) return -1; if (d == Draw::There) return n; } assert(!"it never ends"); return 0; }
+static int toShow, toEnd;   // calls until the box can be shown, and until its back is there too
+static int drawn(int rows) {
+	for (int n = 1; n < 2000; ++n) {
+		const Draw d = draw(0, rows * 1000); if (d == Draw::No) return -1; if (d != Draw::There) continue;
+		toShow = toEnd = n; const std::string key = keyFor(0); if (!frontAlone(key.c_str())) return n;
+		// Shown with its front and spine; its back is one colour until it is drawn, and nothing of the front changes any more.
+		const u16 *p = inHand(key.c_str()); const std::vector<u16> half(p, p + TexturePixels); assert(ready(0) && !brings(0));
+		if (rows == 1) for (size_t i = FacePixels; i < 2 * FacePixels; ++i) assert(half[i] == half[FacePixels] && half[i] & 0x8000);
+		while (frontAlone(key.c_str())) { goesOn(rows * 1000); assert(++toEnd < 2000); }
+		p = inHand(key.c_str()); assert(p && !brings(0) && !memcmp(p, half.data(), FacePixels * 2) && !memcmp(p + 2 * FacePixels, half.data() + 2 * FacePixels, 16 * 128 * 2) && memcmp(p + FacePixels, half.data() + FacePixels, FacePixels * 2));
+		return n;
+	}
+	assert(!"it never ends"); return 0;
+}
 static int looks[40]; static bool artAt[40];
 static Look look(int slot, int n) { ++looks[slot]; assert(n < 2); return n == 0 ? artAt[slot] ? Look::Art : Look::Nothing : Look::NoMore; }
 static int settle() { int used = 0; for (int quietPasses = 0; quietPasses < 200;) if (service(true, 5, look)) { assert(++used < 6000); quietPasses = 0; } else ++quietPasses; return used; }
@@ -62,7 +75,7 @@ int main() {
 		assert(openCase(0) && !inside(one.data(), 32, Whose::Menu)); assert(openCase(other, bnriconTile[0].icon, bnriconTile[0].palette, {}, Whose::Question) && !inside(two.data(), 32, Whose::Question));
 		while (!inside(one.data(), 32, Whose::Menu)) {} assert(one == card); shutCase(Whose::Menu); assert(!inside(two.data(), 32, Whose::Question)); shutCase(Whose::Question); assert(inside(nullptr, 1, Whose::Question));
 		put(name + ".card", card.data(), FacePixels * 2);
-		assert(keys.find(key) == keys.npos); keys += key; printf("%s %s: %d calls of %d steps\n", name.c_str(), key.c_str(), steps, rows); rows = rows % 5 + 1;
+		assert(keys.find(key) == keys.npos); keys += key; assert(toShow * 10 < toEnd * 7 + 20); printf("%s %s: shown after %d of %d calls of %d steps\n", name.c_str(), key.c_str(), toShow, toEnd, rows); rows = rows % 5 + 1;
 	}
 	// The key: title, icon and colours; no key for what is no program, or not read yet.
 	const std::string key = keyFor(0); assert(key.size() == 9 && is(key.c_str())); sNDSBannerExt &b = bnriconTile[0];
@@ -142,7 +155,7 @@ int main() {
 			own("whole.nds"); assert(red(flatOf()) && early); settle(); const std::string k = keyFor(20); assert(ready(20) && !inHand(k.c_str()) && red(flatOf()) && !early);
 			auto kept = slurp(fileOf(k)); for (size_t i = 0; i < FacePixels; ++i) { const u16 c = 0x8000 | i / 128 / 4 << 5; memcpy(&kept[32 + i * 2], &c, 2); } put(fileOf(k), kept.data(), kept.size());
 			const auto rows = flatOf(); assert(!rows.empty()); for (int y = 0; y < FlatHeight; ++y) { const double at = (y + .5) * 128 / 115 - .5; const int a = int(at); const double want = ((a / 4) * (a + 1 - at) + ((a + 1) / 4) * (at - a)) * 255 / 31; const u8 *dot = &rows[y * 128 * 4]; assert(!dot[0] && std::abs(dot[1] - want) < 1.2 && !dot[2] && dot[3] == 255 && !memcmp(dot, dot + 127 * 4, 4)); }
-			own("front.nds"); assert(red(flatOf())); own("none.nds"); assert(flatOf().empty() && begun(keyFor(20))); box(); settle(); assert(ready(20) && flatOf().empty()); own("broken-front.nds"); assert(flatOf().empty());
+			own("front.nds"); assert(red(flatOf())); own("none.nds"); assert(flatOf().empty() && begun(keyFor(20)) && !ready(20)); box(); settle(); assert(ready(20) && flatOf().empty()); own("broken-front.nds"); assert(flatOf().empty());
 			own("whole.nds"); isHomebrew[20] = false; assert(flatOf().empty());
 			own("whole.nds"); const std::string mine = keyFor(20); assert(draw(20, 1000) == Draw::On && begun(mine.c_str())); assert(!begun("~other")); forget(mine.c_str()); assert(begun(mine.c_str())); forget("~other"); assert(!begun(mine.c_str())); box(); forget(mine.c_str()); assert(inHand(mine.c_str())); forget(); assert(!inHand(mine.c_str())); settle();
 		}

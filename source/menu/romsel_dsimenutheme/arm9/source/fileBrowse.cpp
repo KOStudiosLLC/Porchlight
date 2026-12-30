@@ -1915,6 +1915,11 @@ void navPrepareGroup() { NavGames::prepare(navActiveExtensionList); }
 // the selection rests (listAhead); here it begins at once, a step a call.
 static int navFolderFirstNames(const char *spelled, NavFolderContents::Named *out, int most, bool *onlyFolders) {
 	std::string path = spelled;                                    // as getcwd() will spell it in there: that is how its list is kept
+	if (const int letter = NavGames::letterByPath(path); letter >= 0) {      // a genre, or a letter: the first of its kept list, as its tile's picture
+		int n = 0; *onlyFolders = false;
+		for (const std::string &game : NavGames::firstGames(letter, most)) if (game.size() < sizeof(out[n].name)) { strcpy(out[n].name, game.c_str()); out[n].size = out[n].time = 0; out[n++].isDir = false; }
+		return n ? n : -2;
+	}
 	if (const size_t twice = path.find("//"); twice != std::string::npos) path.erase(twice, 1);
 	std::vector<DirEntry> rows; NavListingCache::Meta meta;
 	const u32 signature = navListingSignature(path.c_str(), navActiveExtensionList);
@@ -2005,8 +2010,8 @@ static void navObjectFolderContentsAnnounce(int kind, uint32_t id, uint32_t gene
 	if (!getcwd(cwd, sizeof(cwd))) { NavFolderContentsCoordinator::announce(false, 0, 0, 0, nullptr, nullptr, false, true, navActiveExtensionList); return; }
 	char path[PATH_MAX + 256];
 	const int at = CURPOS + PAGENUM * 40;
-	const std::string from = navPageEntries && at < (int)navPageEntries->size() && (*navPageEntries)[at].name == name ? (*navPageEntries)[at].fullPath : std::string();   // one that lies elsewhere, or a letter
-	if (NavGames::letterByPath(from) >= 0 || (from.empty() ? snprintf(path, sizeof(path), "%s/%s", cwd, name) : snprintf(path, sizeof(path), "%s", from.c_str())) >= (int)sizeof(path)) { // never scan a silently truncated path
+	const std::string from = navPageEntries && at < (int)navPageEntries->size() && (*navPageEntries)[at].name == name ? (*navPageEntries)[at].fullPath : std::string();   // one that lies elsewhere, a genre or a letter
+	if ((from.empty() ? snprintf(path, sizeof(path), "%s/%s", cwd, name) : snprintf(path, sizeof(path), "%s", from.c_str())) >= (int)sizeof(path)) { // never scan a silently truncated path
 		NavFolderContentsCoordinator::announce(false, 0, 0, 0, nullptr, nullptr, false, true, navActiveExtensionList);
 		return;
 	}

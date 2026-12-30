@@ -3,6 +3,7 @@
 // an original kept under its ID, and none has a drawn box (nav_beads_test has those).
 #include "navGameKey.h"
 #include "gameCaseDrawn.h"
+#include "ndsheaderbanner.h"
 extern char gameTid[40][5];
 bool boxArtLoaded = false;
 static bool hostPending = false; bool navInputPending() { return hostPending; }   // a further press waits
@@ -24,6 +25,7 @@ const char *navGameKey(int slot, Kept what) {
     return gameTid[slot];
 }
 bool navBrowseWorks() { return false; }
+bool navGameWithoutArt(int, const char *) { return false; }   // every game here has its artwork
 namespace GameCaseDrawn {
 const char *keyFor(int) { return ""; }
 void path(char *out, size_t size, const char *key) { snprintf(out, size, "%s:/_nds/TWiLightMenu/caseart/%s.bin", ms().secondaryDevice ? "fat" : "sd", key); }
@@ -38,6 +40,11 @@ void forget(const char *) {}
 bool unwritten() { return false; }
 Draw draw(int, int) { return Draw::No; }
 bool letters(int, uint16_t *) { return false; }
+// As the menu says it (nav_beads_test holds the box itself): two colours and beads of three and a half dots.
+bool ground(int slot, uint16_t *icon, CasePlain::Ground &to) {
+    for (int i = 0; i < 1024; ++i) { const int x = i & 31, y = i >> 5, c = bnriconTile[slot].icon[((y >> 3) * 4 + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)] >> (x & 1 ? 4 : 0) & 15; icon[i] = c ? 0x8000 | bnriconTile[slot].palette[c] : 0; }
+    to = {CasePlain::rgb(30, 17, 20), CasePlain::rgb(20, 2, 12), 8, 4, 7, 2, 4, 1, 104}; return !std::getenv("NO_GROUND");
+}
 bool openCase(int) { return false; }
 bool openCase(const std::string &, const u8 *, const u16 *, Whose) { return false; }
 bool inside(u16 *, u16 *, int, Whose) { return true; }

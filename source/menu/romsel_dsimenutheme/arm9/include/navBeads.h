@@ -31,16 +31,24 @@ inline int blue(uint16_t c) { return c >> 10 & 31; }
 // The paper: one of the four of the nine that lie farthest from the icon's rim and colours, settled by the title.
 inline Rgb paperFor(const uint16_t *icon, uint32_t title) {
 	int off[9];
+	// An icon has fifteen colours, and white where it had holes: how often each is there, and at the rim. (Dot by dot for each paper it took milliseconds.)
+	struct { uint16_t c, all, rim; } seen[24]; int kinds = 0, last = 0, rims = 0, every = 0;
+	const auto count = [&](int i) {
+		const uint16_t c = icon[i]; const int x = i & 31, y = i >> 5;
+		if (!kinds || seen[last].c != c) { for (last = 0; last < kinds && seen[last].c != c; ++last) {} if (last == kinds) { if (kinds == 24) { last = 0; return false; } seen[kinds++] = {c, 0, 0}; } }
+		++seen[last].all; ++every;
+		if (x == 0 || x == 31 || y == 0 || y == 31 || !(icon[i - 1] & icon[i + 1] & icon[i - 32] & icon[i + 32] & 0x8000)) { ++seen[last].rim; ++rims; }
+		return true;
+	};
+	for (int i = 0; i < 1024; ++i) if (icon[i] & 0x8000) count(i);
 	for (int k = 0; k < 9; ++k) {
-		const Rgb p = Papers[k]; uint32_t rim = 0, all = 0; int rims = 0, every = 0;
-		for (int i = 0; i < 1024; ++i) {
-			const uint16_t c = icon[i];
-			if (!(c & 0x8000)) continue;
-			const int r = p.r - red(c) * 8, g = p.g - green(c) * 8, b = p.b - blue(c) * 8, x = i & 31, y = i >> 5;
+		const Rgb p = Papers[k]; uint32_t rim = 0, all = 0;
+		for (int i = 0; i < kinds; ++i) {
+			const uint16_t c = seen[i].c;
+			const int r = p.r - red(c) * 8, g = p.g - green(c) * 8, b = p.b - blue(c) * 8;
 			int far = 2 * r * r + 4 * g * g + 3 * b * b;
 			far = (far < 90000 ? far : 90000) >> 6;
-			all += far; ++every;
-			if (x == 0 || x == 31 || y == 0 || y == 31 || !(icon[i - 1] & icon[i + 1] & icon[i - 32] & icon[i + 32] & 0x8000)) { rim += far; ++rims; }
+			all += far * seen[i].all; rim += far * seen[i].rim;
 		}
 		off[k] = 2 * rim / (rims ? rims : 1) + all / (every ? every : 1);
 	}

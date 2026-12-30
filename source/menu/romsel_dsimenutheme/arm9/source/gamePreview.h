@@ -74,6 +74,7 @@ bool gamePreviewLeaving();   // its last picture stands or fades: gamePreviewExi
 void gamePreviewReleaseHeld();             // the picture the next release leaves stands until gamePreviewExitHold(0)
 void gamePreviewExitHold(unsigned frames);   // that picture stands so long before it fades; 0: it fades from now on
 bool gamePreviewCaseFallback();
+bool gamePreviewNoneFor(int slot);   // no clip for this tile of the page, as far as is known without the card
 void gamePreviewNoteChange(const char *path);   // a write to the card (navFsHooks.cpp): whole and in small letters, null when unknown
 #ifdef HOME_GUEST
 // The open case asks for the room it shares with the clips (homeRoom.h): a clip that has gone lets go of it. False: a clip

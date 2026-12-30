@@ -26,7 +26,7 @@ class ThemeTextures
 
 public:
 	ThemeTextures();
-	virtual ~ThemeTextures() = default;
+	~ThemeTextures() = default;   // (not virtual: nobody ever takes it down, and its table kept 4 KB of that in Home)
 
 	// The plain colour nearest to each screen's own background (upper, lower), for the moments without a picture.
 	u16 mainColour() const;                 // after loadDSiTheme(), before anything is drawn: themeColour.h; 0: no memory

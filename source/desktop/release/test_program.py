@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix='a card & more ') as t:
     s = start(had, 'p', 'n', 'q'); need('has TWiLight Menu++, without' in s and tree(had) == before, 'looking and saying no changes nothing', s)
     s = start(had, 'p', 'y', 'q'); now = tree(had); need('is on the card. Eject it' in s and all(now[n] == h for n, h in before.items() if n != 'BOOT.NDS' and not n.startswith('_nds/') or n.endswith('.ini')) and now['BOOT.NDS'] == hashlib.sha256((down / 'kit/files/BOOT.NDS').read_bytes()).hexdigest(), 'put on; games and settings untouched', s)
     s = start(had, 'p', 'q'); need('There is nothing to do' in s, 'a second time there is nothing to do', s)
-    s = start(had, 'g', 'n', 'n', 'q'); need('23 games and programs' in s and 'Traceback' not in s, 'looks after games in a folder of any name', s)
+    s = start(had, 'g', 'n', 'n', 'n', 'q'); need('23 games and programs' in s and 'Traceback' not in s, 'looks after games in a folder of any name', s)
     s = start(had, 't', 'y', 'q'); left = tree(had); need('is off the card' in s and {n: h for n, h in left.items() if '/helper/' not in n and '/gameinfo/' not in n} == before, 'taken off: every file as before', (s, {n for n in left.keys() ^ before.keys()}))
     s = start(new, 'p', t / 'nowhere', plain, 'y', 'q'); on = tree(new); need('is on the card. Eject it' in s and set(tree(plain)) <= set(on), 'an empty card gets both', s)
     s = start(t / 'no such card'); need('There is no folder' in s and 'Traceback' not in s, 'a card that is not there', s)

@@ -1,3 +1,9 @@
+# 0.3-beta2 2026-12-30
+Porchlight 0.3 beta 2 by KO Studios
+Setup can add previews with sound and manuals to your games. It makes them on your computer from your own games, PDFs or photos.
+A game without box art has its own box from the first moment. Setup gets your own box art ready, so it shows at once.
+A theme you choose has its own text and pictures at once.
+Genre and A to Z folders now show their first games while you rest on them.
 # 0.3-beta1 2026-12-28
 Porchlight 0.3 beta 1 by KO Studios
 Group games by genre or letter without moving files.

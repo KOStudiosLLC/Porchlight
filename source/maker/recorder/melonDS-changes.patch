@@ -1,0 +1,970 @@
+diff --color -ru a/src/ARM.cpp b/src/ARM.cpp
+--- a/src/ARM.cpp	2025-11-18 01:16:19
++++ b/src/ARM.cpp	2026-09-26 01:48:42
+@@ -242,6 +242,18 @@
+ 
+     file->Var32(&ExceptionBase);
+ 
++    // emurig: code-fetch timing latched at the last branch. It cannot be
++    // re-derived on load (MemTimings is not final until the CP15/DSi sections
++    // load, and sequential code may have left the branch target's region), so
++    // a loaded CPU fetched its first instructions with different timing.
++    u32 codeTiming[2] = {0, 0};
++    if (file->Saving)
++    {
++        if (!Num) codeTiming[0] = (u32)((ARMv5*)this)->RegionCodeCycles;
++        else { codeTiming[0] = CodeRegion; codeTiming[1] = (u32)CodeCycles; }
++    }
++    file->VarArray(codeTiming, sizeof(codeTiming));
++
+     if (!file->Saving)
+     {
+         CPSR |= 0x00000010;
+@@ -266,6 +278,9 @@
+             CodeRegion = R[15] >> 24;
+             CodeCycles = R[15] >> 15; // cheato
+         }
++
++        if (!Num) ((ARMv5*)this)->RegionCodeCycles = (s32)codeTiming[0];
++        else { CodeRegion = codeTiming[0]; CodeCycles = (s32)codeTiming[1]; }
+     }
+ }
+ 
+@@ -524,11 +539,19 @@
+     }
+ }
+ 
++void (*emurig_insn_hook)(int cpu, ARM* arm) = nullptr;
++void (*emurig_irq_hook)(int cpu, ARM* arm) = nullptr;
++void (*emurig_write_hook)(int src, int space, u32 addr, u32 size, u32 val) = nullptr;
++void (*emurig_mix_hook)(s16 left, s16 right) = nullptr;
++void (*emurig_fiforead_hook)(int cpu) = nullptr;
++
+ void ARM::TriggerIRQ()
+ {
+     if (CPSR & 0x80)
+         return;
+ 
++    if (emurig_irq_hook) emurig_irq_hook(Num, this);
++
+     u32 oldcpsr = CPSR;
+     CPSR &= ~0xFF;
+     CPSR |= 0xD2;
+@@ -698,6 +721,8 @@
+                     AddCycles_C();
+             }
+ 
++            if (emurig_insn_hook) emurig_insn_hook(0, this);
++
+             // TODO optimize this shit!!!
+             if (Halted)
+             {
+@@ -832,6 +857,8 @@
+                     AddCycles_C();
+             }
+ 
++            if (emurig_insn_hook) emurig_insn_hook(1, this);
++
+             // TODO optimize this shit!!!
+             if (Halted)
+             {
+@@ -1155,6 +1182,7 @@
+ void ARMv4::DataWrite8(u32 addr, u8 val)
+ {
+     BusWrite8(addr, val);
++    if (emurig_write_hook) emurig_write_hook(1, 0, addr, 1, val);
+     DataRegion = addr;
+     DataCycles = NDS.ARM7MemTimings[addr >> 15][0];
+ }
+@@ -1164,6 +1192,7 @@
+     addr &= ~1;
+ 
+     BusWrite16(addr, val);
++    if (emurig_write_hook) emurig_write_hook(1, 0, addr, 2, val);
+     DataRegion = addr;
+     DataCycles = NDS.ARM7MemTimings[addr >> 15][0];
+ }
+@@ -1173,6 +1202,7 @@
+     addr &= ~3;
+ 
+     BusWrite32(addr, val);
++    if (emurig_write_hook) emurig_write_hook(1, 0, addr, 4, val);
+     DataRegion = addr;
+     DataCycles = NDS.ARM7MemTimings[addr >> 15][2];
+ }
+@@ -1182,6 +1212,7 @@
+     addr &= ~3;
+ 
+     BusWrite32(addr, val);
++    if (emurig_write_hook) emurig_write_hook(1, 0, addr, 4, val);
+     DataCycles += NDS.ARM7MemTimings[addr >> 15][3];
+ }
+ 
+diff --color -ru a/src/ARM.h b/src/ARM.h
+--- a/src/ARM.h	2025-11-18 01:16:19
++++ b/src/ARM.h	2026-09-26 01:48:42
+@@ -58,6 +58,27 @@
+ class ARMJIT_Memory;
+ class NDS;
+ class Savestate;
++class ARM;
++
++// emurig: optional observation hooks for the interpreter (null = no effect).
++// emurig_insn_hook runs after every executed instruction, before the IRQ
++// check; emurig_irq_hook runs when an IRQ is actually taken, before the CPU
++// state changes. Used to find exact pause/resume points and take snapshots.
++extern void (*emurig_insn_hook)(int cpu, ARM* arm);
++extern void (*emurig_irq_hook)(int cpu, ARM* arm);
++// emurig_write_hook sees every write to guest memory and I/O made by a CPU,
++// a DMA or NDMA channel or a sound capture unit, after the write. src: 0 ARM9
++// CPU, 1 ARM7 CPU, 2-5 ARM9 DMA0-3, 6-9 ARM7 DMA0-3, 10-13 ARM9 NDMA0-3,
++// 14-17 ARM7 NDMA0-3, 18-19 sound capture 0-1. space: 0 = bus address of that
++// side, 1 = ARM9 ITCM offset, 2 = ARM9 DTCM offset. Used to attribute every
++// changed byte to the code that wrote it (ds/emurig/lib/oracle.py).
++extern void (*emurig_write_hook)(int src, int space, u32 addr, u32 size, u32 val);
++// emurig_mix_hook sees every sample the SPU mixes at its own rate (32768 Hz),
++// before the output resampler: a stream that is exact across savestate loads.
++extern void (*emurig_mix_hook)(s16 left, s16 right);
++// emurig_fiforead_hook: a CPU read its IPC FIFO receive register (0x04100000)
++// and took a word out (cpu 0 = ARM9, 1 = ARM7). Read attribution for the oracle.
++extern void (*emurig_fiforead_hook)(int cpu);
+ 
+ class ARM
+ #ifdef GDBSTUB_ENABLED
+diff --color -ru a/src/CP15.cpp b/src/CP15.cpp
+--- a/src/CP15.cpp	2025-11-18 01:16:19
++++ b/src/CP15.cpp	2026-09-26 01:48:42
+@@ -94,6 +94,11 @@
+ 
+     file->VarArray(PU_Region, 8*sizeof(u32));
+ 
++    // emurig: CP15 c13 (process/thread ID) is software-visible and Calico
++    // keeps its current-thread marker there; without it a loaded console read
++    // 0 and its thread scheduler took a different path than the saved one.
++    file->Var32(&TraceProcessID);
++
+     if (!file->Saving)
+     {
+         UpdateDTCMSetting();
+@@ -935,6 +940,7 @@
+     {
+         DataCycles = 1;
+         *(u8*)&ITCM[addr & (ITCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 1, addr & (ITCMPhysicalSize - 1), 1, val);
+         NDS.JIT.CheckAndInvalidate<0, ARMJIT_Memory::memregion_ITCM>(addr);
+         return;
+     }
+@@ -942,10 +948,12 @@
+     {
+         DataCycles = 1;
+         *(u8*)&DTCM[addr & (DTCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 2, addr & (DTCMPhysicalSize - 1), 1, val);
+         return;
+     }
+ 
+     BusWrite8(addr, val);
++    if (emurig_write_hook) emurig_write_hook(0, 0, addr, 1, val);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+ 
+@@ -965,6 +973,7 @@
+     {
+         DataCycles = 1;
+         *(u16*)&ITCM[addr & (ITCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 1, addr & (ITCMPhysicalSize - 1), 2, val);
+         NDS.JIT.CheckAndInvalidate<0, ARMJIT_Memory::memregion_ITCM>(addr);
+         return;
+     }
+@@ -972,10 +981,12 @@
+     {
+         DataCycles = 1;
+         *(u16*)&DTCM[addr & (DTCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 2, addr & (DTCMPhysicalSize - 1), 2, val);
+         return;
+     }
+ 
+     BusWrite16(addr, val);
++    if (emurig_write_hook) emurig_write_hook(0, 0, addr, 2, val);
+     DataCycles = MemTimings[addr >> 12][1];
+ }
+ 
+@@ -995,6 +1006,7 @@
+     {
+         DataCycles = 1;
+         *(u32*)&ITCM[addr & (ITCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 1, addr & (ITCMPhysicalSize - 1), 4, val);
+         NDS.JIT.CheckAndInvalidate<0, ARMJIT_Memory::memregion_ITCM>(addr);
+         return;
+     }
+@@ -1002,10 +1014,12 @@
+     {
+         DataCycles = 1;
+         *(u32*)&DTCM[addr & (DTCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 2, addr & (DTCMPhysicalSize - 1), 4, val);
+         return;
+     }
+ 
+     BusWrite32(addr, val);
++    if (emurig_write_hook) emurig_write_hook(0, 0, addr, 4, val);
+     DataCycles = MemTimings[addr >> 12][2];
+ }
+ 
+@@ -1017,6 +1031,7 @@
+     {
+         DataCycles += 1;
+         *(u32*)&ITCM[addr & (ITCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 1, addr & (ITCMPhysicalSize - 1), 4, val);
+ #ifdef JIT_ENABLED
+         NDS.JIT.CheckAndInvalidate<0, ARMJIT_Memory::memregion_ITCM>(addr);
+ #endif
+@@ -1026,10 +1041,12 @@
+     {
+         DataCycles += 1;
+         *(u32*)&DTCM[addr & (DTCMPhysicalSize - 1)] = val;
++        if (emurig_write_hook) emurig_write_hook(0, 2, addr & (DTCMPhysicalSize - 1), 4, val);
+         return;
+     }
+ 
+     BusWrite32(addr, val);
++    if (emurig_write_hook) emurig_write_hook(0, 0, addr, 4, val);
+     DataCycles += MemTimings[addr >> 12][3];
+ }
+ 
+diff --color -ru a/src/DMA.cpp b/src/DMA.cpp
+--- a/src/DMA.cpp	2025-11-18 01:16:19
++++ b/src/DMA.cpp	2026-09-26 01:48:42
+@@ -568,6 +568,7 @@
+             burststart = false;
+ 
+             NDS.ARM9Write16(CurDstAddr, NDS.ARM9Read16(CurSrcAddr));
++            if (emurig_write_hook) emurig_write_hook(2 + Num, 0, CurDstAddr & ~1u, 2, 0);
+ 
+             CurSrcAddr += SrcAddrInc<<1;
+             CurDstAddr += DstAddrInc<<1;
+@@ -585,6 +586,7 @@
+             burststart = false;
+ 
+             NDS.ARM9Write32(CurDstAddr, NDS.ARM9Read32(CurSrcAddr));
++            if (emurig_write_hook) emurig_write_hook(2 + Num, 0, CurDstAddr & ~3u, 4, 0);
+ 
+             CurSrcAddr += SrcAddrInc<<2;
+             CurDstAddr += DstAddrInc<<2;
+@@ -641,6 +643,7 @@
+             burststart = false;
+ 
+             NDS.ARM7Write16(CurDstAddr, NDS.ARM7Read16(CurSrcAddr));
++            if (emurig_write_hook) emurig_write_hook(6 + Num, 0, CurDstAddr & ~1u, 2, 0);
+ 
+             CurSrcAddr += SrcAddrInc<<1;
+             CurDstAddr += DstAddrInc<<1;
+@@ -658,6 +661,7 @@
+             burststart = false;
+ 
+             NDS.ARM7Write32(CurDstAddr, NDS.ARM7Read32(CurSrcAddr));
++            if (emurig_write_hook) emurig_write_hook(6 + Num, 0, CurDstAddr & ~3u, 4, 0);
+ 
+             CurSrcAddr += SrcAddrInc<<2;
+             CurDstAddr += DstAddrInc<<2;
+diff --color -ru a/src/DSi.cpp b/src/DSi.cpp
+--- a/src/DSi.cpp	2025-11-18 01:16:19
++++ b/src/DSi.cpp	2026-09-26 01:48:41
+@@ -247,7 +247,16 @@
+     }
+     else
+     {
++        // emurig: ARM9Timestamp/ARM9Target were just loaded (NDSG section) in
++        // the saved clock's units. Set_SCFG_Clock9 rescales them from the
++        // CURRENT shift, which drops their low bits (or doubles them if the
++        // clock differed), so a loaded state ran up to 3 ARM9 cycles off the
++        // saved console. Keep the loaded values; the shift now matches them.
++        const u64 loadedTimestamp = ARM9Timestamp;
++        const u64 loadedTarget = ARM9Target;
+         Set_SCFG_Clock9(SCFG_Clock9);
++        ARM9Timestamp = loadedTimestamp;
++        ARM9Target = loadedTarget;
+         Set_SCFG_MC(SCFG_MC);
+ 
+         MBK[0][8] = 0;
+@@ -711,6 +720,10 @@
+     ARM7.Reset();
+ 
+     ARM9.CP15Reset();
++
++    Log(LogLevel::Info, "Warm reset IPC sync: %04X/%04X -> 0000/0000\n", IPCSync9, IPCSync7);
++    IPCSync9 = 0;
++    IPCSync7 = 0;
+ 
+     NDS::MapSharedWRAM(3);
+ 
+diff --color -ru a/src/DSi_NDMA.cpp b/src/DSi_NDMA.cpp
+--- a/src/DSi_NDMA.cpp	2025-11-18 01:16:19
++++ b/src/DSi_NDMA.cpp	2026-09-26 01:48:42
+@@ -239,6 +239,7 @@
+             DSi.ARM9Write32(CurDstAddr, FillData);
+         else
+             DSi.ARM9Write32(CurDstAddr, DSi.ARM9Read32(CurSrcAddr));
++        if (emurig_write_hook) emurig_write_hook(10 + Num, 0, CurDstAddr & ~3u, 4, 0);
+ 
+         CurSrcAddr += SrcAddrInc<<2;
+         CurDstAddr += DstAddrInc<<2;
+@@ -335,6 +336,7 @@
+             DSi.ARM7Write32(CurDstAddr, FillData);
+         else
+             DSi.ARM7Write32(CurDstAddr, DSi.ARM7Read32(CurSrcAddr));
++        if (emurig_write_hook) emurig_write_hook(14 + Num, 0, CurDstAddr & ~3u, 4, 0);
+ 
+         CurSrcAddr += SrcAddrInc<<2;
+         CurDstAddr += DstAddrInc<<2;
+diff --color -ru a/src/DSi_SD.cpp b/src/DSi_SD.cpp
+--- a/src/DSi_SD.cpp	2025-11-18 01:16:19
++++ b/src/DSi_SD.cpp	2026-09-16 09:25:13
+@@ -61,7 +61,22 @@
+     Transfer_RX,
+ };
+ 
++// Time for one 512-byte block to cross the SD bus, in ARM7 cycles (the
++// scheduler's timebase, 33.513982 MHz).
++//
++// This was a hardcoded placeholder of 512 cycles (15.3 us), ~4x faster than any
++// real card. The DSi drives the SD bus 4 bits wide at
++// SD_CLK = 33.513982 MHz / 2 = 16.757 MHz, so the data phase of a single
++// 512-byte block is 512*8/4 = 1024 SD clocks = 2048 ARM7 cycles = 61.1 us,
++// before command, access-time (Nac) and card-busy overhead; a real DSi SD card
++// sits in the 40-60 us per block band.
++//
++// 1800 cycles = 53.7 us is inside that band and deliberately on the fast side
++// of the bus-derived 2048, so the emulated transfer window never overstates
++// what hardware gives you.
++constexpr s32 kBlockTransferDelay = 1800;
+ 
++
+ DSi_SDHost::DSi_SDHost(melonDS::DSi& dsi, DSi_NAND::NANDImage&& nand, std::optional<FATStorage>&& sdcard) noexcept : DSi(dsi), Num(0)
+ {
+     DSi.RegisterEventFuncs(Event_DSi_SDMMCTransfer, this,
+@@ -130,6 +145,7 @@
+     StopAction = 0;
+ 
+     TXReq = false;
++    TransferBusy = false;
+ 
+     if (Ports[0]) Ports[0]->Reset();
+     if (Ports[1]) Ports[1]->Reset();
+@@ -232,6 +248,17 @@
+     DataFIFO[1].DoSavestate(file);
+     DataFIFO32.DoSavestate(file);
+ 
++    if (file->IsAtLeastVersion(13, 1))
++    {
++        file->Bool32(&TransferBusy);
++        file->Bool32(&TXReq);
++    }
++    else if (!file->Saving)
++    {
++        // Old states did not preserve transfer status (including TXReq).
++        TransferBusy = TXReq = false;
++    }
++
+     if (Ports[0]) Ports[0]->DoSavestate(file);
+     if (Ports[1]) Ports[1]->DoSavestate(file);
+ }
+@@ -335,6 +362,7 @@
+ 
+ u32 DSi_SDHost::DataRX(const u8* data, u32 len)
+ {
++    TransferBusy = true;
+     if (len != BlockLen16) { Log(LogLevel::Warn, "!! BAD BLOCKLEN\n"); len = BlockLen16; }
+ 
+     bool last = (BlockCountInternal == 0);
+@@ -345,13 +373,12 @@
+ 
+     //CurFIFO = f;
+     //SetIRQ(24);
+-    // TODO: determine what the delay should be!
+-    // for now, this is a placeholder
+-    // we need a delay because DSi boot2 will send a command and then wait for IRQ0
++    // the delay is kBlockTransferDelay (see above); it also has to be nonzero
++    // because DSi boot2 will send a command and then wait for IRQ0
+     // but if IRQ24 is thrown instantly, the handler clears IRQ0 before the
+     // send-command function starts polling IRQ status
+     DSi.ScheduleEvent(Num ? Event_DSi_SDIOTransfer : Event_DSi_SDMMCTransfer,
+-                       false, 512, Transfer_RX, 0);
++                       false, kBlockTransferDelay, Transfer_RX, 0);
+ 
+     return len;
+ }
+@@ -370,6 +397,7 @@
+         // CHECKME: presumably IRQ2 should not trigger here, but rather
+         // when the data transfer is done
+         //SetIRQ(0);
++        TransferBusy = false;
+         SetIRQ(2);
+         TXReq = false;
+     }
+@@ -381,6 +409,7 @@
+ 
+ u32 DSi_SDHost::DataTX(u8* data, u32 len)
+ {
++    TransferBusy = true;
+     TXReq = true;
+ 
+     u32 f = CurFIFO;
+@@ -432,7 +461,7 @@
+     BlockCountInternal--;
+ 
+     DSi.ScheduleEvent(Num ? Event_DSi_SDIOTransfer : Event_DSi_SDMMCTransfer,
+-                       false, 512, Transfer_TX, 0);
++                       false, kBlockTransferDelay, Transfer_TX, 0);
+ 
+     return len;
+ }
+@@ -459,6 +488,7 @@
+         // CHECKME: presumably IRQ2 should not trigger here, but rather
+         // when the data transfer is done
+         //SetIRQ(0);
++        TransferBusy = false;
+         SetIRQ(2);
+     }
+     else
+@@ -530,7 +560,7 @@
+             }
+             return ret;
+         }
+-    case 0x01E: return ((IRQStatus >> 16) & 0x8B7F);
++    case 0x01E: return ((IRQStatus >> 16) & 0x8B7F) | (TransferBusy ? 0x4000 : 0);
+     case 0x020: return IRQMask & 0x031D;
+     case 0x022: return (IRQMask >> 16) & 0x8B7F;
+ 
+@@ -700,6 +730,7 @@
+             StopAction = 0;
+             memset(ResponseBuffer, 0, sizeof(ResponseBuffer));
+             IRQStatus = 0;
++            TransferBusy = TXReq = false;
+             // TODO: ERROR_DETAIL_STATUS
+             SDClock &= ~0x0500;
+             SDOption = 0x40EE;
+@@ -821,6 +852,44 @@
+ // std::variant's destructor will clean it up.
+ DSi_MMCStorage::~DSi_MMCStorage() = default;
+ 
++// Stored TMIO responses omit CSD bits 0..7; construct full fields, then shift back.
++static void SetSDCapacity(u8* csd, u64 sectors)
++{
++    for (int i = 15; i > 0; --i) csd[i] = csd[i - 1];
++    csd[0] = 0;
++    auto field = [csd](unsigned low, unsigned width, u32 value) {
++        for (unsigned i = 0; i < width; ++i)
++        {
++            unsigned bit = low + i;
++            csd[bit / 8] = (csd[bit / 8] & ~(1u << (bit % 8)))
++                | (((value >> i) & 1u) << (bit % 8));
++        }
++    };
++    if (sectors > 0x400000) // Above 2 GiB, use sector-addressed SDHC/SDXC.
++    {
++        field(126, 2, 1);
++        field(80, 4, 9);
++        field(70, 10, 0); // Reserved bits and partial/misaligned reads.
++        field(48, 22, (sectors >> 10) - 1);
++        field(46, 2, 0);
++        field(22, 4, 9);
++        field(21, 1, 0);
++    }
++    else
++    {
++        unsigned mult = 0, block = 9;
++        while ((sectors >> (mult + 2)) > 4096 && mult < 7) ++mult;
++        while ((sectors >> (mult + block - 7)) > 4096 && block < 11) ++block;
++        field(126, 2, 0);
++        field(80, 4, block);
++        field(62, 12, (sectors >> (mult + block - 7)) - 1);
++        field(47, 3, mult);
++        field(22, 4, block);
++    }
++    for (unsigned i = 0; i < 15; ++i) csd[i] = csd[i + 1];
++    csd[15] = 0;
++}
++
+ void DSi_MMCStorage::Reset()
+ {
+     // TODO: reset file access????
+@@ -834,6 +903,8 @@
+     // TODO: customize based on card size etc
+     u8 csd_template[16] = {0x40, 0x40, 0x96, 0xE9, 0x7F, 0xDB, 0xF6, 0xDF, 0x01, 0x59, 0x0F, 0x2A, 0x01, 0x26, 0x90, 0x00};
+     memcpy(CSD, csd_template, 16);
++    if (auto* sd = std::get_if<FATStorage>(&Storage))
++        SetSDCapacity(CSD, sd->GetSectorCount());
+ 
+     // checkme
+     memset(SCR, 0, 8);
+@@ -1024,7 +1095,7 @@
+         // DSi boot2 sets this to 0x40100000 (hardcoded)
+         // then has two codepaths depending on whether bit30 did get set
+         // is it settable at all on the MMC? probably not.
+-        if (holds_alternative<DSi_NAND::NANDImage>(Storage)) param &= ~(1<<30);
++        if ((CSD[14] >> 6) != 1) param &= ~(1<<30);
+         OCR &= 0xBF000000;
+         OCR |= (param & 0x40FFFFFF);
+         Host->SendResponse(OCR, true);
+diff --color -ru a/src/DSi_SD.h b/src/DSi_SD.h
+--- a/src/DSi_SD.h	2025-11-18 01:16:19
++++ b/src/DSi_SD.h	2026-09-16 09:25:13
+@@ -58,6 +58,8 @@
+     void CheckRX();
+     void CheckTX();
+     bool TXReq;
++    // Read-only command-sequence status, independent of IRQ acknowledge/mask.
++    bool TransferBusy;
+ 
+     void SetCardIRQ();
+ 
+diff --color -ru a/src/GPU.cpp b/src/GPU.cpp
+--- a/src/GPU.cpp	2025-11-18 01:16:19
++++ b/src/GPU.cpp	2026-09-26 01:48:41
+@@ -276,6 +276,13 @@
+     GPU2D_B.DoSavestate(file);
+     GPU3D.DoSavestate(file);
+ 
++    // emurig: 2D renderer line buffers and the sprite mosaic counters, which
++    // the unit sections do not carry.
++    file->Section("S2DS");
++    GPU2D_Renderer->DoSavestate(file);
++    file->Var8(&GPU2D_A.OBJMosaicYCount);
++    file->Var8(&GPU2D_B.OBJMosaicYCount);
++
+     if (!file->Saving)
+         ResetVRAMCache();
+ }
+diff --color -ru a/src/GPU2D.h b/src/GPU2D.h
+--- a/src/GPU2D.h	2025-11-18 01:16:19
++++ b/src/GPU2D.h	2026-09-26 01:48:41
+@@ -136,6 +136,10 @@
+ 
+     virtual void VBlankEnd(Unit* unitA, Unit* unitB) = 0;
+ 
++    // emurig: renderer state carried across a frame boundary (sprites for
++    // line 0 are drawn during the previous frame's last line).
++    virtual void DoSavestate(Savestate* file) {}
++
+     void SetFramebuffer(u32* unitA, u32* unitB)
+     {
+         Framebuffer[0] = unitA;
+diff --color -ru a/src/GPU2D_Soft.cpp b/src/GPU2D_Soft.cpp
+--- a/src/GPU2D_Soft.cpp	2025-11-18 01:16:19
++++ b/src/GPU2D_Soft.cpp	2026-09-26 01:48:41
+@@ -305,6 +305,16 @@
+     }
+ }
+ 
++void SoftRenderer::DoSavestate(Savestate* file)
++{
++    // emurig: the sprite line buffers hold line 0 of the next frame (drawn at
++    // VCount 262), so a state taken at a frame boundary must carry them or
++    // line 0 of the first frame after loading loses its sprites.
++    file->VarArray(OBJLine, sizeof(OBJLine));
++    file->VarArray(OBJWindow, sizeof(OBJWindow));
++    file->VarArray(NumSprites, sizeof(NumSprites));
++}
++
+ void SoftRenderer::VBlankEnd(Unit* unitA, Unit* unitB)
+ {
+ #ifdef OGLRENDERER_ENABLED
+diff --color -ru a/src/GPU2D_Soft.h b/src/GPU2D_Soft.h
+--- a/src/GPU2D_Soft.h	2025-11-18 01:16:19
++++ b/src/GPU2D_Soft.h	2026-09-26 01:48:41
+@@ -35,6 +35,7 @@
+ 
+     void DrawScanline(u32 line, Unit* unit) override;
+     void DrawSprites(u32 line, Unit* unit) override;
++    void DoSavestate(Savestate* file) override;
+     void VBlankEnd(Unit* unitA, Unit* unitB) override;
+ private:
+     melonDS::GPU& GPU;
+diff --color -ru a/src/GPU3D.cpp b/src/GPU3D.cpp
+--- a/src/GPU3D.cpp	2025-11-18 01:16:19
++++ b/src/GPU3D.cpp	2026-09-26 01:48:41
+@@ -555,6 +555,18 @@
+     file->Var32(&CurPolygonAttr);
+     file->Var32(&TexParam);
+     file->Var32(&TexPalette);
++
++    // emurig: a state taken at a frame boundary must also carry the software
++    // renderer's finished 3D frame (rendered at VCount 215 of the previous
++    // frame). Without it the first frame after loading shows a stale 3D layer,
++    // and display capture copies that into VRAM, so a loaded state would not
++    // replay the saved console exactly.
++    if (softRenderer)
++    {
++        file->Section("S3DF");
++        file->VarArray(softRenderer->ColorBuffer, sizeof(softRenderer->ColorBuffer));
++    }
++
+     RenderFrameIdentical = false;
+     if (softRenderer && softRenderer->IsThreaded())
+     {
+diff --color -ru a/src/NDS.cpp b/src/NDS.cpp
+--- a/src/NDS.cpp	2025-11-18 01:16:19
++++ b/src/NDS.cpp	2026-09-26 01:48:42
+@@ -679,6 +679,17 @@
+     file->Var16(&DivCnt);
+     file->Var16(&SqrtCnt);
+ 
++    // emurig: the divider and square-root units' operands and results are
++    // readable registers but were not in the state, so a program that was
++    // between writing an operand and reading the result at the save point
++    // read zeros after a load.
++    file->VarArray(DivNumerator, sizeof(DivNumerator));
++    file->VarArray(DivDenominator, sizeof(DivDenominator));
++    file->VarArray(DivQuotient, sizeof(DivQuotient));
++    file->VarArray(DivRemainder, sizeof(DivRemainder));
++    file->VarArray(SqrtVal, sizeof(SqrtVal));
++    file->Var32(&SqrtRes);
++
+     file->Var32(&CPUStop);
+ 
+     for (int i = 0; i < 8; i++)
+@@ -760,6 +771,19 @@
+         SPU.SetPowerCnt(PowerControl7 & 0x0001);
+         Wifi.SetPowerCnt(PowerControl7 & 0x0002);
+ 
++        // emurig: each CPU's IRQ line is derived from IME/IE/IF but is not in
++        // the state, so a loaded console missed an interrupt that was pending
++        // at the save point until the next IE/IF/IME write. Recompute it.
++        UpdateIRQ(0);
++        UpdateIRQ(1);
++
++        // emurig: each CPU resolved its instruction-fetch memory while its own
++        // section loaded, before the DSi SCFG BIOS selection, NWRAM and TCM
++        // mappings were restored, so a loaded DSi could fetch from the wrong
++        // BIOS image. Resolve again now that every mapping is final.
++        ARM9.SetupCodeMem(ARM9.R[15]);
++        ARM7.SetupCodeMem(ARM7.R[15]);
++
+ #ifdef JIT_ENABLED
+         JIT.Reset();
+ #endif
+@@ -1032,6 +1056,20 @@
+                     }
+ 
+                     RunTimers(1);
++
++                    // emurig: the ARM7 stops at the HALTCNT sleep write, as
++                    // on hardware. Halt(2) only ended the current Execute
++                    // call, so this loop ran the ARM7 on to the end of the
++                    // slice: code after swiSleep ran before the sleep took
++                    // effect (and on waking, carried on from there). The rest
++                    // of the slice passes asleep, with the ARM7 timers stopped
++                    // as in the sleep loop above.
++                    if (CPUStop & CPUStop_Sleep)
++                    {
++                        ARM7Timestamp = target;
++                        TimerTimestamp[1] = target;
++                        break;
++                    }
+                 }
+ 
+                 RunSystem(target);
+@@ -1056,8 +1094,8 @@
+         break;
+     }
+ 
+-    // Signal to the SPU that it should read out the buffered audio from blip-buf to a buffer for the frontend to consume
+-    SPU.EndFrame();
++    // Ensure the last audio samples produced for this frame are available to the frontend immediately
++    SPU.BufferAudio();
+ 
+     // In the context of TASes, frame count is traditionally the primary measure of emulated time,
+     // so it needs to be tracked even if NDS is powered off.
+@@ -3147,6 +3185,7 @@
+         if (IPCFIFOCnt9 & 0x8000)
+         {
+             u32 ret;
++            if (emurig_fiforead_hook && !IPCFIFO7.IsEmpty()) emurig_fiforead_hook(0);
+             if (IPCFIFO7.IsEmpty())
+             {
+                 IPCFIFOCnt9 |= 0x4000;
+@@ -3979,6 +4018,7 @@
+         if (IPCFIFOCnt7 & 0x8000)
+         {
+             u32 ret;
++            if (emurig_fiforead_hook && !IPCFIFO9.IsEmpty()) emurig_fiforead_hook(1);
+             if (IPCFIFO9.IsEmpty())
+             {
+                 IPCFIFOCnt7 |= 0x4000;
+diff --color -ru a/src/SPI.h b/src/SPI.h
+--- a/src/SPI.h	2025-11-18 01:16:19
++++ b/src/SPI.h	2026-09-26 01:48:41
+@@ -103,6 +103,10 @@
+     bool GetBatteryLevelOkay() const;
+     void SetBatteryLevelOkay(bool okay);
+ 
++    // emurig: read-only view of a power-management register (register 0
++    // holds the backlight enables: bit 2 lower screen, bit 3 upper screen).
++    u8 GetRegister(u32 index) const { return Registers[index & 0x07]; }
++
+     void Write(u8 val) override;
+ 
+ private:
+diff --color -ru a/src/SPU.cpp b/src/SPU.cpp
+--- a/src/SPU.cpp	2025-11-18 01:16:19
++++ b/src/SPU.cpp	2026-09-26 01:48:42
+@@ -215,8 +215,8 @@
+     ApplyBias = true;
+     Degrade10Bit = false;
+ 
+-    BlipLeft = blip_new(8192);
+-    BlipRight = blip_new(8192);
++    BlipLeft = blip_new(512);
++    BlipRight = blip_new(512);
+ 
+     OutputBufferReadPos = 0;
+     OutputBufferWritePos = 0;
+@@ -769,6 +769,7 @@
+     for (u32 i = 0; i < 4; i++)
+     {
+         NDS.ARM7Write32(DstAddr + FIFOWriteOffset, FIFO[FIFOReadPos]);
++        if (emurig_write_hook) emurig_write_hook(18 + Num, 0, (DstAddr + FIFOWriteOffset) & ~3u, 4, FIFO[FIFOReadPos]);
+         // Calls the NDS or DSi version, depending on the class
+ 
+         FIFOReadPos++;
+@@ -850,6 +851,15 @@
+ }
+ 
+ 
++// emurig (0018): one call per sound channel per mix tick, only while the master
++// enable is on: what the channel hands the mixer before panning (its volume
++// applied), its pan, flags (bit 0: keyed on at this tick, bit 1: running after
++// it) and the master volume. Observation only; null = no effect.
++// (0019) also the channel's current sample before its volume, and its volume
++// and volume shift, so the sample stream and each volume or pan change can be
++// compared on their own.
++void (*emurig_voice_hook)(int ch, s32 val, s16 raw, u8 volume, u8 volshift, u8 pan, u8 flags, u8 mastervol) = nullptr;
++
+ void SPU::Mix(u32 spucycles)
+ {
+     s32 left = 0, right = 0;
+@@ -857,11 +867,24 @@
+ 
+     if (Cnt & (1<<15))
+     {
++        u32 emurigKeyOn = 0;
++        if (emurig_voice_hook)
++            for (int i = 0; i < 16; i++)
++                if (Channels[i].KeyOn) emurigKeyOn |= 1u << i;
++
+         s32 ch0 = Channels[0].DoRun(spucycles);
+         s32 ch1 = Channels[1].DoRun(spucycles);
+         s32 ch2 = Channels[2].DoRun(spucycles);
+         s32 ch3 = Channels[3].DoRun(spucycles);
+ 
++        if (emurig_voice_hook)
++        {
++            const s32 chv[4] = {ch0, ch1, ch2, ch3};
++            for (int i = 0; i < 4; i++)
++                emurig_voice_hook(i, chv[i], Channels[i].CurSample, Channels[i].Volume, Channels[i].VolumeShift,
++                                  Channels[i].Pan, ((emurigKeyOn >> i) & 1) | ((Channels[i].Cnt >> 30) & 2), MasterVolume);
++        }
++
+         // TODO: addition from capture registers
+         Channels[0].PanOutput(ch0, left, right);
+         Channels[2].PanOutput(ch2, left, right);
+@@ -874,6 +897,9 @@
+             SPUChannel* chan = &Channels[i];
+ 
+             s32 channel = chan->DoRun(spucycles);
++            if (emurig_voice_hook)
++                emurig_voice_hook(i, channel, chan->CurSample, chan->Volume, chan->VolumeShift, chan->Pan,
++                                  ((emurigKeyOn >> i) & 1) | ((chan->Cnt >> 30) & 2), MasterVolume);
+             chan->PanOutput(channel, left, right);
+         }
+ 
+@@ -1000,9 +1026,9 @@
+         output[1] &= 0xFFC0;
+     }
+ 
++    if (emurig_mix_hook) emurig_mix_hook(output[0], output[1]);
++
+     BlipTimer += spucycles;
+-    if (BlipTimer >= 8191 * 512)
+-        BlipTimer = 8191 * 512;
+ 
+     if (output[0] != OutputLastSamples[0])
+         blip_add_delta(BlipLeft, BlipTimer, (int) output[0] - OutputLastSamples[0]);
+@@ -1012,10 +1038,13 @@
+     OutputLastSamples[0] = output[0];
+     OutputLastSamples[1] = output[1];
+ 
++    if (BlipTimer >= 512 * 128)
++        BufferAudio();
++
+     NDS.ScheduleEvent(Event_SPU, true, MixInterval, 0, MixInterval >> 1);
+ }
+ 
+-void SPU::EndFrame()
++void SPU::BufferAudio()
+ {
+     blip_end_frame(BlipLeft, BlipTimer);
+     blip_end_frame(BlipRight, BlipTimer);
+@@ -1036,6 +1065,7 @@
+ 
+         if (OutputBufferWritePos == OutputBufferReadPos)
+         {
++            ++OutputOverruns;
+             // advance the read position too, to avoid losing the entire FIFO
+             OutputBufferReadPos += 2;
+             OutputBufferReadPos &= ((2*OutputBufferSize)-1);
+@@ -1075,7 +1105,10 @@
+     u32 newBufferSize = 512;
+     while (newBufferSize < needSamples)
+         newBufferSize <<= 1;
+-    newBufferSize <<= 1;
++    // emurig: room for 16 frames instead of 2. A frame can run several frames
++    // long when the program rewrites VCOUNT (seen in nds-bootstrap's Home), and
++    // the rig only drains between frames, so a 2-frame buffer dropped samples.
++    newBufferSize <<= 4;
+ 
+     if (newBufferSize != OutputBufferSize)
+     {
+@@ -1105,6 +1138,15 @@
+ 
+     Platform::Mutex_Unlock(AudioLock);
+     return ret;
++}
++
++u32 SPU::TakeOutputOverruns()
++{
++    Platform::Mutex_Lock(AudioLock);
++    const u32 count = OutputOverruns;
++    OutputOverruns = 0;
++    Platform::Mutex_Unlock(AudioLock);
++    return count;
+ }
+ 
+ void SPU::Sync(bool wait)
+diff --color -ru a/src/SPU.h b/src/SPU.h
+--- a/src/SPU.h	2025-11-18 01:16:19
++++ b/src/SPU.h	2026-09-26 01:48:41
+@@ -245,12 +245,13 @@
+     void SetApplyBias(bool enable);
+ 
+     void Mix(u32 spucycles);
+-    void EndFrame();
++    void BufferAudio();
+ 
+     void TrimOutput();
+     void DrainOutput();
+     void InitOutput();
+     int GetOutputSize() const;
++    u32 TakeOutputOverruns();
+     void Sync(bool wait);
+     int ReadOutput(s16* data, int samples);
+     void SetOutputSampleRate(double rate);
+@@ -265,6 +266,7 @@
+ 
+ private:
+     u32 OutputBufferSize = 0;
++    u32 OutputOverruns = 0;
+     double OutputSampleRate;
+     double OutputSkew = 1.0;
+     melonDS::NDS& NDS;
+diff --color -ru a/src/Savestate.cpp b/src/Savestate.cpp
+--- a/src/Savestate.cpp	2025-11-18 01:16:19
++++ b/src/Savestate.cpp	2026-09-26 01:48:42
+@@ -191,23 +191,26 @@
+     }
+ }
+ 
+-void Savestate::Bool32(bool* var)
++Savestate::FieldTraceFn Savestate::FieldTrace = nullptr;
++void* Savestate::FieldTraceCtx = nullptr;
++
++void Savestate::Bool32(bool* var, const char* file, int line)
+ {
+     // for compatibility
+     if (Saving)
+     {
+         u32 val = *var;
+-        Var32(&val);
++        Var32(&val, file, line);
+     }
+     else
+     {
+         u32 val;
+-        Var32(&val);
++        Var32(&val, file, line);
+         *var = val != 0;
+     }
+ }
+ 
+-void Savestate::VarArray(void* data, u32 len)
++void Savestate::VarArray(void* data, u32 len, const char* file, int line)
+ {
+     if (Error || finished) return;
+ 
+@@ -230,6 +233,7 @@
+         }
+ 
+         memcpy(buffer + buffer_offset, data, len);
++        if (FieldTrace) FieldTrace(FieldTraceCtx, buffer_offset, len, file, line);
+     }
+     else
+     {
+diff --color -ru a/src/Savestate.h b/src/Savestate.h
+--- a/src/Savestate.h	2025-11-18 01:16:19
++++ b/src/Savestate.h	2026-09-26 01:48:42
+@@ -25,7 +25,7 @@
+ #include "types.h"
+ 
+ #define SAVESTATE_MAJOR 13
+-#define SAVESTATE_MINOR 0
++#define SAVESTATE_MINOR 1
+ 
+ // bitmask for the savestate config word
+ enum
+@@ -53,29 +53,37 @@
+ 
+     void Section(const char* magic);
+ 
+-    void Var8(u8* var)
++    // emurig: while saving, every field can be reported together with the
++    // source file and line of the DoSavestate call that wrote it, so a reader
++    // can name each byte of a state (ds/emurig/lib/mstate.py). The defaults
++    // below take the CALLER's file and line. No effect on the state's bytes.
++    using FieldTraceFn = void (*)(void* ctx, u32 offset, u32 len, const char* file, int line);
++    static FieldTraceFn FieldTrace;
++    static void* FieldTraceCtx;
++
++    void Var8(u8* var, const char* file = __builtin_FILE(), int line = __builtin_LINE())
+     {
+-        VarArray(var, sizeof(*var));
++        VarArray(var, sizeof(*var), file, line);
+     }
+ 
+-    void Var16(u16* var)
++    void Var16(u16* var, const char* file = __builtin_FILE(), int line = __builtin_LINE())
+     {
+-        VarArray(var, sizeof(*var));
++        VarArray(var, sizeof(*var), file, line);
+     }
+ 
+-    void Var32(u32* var)
++    void Var32(u32* var, const char* file = __builtin_FILE(), int line = __builtin_LINE())
+     {
+-        VarArray(var, sizeof(*var));
++        VarArray(var, sizeof(*var), file, line);
+     }
+ 
+-    void Var64(u64* var)
++    void Var64(u64* var, const char* file = __builtin_FILE(), int line = __builtin_LINE())
+     {
+-        VarArray(var, sizeof(*var));
++        VarArray(var, sizeof(*var), file, line);
+     }
+ 
+-    void Bool32(bool* var);
++    void Bool32(bool* var, const char* file = __builtin_FILE(), int line = __builtin_LINE());
+ 
+-    void VarArray(void* data, u32 len);
++    void VarArray(void* data, u32 len, const char* file = __builtin_FILE(), int line = __builtin_LINE());
+ 
+     void Finish();
+ 

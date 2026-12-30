@@ -26,6 +26,7 @@ Everything not named here is under the GNU General Public License, version 3 (`L
 | Other facts of games in `facts` | Wikidata; Universal-DB | CC0; as named in `facts/library-credits.md` |
 | Manual pages (taken in at the build) | DS-Homebrew, twilight-manual | GPL 3 |
 | Title graphics code and bootloader DLDI I/O | Matthew Scholefield and Michael Chisholm | GPL 2 or later, `licences/title-GPL-2.txt`. Other parts of the title retain their own notices in the source. |
+| Preview recorder, in the source package in `maker` | Arisotura, the melonDS team and others | GPL 3 or later; its parts are listed under “Recording previews”, in the source package in `maker/LICENCES.md` |
 | Monocypher, used for update verification | Loup Vaillant and contributors | BSD 2-clause or CC0, `licences/Monocypher.md` |
 
 ## Sound effects in the finished program
