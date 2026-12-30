@@ -12,6 +12,8 @@
 
 <p align="center">Free and open source. Built on TWiLight Menu++. Nothing on the DSi itself is changed.</p>
 
+<p align="center"><a href="https://kostudiosllc.github.io/Porchlight/#films"><img src="media/watch.webp" width="720" alt="Watch the trailer: a new home for your DSi"></a></p>
+
 <table>
 <tr>
 <td width="50%" valign="top" align="center">

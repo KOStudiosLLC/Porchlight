@@ -19,7 +19,7 @@ h1, h2, h3 { font-weight: 800; color: var(--cream); line-height: 1.15; margin: 0
 p { margin: .7em 0 0; text-wrap: pretty } a { color: var(--gold) } b { color: var(--cream) }
 kbd { font: 800 .8em/1 Nunito, system-ui, sans-serif; color: var(--ink); background: var(--cream); border-radius: 5px; padding: .28em .5em; box-shadow: 0 3px 0 #b9a87c; white-space: nowrap }
 .porch { background: linear-gradient(#1b255b 0 30%, #283776 30% 43%, #364a8c 43% 73%, #24305e 73%); border-bottom: 6px solid var(--line) }
-.porch img { display: block; width: 100%; max-width: 1280px; margin: 0 auto; image-rendering: pixelated }
+.porch img { display: block; width: 100%; height: auto; max-width: 1280px; margin: 0 auto; image-rendering: pixelated }
 main { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px }
 .first { text-align: center; padding: 52px 0 28px } .first h1 { font-size: clamp(2rem, 4.6vw, 3.3rem) } .first p { font-size: 1.2rem }
 .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 30px }
@@ -29,16 +29,21 @@ main { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px }
 section { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 72px; align-items: center; padding: 56px 0 }
 section:nth-of-type(even) { grid-template-columns: 330px minmax(0, 1fr) } section:nth-of-type(even) img { order: -1 }
 section h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem) } section img { width: 330px; max-width: 100%; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 18px 26px #0a0d26) }
+.films { display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 0 24px; scroll-margin-top: 20px } .films figure { margin: 0 }
+.films video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: var(--night); box-shadow: 0 0 0 4px var(--line) } .films figcaption { margin-top: 14px; text-align: center; color: var(--cream) }
 .small { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; padding: 40px 0 } .small div { background: var(--night); border: 4px solid var(--line); padding: 22px 24px 26px } .small h3 { font-size: 1.25rem }
 footer { font-size: .92rem; border-top: 4px solid var(--line); padding-top: 28px }
-@media (max-width: 800px) { section, section:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 0; text-align: center } section:nth-of-type(even) img { order: 0 } }
+@media (max-width: 800px) { .films { grid-template-columns: minmax(0, 1fr) } section, section:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 0; text-align: center } section:nth-of-type(even) img { order: 0 } }
 </style>
 <div class="porch"><img src="banner.webp" width="1280" height="492" alt="Porchlight: a red porch lamp clicks on at night, and a moth wakes up and flies around the light"></div>
 <main>
 <div class="first"><h1>A home menu for the Nintendo DSi</h1>
 <p>Pause a game, play another, and come back to where you were.</p>
 <div class="go"><a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta1">Download 0.3 beta 1</a><a href="guide.html">Installation guide</a><a href="https://github.com/KOStudiosLLC/Porchlight">GitHub</a></div></div>
-<!--TRAILER-->
+<div class="films" id="films">
+<figure><video controls playsinline preload="none" width="1280" height="720" poster="trailer.jpg" src="trailer.mp4"></video><figcaption>The trailer, about a minute</figcaption></figure>
+<figure><video controls playsinline preload="none" width="1280" height="720" poster="overview.jpg" src="overview.mp4"></video><figcaption>Everything it does, about three minutes</figcaption></figure>
+</div>
 <section><div><h2>Tap POWER. Your game waits.</h2><p>The game shrinks into the menu as a picture and waits. Tap <kbd>POWER</kbd> again and you're back in the same moment.</p><p>Paused games show their last picture in Recent and in your folders.</p></div><img src="pause.webp" width="540" height="812" alt="A rocket game shrinks into the menu as a photo, then goes on from the same height"></section>
 <section><div><h2>Tap twice for Quick Swap.</h2><p>Up to six paused games lie in front of you. Choose one and press <kbd>A</kbd>. They're still there after you turn the DSi off.</p><p>Press <kbd>X</kbd> to close a game, or hold it to clear them all away. Closed the wrong one? <kbd>Y</kbd> brings it back until you leave Quick Swap.</p></div><img src="swap.webp" width="540" height="812" loading="lazy" alt="Quick Swap: six paused games as photos; two are pulled away and brought back"></section>
 <section><div><h2>Games start in style.</h2><p>The box opens, the card slides in, and beads in the game's own colours build its picture.</p><p>Your recent games come first, so the last one you played is one press away.</p></div><img src="start.webp" width="540" height="812" loading="lazy" alt="A game's box opens, its card slides in, and beads build its icon"></section>
