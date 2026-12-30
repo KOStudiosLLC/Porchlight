@@ -98,6 +98,10 @@ Setup keeps every file it replaces, leaves your games and saves alone, and can t
 
 Please don't ask the TWiLight Menu++ or nds-bootstrap teams for help with Porchlight. They didn't make it and don't support it.
 
+## Tips
+
+Porchlight is free. Tips are optional: [tip jar](https://ko-fi.com/yolomar).
+
 ## Source
 
 The complete source is in [`source`](source), and [its README](source/README.md) explains how to build it. The same files are in the source archive of each release.
