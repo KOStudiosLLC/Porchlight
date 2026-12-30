@@ -2,69 +2,55 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Porchlight: everything it does</title>
+<title>Porchlight: a home menu for the Nintendo DSi</title>
+<meta name="description" content="Pause a game, play another, and come back to where you were. Free, for the Nintendo DSi.">
+<meta property="og:title" content="Porchlight: a home menu for the Nintendo DSi">
+<meta property="og:description" content="Pause a game, play another, and come back to where you were.">
+<meta property="og:image" content="https://kostudiosllc.github.io/Porchlight/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
-:root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent) }
-body { font: 17px/1.5 system-ui, sans-serif; max-width: 60em; margin: 0 auto; padding: 2.5em 1.2em 4em }
-h1 { font-size: 2.1em; line-height: 1.15; margin: 0 0 .3em } h2 { font-size: 1.35em; line-height: 1.25; margin: 0 0 .4em }
-p { margin: .5em 0; max-width: 34em } kbd { font: inherit; font-weight: 600; border: 1px solid; border-radius: .3em; padding: 0 .35em; opacity: .85 }
-header, section { display: grid; grid-template-columns: 1fr 256px; gap: 1.5em 3em; align-items: center; padding: 2.2em 0; border-bottom: 1px solid var(--line) }
-section.two { grid-template-columns: 1fr 256px 256px; gap: 1.5em }
-img { display: block; width: 256px; height: 392px; image-rendering: pixelated; border-radius: 6px }
-.plain { display: block } small { opacity: .75 }
-@media (max-width: 50em) { header, section, section.two { grid-template-columns: 1fr } img { margin: 0 auto } .pair { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center } }
+@font-face { font-family: Nunito; font-weight: 800; src: url(nunito-800.ttf) format("truetype"); font-display: swap }
+@font-face { font-family: Nunito; font-weight: 600; src: url(nunito-600.ttf) format("truetype"); font-display: swap }
+:root { color-scheme: dark; --night: #1b255b; --deep: #141a42; --cream: #fff6dc; --soft: #c3cdf0; --gold: #fcd874; --ink: #3c2228; --line: #18162e }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--deep); color: var(--soft); font: 600 18px/1.55 Nunito, system-ui, sans-serif }
+h1, h2, h3 { font-weight: 800; color: var(--cream); line-height: 1.15; margin: 0; text-wrap: balance }
+p { margin: .7em 0 0; text-wrap: pretty } a { color: var(--gold) } b { color: var(--cream) }
+kbd { font: 800 .8em/1 Nunito, system-ui, sans-serif; color: var(--ink); background: var(--cream); border-radius: 5px; padding: .28em .5em; box-shadow: 0 3px 0 #b9a87c; white-space: nowrap }
+.porch { background: linear-gradient(#1b255b 0 30%, #283776 30% 43%, #364a8c 43% 73%, #24305e 73%); border-bottom: 6px solid var(--line) }
+.porch img { display: block; width: 100%; max-width: 1280px; margin: 0 auto; image-rendering: pixelated }
+main { max-width: 1080px; margin: 0 auto; padding: 0 24px 72px }
+.first { text-align: center; padding: 52px 0 28px } .first h1 { font-size: clamp(2rem, 4.6vw, 3.3rem) } .first p { font-size: 1.2rem }
+.go { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 30px }
+.go a { display: inline-block; font-weight: 800; text-decoration: none; padding: .72em 1.3em .9em; background: #3a5092; color: #f0f4ff; box-shadow: inset 0 4px 0 #5e80c8, inset 0 -6px 0 #242d5e, 0 0 0 4px var(--line) }
+.go a:first-child { background: var(--gold); color: var(--ink); box-shadow: inset 0 4px 0 #fff6be, inset 0 -6px 0 #d49234, 0 0 0 4px var(--line) }
+.go a:hover { filter: brightness(1.08) } a:focus-visible { outline: 3px solid var(--gold); outline-offset: 6px }
+section { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 24px 72px; align-items: center; padding: 56px 0 }
+section:nth-of-type(even) { grid-template-columns: 330px minmax(0, 1fr) } section:nth-of-type(even) img { order: -1 }
+section h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem) } section img { width: 330px; max-width: 100%; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 18px 26px #0a0d26) }
+.small { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; padding: 40px 0 } .small div { background: var(--night); border: 4px solid var(--line); padding: 22px 24px 26px } .small h3 { font-size: 1.25rem }
+footer { font-size: .92rem; border-top: 4px solid var(--line); padding-top: 28px }
+@media (max-width: 800px) { section, section:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 0; text-align: center } section:nth-of-type(even) img { order: 0 } }
 </style>
-<header>
-<div><h1>Porchlight</h1>
-<p>A menu for your Nintendo DSi. Pause a game, play another, and come back to where you were.</p>
-<p>It is free. You need a DSi that already starts TWiLight Menu++ from its SD card. This beta is not for the 3DS or 2DS.</p>
-<p><a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta1">Download 0.3 beta 1</a> · <a href="guide.html">Installation guide</a> · <a href="https://github.com/KOStudiosLLC/Porchlight">Source</a></p></div>
-<img src="start.png" alt="The start screen: a red porch lamp over hills at night">
-</header>
-<section class="two">
-<div><h2>Quick Swap</h2>
-<p>Tap <kbd>POWER</kbd> twice. Up to six paused games lie in front of you, each with its last picture. Choose one and press <kbd>A</kbd>.</p>
-<p>Press <kbd>X</kbd> to close one game. Hold <kbd>X</kbd> to keep closing games. Release to stop. Press <kbd>Y</kbd> once per close to undo before leaving Quick Swap.</p></div>
-<img src="quick-swap.png" alt="Quick Swap with six paused games">
-<img src="closing.png" alt="A game's picture being pulled in as it closes">
-</section>
-<section>
-<div><h2>Pause with one tap</h2>
-<p>Tap <kbd>POWER</kbd> once. The game shrinks into the menu and waits. Tap again to go on.</p></div>
-<img src="paused.png" alt="A paused game in the menu, ready to resume">
-</section>
-<section>
-<div><h2>Your recent games come first</h2>
-<p>Paused games show their last picture in Recent and in your folders. Press <kbd>Down</kbd> to browse and <kbd>Up</kbd> for Recent.</p></div>
-<img src="recent.png" alt="The recent games, the last one first">
-</section>
-<section class="two">
-<div><h2>Folders that sort themselves</h2>
-<p>Group your games by genre, from A to Z, all together, or in your own folders. Change it whenever you like. Your files stay where they are.</p>
-<p>A game in the wrong genre? Change it on the game's page.</p></div>
-<img src="group-by.png" alt="The Group by setting, on Genre">
-<img src="genre-folder.png" alt="Inside a genre folder with three games">
-</section>
-<section class="two">
-<div><h2>A page for every game</h2>
-<p>Press <kbd>Y</kbd> to look at the box from all sides, or to choose the language and how the game runs. Each game remembers its own choices.</p></div>
-<img src="details.png" alt="A game's page: Play, Box, Options">
-<img src="options.png" alt="A game's options: language, DSi mode, CPU speed">
-</section>
-<section class="plain">
-<h2>The small things</h2>
-<p><kbd>+</kbd> and <kbd>−</kbd> change the volume. With <kbd>SELECT</kbd> held, they change the brightness.</p>
-<p>Press <kbd>X</kbd> to pick a game up, then move it or delete it.</p>
-<p>The manual is in the menu: <kbd>SELECT</kbd>, then Manual.</p>
-</section>
-<section class="plain">
-<h2>Safe to try</h2>
-<p>Setup runs on Windows, Mac and Linux. It keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched.</p>
-</section>
-<section class="plain" style="border:0">
-<h2>Good to know</h2>
-<p>Not every game can be paused. Homebrew can be paused and resumed, but it closes when you start another game.</p>
-<p>Porchlight builds on TWiLight Menu++ and nds-bootstrap by Rocket Robz and the DS-Homebrew contributors, who did not make or check it. Claude and Codex helped to build and test it. The sound effects were made with ElevenLabs.</p>
-<p><small>The pictures come from an emulator and show sample games made for this page. Porchlight includes no games.</small></p>
-</section>
+<div class="porch"><img src="banner.webp" width="1280" height="492" alt="Porchlight: a red porch lamp clicks on at night, and a moth wakes up and flies around the light"></div>
+<main>
+<div class="first"><h1>A home menu for the Nintendo DSi</h1>
+<p>Pause a game, play another, and come back to where you were.</p>
+<div class="go"><a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta1">Download 0.3 beta 1</a><a href="guide.html">Installation guide</a><a href="https://github.com/KOStudiosLLC/Porchlight">GitHub</a></div></div>
+<!--TRAILER-->
+<section><div><h2>Tap POWER. Your game waits.</h2><p>The game shrinks into the menu as a picture and waits. Tap <kbd>POWER</kbd> again and you're back in the same moment.</p><p>Paused games show their last picture in Recent and in your folders.</p></div><img src="pause.webp" width="540" height="812" alt="A rocket game shrinks into the menu as a photo, then goes on from the same height"></section>
+<section><div><h2>Tap twice for Quick Swap.</h2><p>Up to six paused games lie in front of you. Choose one and press <kbd>A</kbd>. They're still there after you turn the DSi off.</p><p>Press <kbd>X</kbd> to close a game, or hold it to clear them all away. Closed the wrong one? <kbd>Y</kbd> brings it back until you leave Quick Swap.</p></div><img src="swap.webp" width="540" height="812" loading="lazy" alt="Quick Swap: six paused games as photos; two are pulled away and brought back"></section>
+<section><div><h2>Games start in style.</h2><p>The box opens, the card slides in, and beads in the game's own colours build its picture.</p><p>Your recent games come first, so the last one you played is one press away.</p></div><img src="start.webp" width="540" height="812" loading="lazy" alt="A game's box opens, its card slides in, and beads build its icon"></section>
+<section><div><h2>Folders that sort themselves.</h2><p>Group your games by genre, from A to Z, all together, or in your own folders. Change it whenever you like. Your files stay where they are.</p><p>A game in the wrong genre? Change it on the game's page.</p></div><img src="folders.webp" width="540" height="812" loading="lazy" alt="Folders by genre open and close, games fly in and out"></section>
+<section><div><h2>A page for every game.</h2><p>Press <kbd>Y</kbd> to turn the box around, open it and take out the card.</p><p>Under Options you choose the language, DSi mode and CPU speed. Each game remembers its own choices.</p></div><img src="box.webp" width="540" height="812" loading="lazy" alt="A game's box turns, opens, and the card comes out"></section>
+<section><div><h2>Volume and brightness, right there.</h2><p><kbd>+</kbd> and <kbd>−</kbd> change the volume. Hold <kbd>SELECT</kbd> with them and they change the brightness.</p></div><img src="volume.webp" width="540" height="812" loading="lazy" alt="Bars for volume and brightness over the menu"></section>
+<div class="small">
+<div><h3>What you need</h3><p>A Nintendo DSi that already starts TWiLight Menu++ v27.25.1 from its SD card, and a computer with a card slot. This beta is not for the 3DS or 2DS, and not for flashcards.</p></div>
+<div><h3>Safe to try</h3><p>Setup runs on Windows, Mac and Linux. It keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched.</p></div>
+<div><h3>Good to know</h3><p>This is a beta, so back up your card first. Not every game can be paused. Homebrew can be paused and resumed, but it closes when you start another game.</p></div>
+</div>
+<footer><p>Porchlight builds on TWiLight Menu++ and nds-bootstrap by Rocket Robz and the DS-Homebrew contributors, who did not make or check it. Made by KO Studios. Claude and Codex helped to build and test it. The sound effects were made with ElevenLabs.</p>
+<p>The pictures are recorded in an emulator at real speed and show sample games made for this page. Porchlight includes no games. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.</p></footer>
+</main>
 </html>
