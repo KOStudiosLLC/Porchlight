@@ -1,0 +1,59 @@
+name: Something's wrong
+description: Tell us what happened. A photo or a short video helps a lot.
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Say what you pressed just before it, and what you expected instead. You can drop a photo or video in here.
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options:
+        - Every time
+        - Sometimes
+        - Only once
+        - I haven't tried
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - In the menu
+        - While pausing or resuming a game
+        - In Quick Swap
+        - In Setup on the computer
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: console
+    attributes:
+      label: Which console?
+      options:
+        - Nintendo DSi
+        - Nintendo DSi XL / LL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which Porchlight version?
+      placeholder: 0.3 beta 1
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Which game, if it was about one?
+      description: The name and region are enough. Please don't attach game files or saves with personal details.
+  - type: input
+    id: computer
+    attributes:
+      label: If it was Setup, which computer?
+      placeholder: Windows 11, macOS 15, Ubuntu 24.04

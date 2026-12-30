@@ -1,0 +1,41 @@
+# Porchlight 0.3 beta 1
+
+Published by KO Studios
+
+This folder is the complete source of Porchlight 0.3-beta1, a home menu for the Nintendo DSi, and of its installer.
+
+| Folder | What | Stands on |
+|---|---|---|
+| `menu` | the menu, Home, Settings, Manual | TWiLight Menu++ by Rocket Robz and the DS-Homebrew contributors, commit `68d04c1a621a8d330e7233efcfcb93c94b30a3a6`, 23 May 2026 |
+| `loader` | what starts the games and holds them | nds-bootstrap by Rocket Robz, ahezard, shutterbug2000, Pk11, Gericom and the DS-Homebrew contributors, commit `3791a9e6ceb03ed0c06463bf205a60583afa3e14`, 18 September 2026 |
+| `title` | startup handoff and recovery pages for a missing or incomplete menu | TWiLight Menu++ with Porchlight changes |
+| `boot-helper` | a small start program from TWiLight Menu++, with its source | the same |
+| `installer` | puts Porchlight on a card and takes it off | our own |
+| `desktop` | Setup, its launchers, guide and packaging tools | our own |
+| `start` | the porch with the lamp, shown when the console starts: its scene, the tools that pack it into `menu/booter`, and the shared code that program stands on | scene and tools our own; `start/universal` is TWiLight Menu++, commit `d3078436b`, 15 August 2026 |
+| `word-sounds` | makes the menu's small sounds (`fxvocab-P.bin`) from numbers | our own |
+| `facts` | facts about games, and who wrote them (`library-credits.md`) | Wikidata, Wikipedia, Universal-DB |
+
+Porchlight is a **changed version** of those two programs. It is not made, checked or supported by their makers. Their credits
+stand in `menu/UPSTREAM-README.md` and `loader/UPSTREAM-README.md`. What we changed, and when: `CHANGES.md`.
+Claude and Codex helped with implementation and testing under human direction.
+
+## Build
+`OFFICIAL=<unpacked official TWiLight Menu++> build/build.sh <new folder>` makes the kit; the head of that file says what it
+needs. The version of the official TWiLight Menu++ is named in `installer/make_kit.py`.
+
+To assemble Setup with Python 3.9 or newer, start in this folder and run
+`python3 desktop/release/make_program.py NEW_FOLDER KIT_FOLDER OFFICIAL_FOLDER .`
+Use the kit built above and the unpacked official release. Setup checks the kit and copies the guide and licence texts.
+To bundle Python on a supported computer, see `desktop/release/pack_program.py`.
+
+## Version history
+Keep the newest entry first in `versions.txt`. The first heading must use the version in `VERSION` and the date of that build. The build checks the text and produces `gameinfo/versions.bin`.
+
+## What is not in here
+- **Letters, skins, music, tables of other people.** The installer reads them out of the person's own official TWiLight Menu++.
+- **Sound effects.** The finished program includes sound effects made with ElevenLabs. These effects are separate works governed by the ElevenLabs terms. The GPL does not cover them. You may not extract and redistribute them on their own. The source archive uses silent stand-ins and builds and runs without the original recordings. See [ElevenCreative Terms, Exhibit 4](https://elevenlabs.io/creative-terms).
+- nds-bootstrap's ready-made inputs (1,437 files, sums in `build/loader-files.SHA256SUMS`): the build takes them from its repository.
+
+## License
+GNU General Public License, version 3: `LICENSE`. No warranty. Parts with their own terms: `LICENCES.md`.

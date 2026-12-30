@@ -1,0 +1,26 @@
+# render_budget: the ARM9 CPU cycles each top-screen 3D pose may cost (tools/host-tests/render_cost, one display frame, one de-band field as on the test DSi,
+# every memory access free), 10% above what kit j12n costs (menu 509912254, 25 December 2026: the look of 24 December), and never under 20000. The case's poses are its drawing of
+# before that day, left for Home when memory is refused: dearer (case at rest 2.18 of 1.53 million before, lid half open 6.97 of 4.51) because of its smooth edges and turning light;
+# the menu's own new case (caseBody.h) is not among these poses. The folder costs about a fifth of before. run-render-budget.sh fails when a change makes any pose dearer. A change
+# that is meant to cost more (an approved new effect) raises its pose's line in the same commit, and says why.
+# cycles<TAB>pose
+2401000	case browse: rest, 22 deg
+1911000	case browse: turning, 45 deg
+1665000	case browse: turning, 66 deg
+2208000	case browse: back, 158 deg
+1958000	case browse: auto presentation
+2550000	case Details: closed, zoomed 1.5x
+7672000	case Details: opening (lid half open)
+366000	case Details: open tray, halo (cached)
+2455000	case Details: manual coming out
+2924000	case Details: manual in hand, turning
+2500000	case Details: card in hand, zoomed in
+5372000	case Details: closing
+420000	folder: idle (2 frames)
+597000	folder: arriving
+420000	folder: Enter, opening
+421000	folder: Enter, open (2 frames)
+427000	folder: Back, crouch
+554000	folder: Back, hop
+20000	plaque: idle (2 frames)
+345000	arrow: idle (2 frames)

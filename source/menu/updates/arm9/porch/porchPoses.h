@@ -1,0 +1,11 @@
+#define POSE_sleep 0
+#define POSE_full 1
+#define POSE_twitch 2
+#define POSE_peek 3
+#define POSE_duck 4
+#define POSE_up 5
+#define POSE_down 6
+#define POSE_look 7
+#define POSE_dreamup 8
+#define POSE_dreamdown 9
+#define POSE_FAR 10

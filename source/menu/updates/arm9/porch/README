@@ -1,0 +1,2 @@
+The porch of the start (BOOT.NDS), for the page that fetches an update. A copy: the scene is made in the start program (booter/scene) and has to be the same here,
+so that nothing changes on the screens at the restart. startLetters.h: the letters of its railing. Two lines of porch.c are this program's own (porchUpperOnly, "again").

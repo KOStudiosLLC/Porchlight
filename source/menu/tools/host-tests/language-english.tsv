@@ -1,0 +1,600 @@
+# the English each translated text was made from; written by language_stale_test.py
+manual/DISABLE_SD_REMOVAL_CHECK	Please turn off the power, turn\nthe power back on, relaunch\nPorchlight, hold SELECT to\nopen Porchlight Settings, and\ndisable SD removal detection.
+manual/ERROR_HAS_OCCURRED	An error has occurred.
+manual/REINSERT_SD_CARD	Please press POWER to turn off\nthe power, reinsert the SD card,\nthen turn the power back on.
+manual/SD_WAS_REMOVED	The SD card was removed.
+menu/3DS_HOME_MENU	3DS HOME Menu
+menu/ARE_YOU_SURE_DELETE_HIDE	Are you sure you want to\ndelete/hide this title?
+menu/ARE_YOU_SURE_DELETE_UNHIDE	Are you sure you want to\ndelete/unhide this title?
+menu/ARE_YOU_SURE_HIDE	Are you sure you want to\nhide this folder?
+menu/ARE_YOU_SURE_HIDE_TITLE	Are you sure you want to\nhide this title?
+menu/ARE_YOU_SURE_UNHIDE	Are you sure you want to\nunhide this folder?
+menu/ARE_YOU_SURE_UNHIDE_TITLE	Are you sure you want to\nunhide this title?
+menu/ARM9_CPU_SPEED	CPU speed
+menu/ASYNCH_CARD_READ	Background loading
+menu/AUSTRALIA	Australia
+menu/AUTO	Auto
+menu/A_DEL	\A Del.
+menu/A_IGNORE_B_DONT_LAUNCH	\B Back  \A Try anyway
+menu/A_OK	\A OK
+menu/BACK	Back
+menu/BANNER_SAVE_CREATED	Banner save file created!
+menu/BAR_HIDE	Hide
+menu/BAR_NAME	Name
+menu/B_A_OK_X_DONT_SHOW	\A OK  \X Don't show again
+menu/B_BACK	\B Back
+menu/B_NO	\B No
+menu/CANNOT_LAUNCH_HB_ON_3DS	This homebrew cannot be\nlaunched on 3DS consoles.
+menu/CANNOT_LAUNCH_IN_DS_MODE	This game cannot be launched\nin DS mode.
+menu/CANNOT_LAUNCH_WITHOUT_SD	This game cannot be launched\nwithout an SD card.
+menu/CARD_READ_DMA	Faster loading
+menu/CHEATS	Cheats
+menu/CHEATS_CANNOT_BE_USED	Cheats cannot be used.
+menu/CHEATS_DESELECTED	\A Turn on  \X Save  \B Cancel
+menu/CHEATS_DESELECTED_INFO	\A Turn on  \Y Info  \X Save  \B Cancel
+menu/CHEATS_DISCARD_BUTTONS	\A Discard    \B Cancel
+menu/CHEATS_DISCARD_CHANGES	Discard unsaved changes?
+menu/CHEATS_FOLDER	\A Open  \X Save  \B Cancel
+menu/CHEATS_FOLDER_INFO	\A Open  \Y Info  \X Save  \B Cancel
+menu/CHEATS_SELECTED	\A Turn off  \X Save  \B Cancel
+menu/CHEATS_SELECTED_INFO	\A Turn off  \Y Info  \X Save  \B Cancel
+menu/CHINA	China
+menu/CHINESE	Chinese
+menu/CREATING_BANNER_SAVE	Creating banner save file...
+menu/CREATING_PRIVATE_SAVE	Creating private save file...
+menu/CREATING_PUBLIC_SAVE	Creating public save file...
+menu/CREATING_SAVE	Creating save file...
+menu/DATE_FORMAT	%m/%d
+menu/DEFAULT	Default
+menu/DEFAULT_DIR_ALREADY	This is already the\ndefault directory\nfor this device!
+menu/DEFAULT_DIR_SET	Do you want to set this\nas the default directory\nfor this device?
+menu/DIRECT	Direct
+menu/DIRECT_BOOT	Direct Boot
+menu/DONE	Done!
+menu/DONOR_ROM_INCOMPATIBLE_VRAM_WIFI_SDK5	The currently set donor ROM is\nincompatible with this title.\nPlease find a VRAM-WiFi SDK5\nDS title to set as a donor ROM.
+menu/DONOR_ROM_MSG_SDK20	Please set a different SDK2.0\ntitle as a donor ROM, in order\nto launch this title.
+menu/DONOR_ROM_MSG_SDK5	Please set an SDK5 Nintendo DS\ntitle as a donor ROM, in order\nto launch this title.
+menu/DONOR_ROM_MSG_SDK50TWL	Please set an SDK5.0 DSi-Enhanced\ntitle as a donor ROM, in order\nto launch this title.
+menu/DONOR_ROM_MSG_SDK50TWLONLY	Please set a different SDK5.0\nDSi(Ware) title as a donor ROM,\nin order to launch this title.
+menu/DONOR_ROM_MSG_SDK5TWL	Please set a DSi-Enhanced title\nas a donor ROM, in order\nto launch this title.
+menu/DONOR_ROM_MSG_SDK5TWLONLY	Please set a different DSi(Ware)\ntitle as a donor ROM, in order\nto launch this title.
+menu/DONOR_ROM_MSG_SDK5TWLONLY_DSI_MODE	Please set a DSi(Ware) title\nas a donor ROM, in order\nto launch this title in DSi mode.
+menu/DSIWAREBOOTER	DSiWare Booter
+menu/DSIWARE_DS_MODE_P1	You are attempting to launch\na DSiWare title in DS mode\non a DSi or 3DS system.
+menu/DSIWARE_DS_MODE_P2	For increased compatibility,\nand saving data in\nmore titles, please relaunch\nPorchlight from the\nconsole's SD Card slot.
+menu/DSI_MENU	DSi Menu
+menu/DSI_MODE	DSi mode
+menu/DS_MODE	DS mode
+menu/DS_PHAT_COLORS	Original DS colors
+menu/ENGLISH	English
+menu/ERROR_FLASHCARD_UNSUPPORTED	Error!\nFlashcard may be unsupported.\nFlashcard name:
+menu/ERROR_HAS_OCCURRED	An error has occurred.
+menu/EUROPE	Europe
+menu/EXPANDING_SAVE	Expanding save file...
+menu/FAILED_TO_BACKUP_TWLBG	Failed to backup custom\nTwlBg.
+menu/FAILED_TO_COPY_WIDESCREEN	Failed to copy widescreen\ncode for the game.
+menu/FAILED_TO_REBOOT_TWLBG	Failed to reboot TwlBg\nin widescreen.
+menu/FOR_USE_WITH_DSI_ONLY	For use with Nintendo DSi\nsystems only. Cannot be used with\nNintendo DS/DS Lite systems.
+menu/FRENCH	French
+menu/GAME	Game
+menu/GAME_LOADER	Game Loader
+menu/GBA_BIOS_ERROR	Error code: BINF
+menu/GBA_BIOS_ERROR_DESC	To play GBA games, put a file\nnamed "bios.bin" in the "_gba"\nfolder on your SD card.
+menu/GERMAN	German
+menu/HINT_LIFT	\X Move
+menu/HOME_PREFERENCES_TRANSIENT	Resets when you close the game
+menu/HOW_TO_SET_DONOR_ROM_SDK20	Find the SDK2.0 title,\npress \Y, and select\n"Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_SDK5	Find the SDK5 DS title,\npress \Y, and select\n"Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_SDK50TWL	Find the SDK5.0 DSi-Enhanced\ntitle, press \Y, and\nselect "Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_SDK50TWLONLY	Find the SDK5.0 DSi(Ware)\ntitle, press \Y, and\nselect "Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_SDK5TWL	Find the DSi-Enhanced title,\npress \Y, and select\n"Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_SDK5TWLONLY	Find the DSi(Ware) title,\npress \Y, and select\n"Set as Donor ROM".
+menu/HOW_TO_SET_DONOR_ROM_VRAM_WIFI_SDK5	Find the VRAM-WiFi SDK5 DS\ntitle, press \Y, and select\n"Set as Donor ROM".
+menu/IF_CRASH_DISABLE_RECENT	If this ends in an error, switch\n"Remember what I play" off in Settings.
+menu/INSERT_LARGER_THAN_MEP	This title requires a larger\namount of memory than the\nExpansion Pak. Please turn off\nthe POWER, and insert a\nSlot-2 cart with more memory.
+menu/INSERT_MEMORY_EXPANSION_PAK	To launch this title, please\ninsert the Memory Expansion Pak.
+menu/INSERT_SLOT2_RAM_CART	To launch this title, please\nturn off the POWER, and\ninsert a Slot-2 memory\nexpansion cart which isn't the\nMemory Expansion Pak.
+menu/ITALIAN	Italian
+menu/JAPAN	Japan
+menu/JAPANESE	Japanese
+menu/KERNEL	Kernel
+menu/KOREA	Korea
+menu/KOREAN	Korean
+menu/L	\L
+menu/LANGUAGE	Language
+menu/LAUNCH_SLOT_1	Play game card
+menu/LOADING	Loading...
+menu/LOCATION_MICRO_SD	Location: microSD Card
+menu/LOCATION_SD	Location: SD Card
+menu/LOCATION_SLOT_1	Location: Slot-1 microSD
+menu/L_PREV	\L Prev Page
+menu/MD_ROM_TOO_BIG	This game is too big.\nThe limit is 3 MB.
+menu/MEMORY_EXPANSION_PAK_UNAVAILABLE	This title requires the Memory\nExpansion Pak, but the slot\nto insert it does not exist.\nAs a result, this title cannot\nbe launched.
+menu/MO_3DS	Nintendo 3DS
+menu/MO_4MB	RAM: 4 MB
+menu/MO_8MB	RAM: 8+ MB
+menu/MO_AGE	Show age rating
+menu/MO_ANIMATED_ICONS	Animated icons
+menu/MO_ANNIVERSARY	Anniversary screens
+menu/MO_ASPECT	Screen Aspect Ratio
+menu/MO_AUSTRALIA	Australia
+menu/MO_AUTOSTART	Auto-start game card
+menu/MO_BLUE	Blue
+menu/MO_BOTTOM	Bottom
+menu/MO_BUTTONS_SET	Saved
+menu/MO_CAMERA	Camera
+menu/MO_CARD_NAME	Card name
+menu/MO_CHINA	China
+menu/MO_CLASSIC_FONT	DS Classic Menu font
+menu/MO_CONSOLE_REGION	Console region
+menu/MO_CUSTOM	Custom
+menu/MO_CUSTOM_ICONS	Custom icons
+menu/MO_DLDI	DLDI access
+menu/MO_DSIWARE	DSiWare launcher
+menu/MO_DSIWARE_TO_SD	Copy DSiWare to SD card
+menu/MO_EMPTY	Show empty slots
+menu/MO_EUROPE	Europe
+menu/MO_FILTER	Color filter
+menu/MO_FILTER_SPEED	Color filter speed boost
+menu/MO_FOLDERS	Folders
+menu/MO_FONT	Font
+menu/MO_FULL	Full
+menu/MO_GAME_LOADER	Game Loader
+menu/MO_GAME_REGION	Region for DSi games
+menu/MO_GBA_BORDER	Border
+menu/MO_GBA_CENTER	Center the picture
+menu/MO_GBA_COLORS	GBA colors
+menu/MO_GBA_SCREEN	Screen
+menu/MO_GBA_START	GBA start screen
+menu/MO_GBC	Game Boy Color
+menu/MO_GENERAL	General
+menu/MO_HBL	Homebrew Launcher
+menu/MO_HIDE	Hide
+menu/MO_HYBRID	Hybrid
+menu/MO_JAPAN	Japan
+menu/MO_KOREA	Korea
+menu/MO_LIGHT	Loading light
+menu/MO_LIGHT_SAME	Same
+menu/MO_LIGHT_TWO	Second loading light
+menu/MO_LIMITED	Limited Mode (tests)
+menu/MO_LOADER	Game loader version
+menu/MO_LOADING_INFO	Show loading info
+menu/MO_LOCK	Lock Hide and Delete
+menu/MO_LUMA	Set Luma Autoboot
+menu/MO_MENU_CHANGES	DSi Menu changes
+menu/MO_NAND	NAND
+menu/MO_NAND_AT	TWLNAND location
+menu/MO_ONE_SCREEN	Bottom screen only
+menu/MO_PHOTO	Top screen photo
+menu/MO_PHOTOS_AT	DSiWare photo folder
+menu/MO_POWER	Power
+menu/MO_POWER_LIGHT	Power light color
+menu/MO_PURPLE	Purple
+menu/MO_R4	R4 Original
+menu/MO_REGION_AUTO	Auto
+menu/MO_REGION_FREE	Region-free
+menu/MO_SATURN	SEGA Saturn
+menu/MO_SAVES	Save folder
+menu/MO_SAVES_FOLDER	"saves" folder
+menu/MO_SAVES_PORCHLIGHT	Porchlight folder
+menu/MO_SCFG	SCFG access for flashcards
+menu/MO_SD_IN_SLOT	SD access for flashcards
+menu/MO_SD_WARNING	SD card removal warning
+menu/MO_SHOW	Show
+menu/MO_SKIP_SPLASH	Skip DSi start screen
+menu/MO_SLEEP	Fix sleep mode
+menu/MO_SLOT_ACCESS	Flashcard's microSD card
+menu/MO_SOUND	Sound quality
+menu/MO_START_WITH	Start with
+menu/MO_STYLE	Menu style
+menu/MO_SWAP_BUTTONS	Screen swap buttons
+menu/MO_TOP	Top
+menu/MO_USA	USA
+menu/MO_VOLUME	Extra volume levels
+menu/MO_WIFI	Wi-Fi
+menu/MO_WOOD	Wood
+menu/NEXT	Next
+menu/NEXT_R	Next Page \R
+menu/NIGHTLY	Nightly
+menu/NO	No
+menu/NONE	None
+menu/NOTE_CHECK	SD card problem
+menu/NOTE_CHECK_WHY	Check it on a computer
+menu/NOTE_FAILED	Couldn't start game
+menu/NOTE_FULL	SD card full
+menu/NOTE_FULL_WHY	No room for this game's save
+menu/NOTE_PART	Porchlight is missing a file
+menu/NOTE_PART_WHY	Run Porchlight Setup on a computer
+menu/NOTE_UNMADE	Couldn't create a save
+menu/NOTE_UNMADE_WHY	Check your SD card on a computer
+menu/NOTE_UNREAD	Couldn't load your save
+menu/NOT_USED	Not Used
+menu/NOW_COPYING_DATA	Now copying data...
+menu/NOW_LOADING	Now Loading...
+menu/NOW_SAVING	Now Saving...
+menu/NO_CHEATS_FOUND	No cheats found
+menu/NO_DLPLAY_MSG	Unable to launch DS Download\nPlay. Please place "dlplay.nds"\nin the "_nds" folder.
+menu/NO_INTERNET_BROWSER_MSG_NTR	There is no Internet Browser\ncurrently set. Look for\nthe Nintendo DS\nBrowser, press \Y, and select\n"Set as Internet Browser".
+menu/NO_PICTOCHAT_MSG	Unable to launch Pictochat.\nPlease place "pictochat.nds"\nin the "_nds" folder.
+menu/NO_SLOT_1	No game card inserted
+menu/OFF	Off
+menu/ON	On
+menu/OPEN_MANUAL	Manual
+menu/PICO_LOADER_NOT_FOUND	Pico Loader not found.
+menu/PLEASE_WAIT	Please wait...
+menu/PREPARING_MUSIC	Preparing music, please wait...
+menu/PRESS_B_RETURN	Press \B to return.
+menu/PREV	Previous
+menu/PRIVATE_SAVE_CREATED	Private save file created!
+menu/PUBLIC_SAVE_CREATED	Public save file created!
+menu/R	\R
+menu/RAM_DISK	RAM disk
+menu/RAM_DISK_REQUIRED	This app requires a\nRAM disk to work.
+menu/RAM_LIMIT_CERTAIN_POINT	Due to memory limitations,\nthe game will crash at certain\npoint(s). To work around the crash,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_GAME_PART_ONLY	Due to memory limitations,\nonly part of this game can be\nplayed. To play the full game,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_NO_AUDIO	Due to memory limitations,\naudio will not be played.\nTo play this game with audio,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_NO_AUDIO_MEP	Due to memory limitations,\naudio will not be played.\nTo play this game with audio,\ninsert the Memory Expansion Pak.
+menu/RAM_LIMIT_NO_FMV	Due to memory limitations,\nFMVs will not be played.\nFor playback of FMVs,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_NO_MUSIC	Due to memory limitations,\nmusic will not be played.\nTo play this game with music,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_NO_SAVE_STATE	Due to no save support, the\ngame will run in a limited\nstate. To play the full version,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_NO_SOUND_FX	Due to memory limitations,\nsound effects will not be played.\nTo play this game with sound\neffects, launch this on Nintendo\nDSi or 3DS systems.
+menu/RAM_LIMIT_SPECIFIC_AREA	Due to memory limitations, the\ngame will crash at a specific\narea. To work around the crash,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/RAM_LIMIT_STATE	Due to memory limitations, the\ngame will run in a limited\nstate. To play the full version,\nlaunch this on Nintendo DSi\nor 3DS systems.
+menu/REGION	Region
+menu/REINSERT_SD_CARD	Turn off your DSi, put the card\nback in, and turn it on again.
+menu/RELAUNCH_3DS_HOME	To launch this title, please restart\nPorchlight as a title\nfrom the 3DS HOME Menu.
+menu/RELAUNCH_DSIWARE_3DS_HOME	To launch this title, please restart\nPorchlight from another\nDSiWare exploit, or as a title\nfrom the 3DS HOME Menu.
+menu/RELAUNCH_DSIWARE_UNLAUNCH	To launch this title, please restart\nPorchlight from another\nDSiWare exploit, or from Unlaunch.
+menu/RELAUNCH_UNLAUNCH	To play this, turn off your DSi\nand start Porchlight with\nUnlaunch.
+menu/RELEASE	Release
+menu/REMAP_BUTTONS	Change buttons
+menu/RN_CANT	Can't rename folder
+menu/RN_EDIT	Edit name
+menu/RN_FAVOURITES	Favorites
+menu/RN_OPTIONS	Menu
+menu/RN_RENAME	Rename
+menu/RN_TITLE	Rename folder
+menu/RUN_IN	Run in
+menu/SAVE_CREATED	Save file created!
+menu/SAVE_EXPANDED	Save file expanded!
+menu/SAVE_NO	Save slot
+menu/SAVING	Saving...
+menu/SCREEN_ASPECT_RATIO	Screen size
+menu/SDK_VER	SDK ver: %s
+menu/SD_WAS_REMOVED	The SD card was removed.
+menu/SELECT_B_BACK_A_SELECT	SELECT/\B Back, \A Select
+menu/SELECT_MENU	Menu
+menu/SLOT2_RAM_CART_UNAVAILABLE	This title requires a Slot-2\nexpansion cart, but the slot\nto insert it does not exist.\nAs a result, this title cannot\nbe launched.
+menu/SPANISH	Spanish
+menu/START_FAILED_ERROR	Couldn't start game (error %i)
+menu/SWITCH_TO_MICRO_SD	Switch to microSD card
+menu/SWITCH_TO_SD	Switch to the SD card
+menu/SWITCH_TO_SLOT_1	Switch to flashcard
+menu/SWI_HALT_HOOK	SWI Halt Hook
+menu/SYSTEM	System
+menu/TIME_FORMAT_12	%I:%M
+menu/TIME_FORMAT_24	%H:%M
+menu/TWLMENU_ALREADY_RUNNING	Porchlight is already running.
+menu/UNABLE_TO_OPEN_DIRECTORY	This folder can't be opened.
+menu/USA	USA
+menu/VRAM_BOOST	VRAM Mode
+menu/X_CHEATS_B_BACK	\X Cheats  \B Back
+menu/X_SET_DEFAULT_DIR	\X Set Default Directory
+menu/YD_HIDDEN	Hidden games
+menu/YES	Yes
+menu/Y_512KB	Y+512KB
+menu/Y_DISABLE	\Y Disable
+menu/Y_DS_MODE_B_BACK	\Y Play in DS mode  \B Back
+menu/Y_HIDE	\Y Hide
+menu/Y_UNHIDE	\Y Unhide
+settings/12_HOUR	12-hour
+settings/15FPS	15FPS
+settings/16KB	16KB
+settings/20FPS	20FPS
+settings/24FPS	24FPS
+settings/24_HOUR	24-hour
+settings/30FPS	30FPS
+settings/32KB	32KB
+settings/4MB_RAM	RAM: 4 MB
+settings/50FPS	50FPS
+settings/60FPS	60FPS
+settings/8MB_RAM	RAM: 8+ MB
+settings/ABOVE_BANNER	Above title
+settings/AB_SETSKIN	\A Choose   \B Back
+settings/AK_SCROLLSPEED	Scroll speed
+settings/ALPHABETICAL	Name
+settings/ANIMATEDSIICONS	Animated icons
+settings/ANIM_ON_HIGHLIGHT	Animation on highlight
+settings/ASPECTRATIO	Screen Aspect Ratio
+settings/AUSTRALIA	Australia
+settings/AUTO	Auto
+settings/AUTOSTARTSLOT1	Auto-start game card
+settings/AUTO_HIYA_ONLY	Auto (hiyaCFW only)
+settings/BACKGROUND	Background
+settings/BGSEL_UNLAUNCH	Choose a background
+settings/BIOS_INTRO	GBA start screen
+settings/BLUE	Blue
+settings/BOOTSTRAP	Game loader version
+settings/BORDERSEL_GBA	Border select: GBA mode
+settings/BORDER_FRAME	Border
+settings/BOTTOM	Bottom
+settings/BOXART	Game covers
+settings/BW_GREYSCALE	B&W/Grayscale
+settings/CACHEBLOCKSIZE	Loading in pieces of
+settings/CACHED	Smooth
+settings/CAMERA	Camera
+settings/CENTER_AND_MASK	Center the picture
+settings/CHINA	China
+settings/CLOCK_SYSTEM	Clock
+settings/COL_EMULATOR	ColecoVision emulator
+settings/CONSOLE_MICRO_SLOT1_MICRO	Console microSD > Slot-1 microSD
+settings/CONSOLE_SD_SLOT1_MICRO	Console SD > Slot-1 microSD
+settings/CURRENT_UI	Same as menu
+settings/CURSOR_ALWAYS_AT_START	Cursor always at start
+settings/CUSTOM	Custom
+settings/CUSTOMICONS	Custom icons
+settings/CUSTOM_SPLASH	Custom
+settings/CUSTOM_THEME	Theme
+settings/DEBUG	Show loading info
+settings/DEFAULT	Default
+settings/DEFAULT_LAUNCHER	Start with
+settings/DESCRIPTION_AK_ANIM_ON_HIGHLIGHT	Display an effect for the selected icon in the Wood UI.
+settings/DESCRIPTION_AK_SCROLLSPEED	Sets the scroll speed in the Wood UI.
+settings/DESCRIPTION_ASPECTRATIO	Adjusts the top screen to be the original size or wider for DS games. Some games may not use this. Requires TWPatch to be used as well as external sysmodules enabled in Luma.
+settings/DESCRIPTION_B4DSMODE	Only use for testing. Activates the mode used when running nds-bootstrap on DS/DS Lite, with some additional DSi features.
+settings/DESCRIPTION_BOOTSTRAP_1	Nightly is newer but may have bugs.
+settings/DESCRIPTION_BOXART	Show box art on the top screen of the Nintendo DSi/3DS UIs.
+settings/DESCRIPTION_BOXART_DSI	"Smooth" scrolls better, but folders open slower.
+settings/DESCRIPTION_CACHEBLOCKSIZE	Depending on the size, some areas in DS(i) games will load slightly faster or slower.
+settings/DESCRIPTION_CENTERANDMASK	Adds a little input lag.
+settings/DESCRIPTION_CURSOR_ALWAYS_AT_START	Have the cursor always start on the first icon listed instead of the last-launched title.
+settings/DESCRIPTION_DMAROMREADLED	Sets LED as DMA ROM read indicator.
+settings/DESCRIPTION_DSIMENUPPLOGO_1	The logo will be shown when you start TWiLight Menu++.
+settings/DESCRIPTION_DSIWARETOSD	Copies the launched DSiWare from flashcard to a temp. location on the console's SD card. Turning this off will increase load speed, but redirects NAND/SD contents to flashcard.
+settings/DESCRIPTION_DSIWARETOSD_DSBIOS	Copies the launched DSiWare from flashcard to a temp. location on the console's SD card. Turning this off will increase load speed, but will decrease compatibility.
+settings/DESCRIPTION_DSIWARE_EXPLOIT	With Unlaunch, leave this on "None".
+settings/DESCRIPTION_DSSPLASH	Shows the Nintendo DS start picture. "With warning": the health page stands below it.
+settings/DESCRIPTION_DSSPLASHAUTOSKIP	When enabled the Nintendo DS splash screen will automatically continue instead of waiting for you to touch the touch screen.
+settings/DESCRIPTION_DS_CLASSIC_CUSTOM_FONT	Select whether to use the default font or the one set by the "Font" setting in the DS Classic Menu.
+settings/DESCRIPTION_DS_SPLASH_EASTER_EGGS	Different versions of the DS splash screen will be displayed on specific days (ex. anniversaries).
+settings/DESCRIPTION_FILENAME_AS_BANNER_TEXT	Replace the banner text of all titles with their filenames. Applies to the DSi, Saturn, and HBL UIs.
+settings/DESCRIPTION_FORCESLEEPMODE	Only turn this on for flashcards.
+settings/DESCRIPTION_GAMELANGUAGE_1	The language DS games start in, if they have it.
+settings/DESCRIPTION_GAMELOADER	Select which application to use as the game loader to boot DS ROMs.
+settings/DESCRIPTION_GBABORDER	Changes the border in GBA mode. Does not affect GBARunner2.
+settings/DESCRIPTION_GBACOLORS	Darker, like on a Game Boy Advance.
+settings/DESCRIPTION_GBAR2_DLDIACCESS	Select which CPU should access the flashcard's DLDI driver. Select ARM7 if ARM9 causes a white screen crash.
+settings/DESCRIPTION_GBAR2_MAINMEMICACHE	A few games may have problems.
+settings/DESCRIPTION_GBAR2_WRAMICACHE	Some games may crash.
+settings/DESCRIPTION_GBA_BOOTER	Select how to run GBA ROMs.
+settings/DESCRIPTION_GBSPLASH	Select whether to show the Game Boy splash screen on boot.
+settings/DESCRIPTION_GB_SPLASH_EASTER_EGGS	Different versions of the GameBoy splash screen will be displayed on specific days (ex. anniversaries).
+settings/DESCRIPTION_LANGUAGE_ONE	Also used in some games.
+settings/DESCRIPTION_LASTPLAYEDROM_1	Hold \B while your DSi starts to open the menu instead.
+settings/DESCRIPTION_LAUNCHERAPP	To find the file's name, hold \A and \B while turning on your DSi, then highlight LAUNCHER.
+settings/DESCRIPTION_LAUNCHER_PATCHES	"Default" keeps the start screen\nand sound.
+settings/DESCRIPTION_LIMITEDMODE	For tests only. Leaves out what a console without full access cannot do. Restart after switching it off.
+settings/DESCRIPTION_LOAD_BOOTLOADER	If homebrew won't start,\nchoose nds-bootstrap.
+settings/DESCRIPTION_LOGGING_1	Saved in NDSBTSRP.LOG\non your SD card.
+settings/DESCRIPTION_LOGGING_TWLMENU	Saved in _nds/TWiLightMenu/log.txt.
+settings/DESCRIPTION_NINTENDOLOGOCOLOR	Only shows with a game card inserted.
+settings/DESCRIPTION_PHOTO_BOXART_COLOR_DEBAND	Turn this off if the menu freezes.
+settings/DESCRIPTION_PORCHLIGHTSPLASH	
+settings/DESCRIPTION_POWERLEDCOLOR	The blue light turns red when the battery is low.
+settings/DESCRIPTION_PRECISEVOLUMECTRL	Hold SELECT and press UP or DOWN.
+settings/DESCRIPTION_ROCKET_ROBZ_LOGO	The Rocket Robz logo will be shown on the bottom screen during the TWiLight Menu++ splash screen.
+settings/DESCRIPTION_ROCKET_ROBZ_LOGO_MACRO	The Rocket Robz logo will be shown before the TWiLight Menu++ splash screen.
+settings/DESCRIPTION_RUNFLUBBAEMUSIN	Run emulators developed by FluBBa in either DS or DSi mode. An older S8DS version will be used for SMS/GG ROMS. Set to DS mode if you can't run ROMs.
+settings/DESCRIPTION_S1SDACCESS_1	Allows your flashcard to be used as a secondary device. Turn this off if IR functionality doesn't work or if the app crashes.
+settings/DESCRIPTION_SCREEN_COLOR_FILTER	Works in most games too. You'll see it after you leave Settings.
+settings/DESCRIPTION_SDREMOVALDETECTION	Turn this off if you get the\nwarning for no reason.
+settings/DESCRIPTION_SETTINGSMUSIC	You'll hear it the next time\nyou open Settings.
+settings/DESCRIPTION_SET_LUMA_AUTOBOOT	Allows Luma3DS to start Porchlight when powering on your Nintendo 3DS or 2DS system.
+settings/DESCRIPTION_SHOW_PHOTO	Some themes don't show it.
+settings/DESCRIPTION_SLOT1LAUNCHMETHOD_1	Change this if some Slot-1 cards are not booting. Please note the reboot method will not use your set language or CPU speed.
+settings/DESCRIPTION_SLOT1SCFGUNLOCK	Have access to SCFG while running a Slot-1 flashcard. Allows setting extended memory mode and/or clock speed in flashcard homebrew.
+settings/DESCRIPTION_SLOT1SDACCESS	Have access to the console's SD card while running a Slot-1 flashcard.
+settings/DESCRIPTION_SLOT1TOUCHMODE	For best DSi mode compatibility available on flashcards, please set touch mode to DSi mode.
+settings/DESCRIPTION_SMS_EMULATOR	Master System and Game Gear.
+settings/DESCRIPTION_SNDFREQ_1	Games were made for 32.73 kHz. This doesn't affect game cards.
+settings/DESCRIPTION_SPLASH_JINGLE_LENGTH	Changes the length of the jingle played in the TWiLight Menu++ splash screen. Does not affect variants which use a different jingle.
+settings/DESCRIPTION_SYSREGION_1	"Auto" only works with hiyaCFW.
+settings/DESCRIPTION_TITLELANGUAGE_1	The language of the game titles in the menu.
+settings/DESCRIPTION_TWLNANDLOCATION	Select which device you want DSiWare titles to read the TWLNAND contents from.
+settings/DESCRIPTION_TWL_SPEED_FOR_COLOR_FILTERS	Keeps games from slowing down\nwith a color filter on.
+settings/DESCRIPTION_UNLAUNCH_BG	Install Unlaunch again to see it.
+settings/DESCRIPTION_UPDATETWLMENU	Updates TWiLight Menu++ to a new version.
+settings/DESCRIPTION_UPDATE_RECENTLY_PLAYED_LIST	Needed for "Recently played" and "Most played". Turn this off if games crash when they start.
+settings/DIRECT	Direct
+settings/DIRECTORIES	Folders
+settings/DISPLAY_SCREEN	Screen
+settings/DLDI_ACCESS	DLDI access
+settings/DMAROMREADLED	Light, second kind
+settings/DONE	Done!
+settings/DSCLASSICMENU	Start with DS Classic Menu
+settings/DSIMENUPPLOGO	TWLMenu++ Splash Screen
+settings/DSIMUSIC	Menu music
+settings/DSISPLASH	DSi start screen
+settings/DSISPLASHAUTOSKIP	Skip DSi start screen
+settings/DSIWAREBOOTER	DSiWare launcher
+settings/DSIWARETOSD	Slot-1 DSiWare to SD
+settings/DSIWARE_EXPLOIT	DSiWare exploit
+settings/DSI_MODE	DSi mode
+settings/DSI_SHOP	DSi Shop
+settings/DSI_SPLASH_EASTER_EGGS	Anniversary screens
+settings/DSSPLASH	DS Splash Screen
+settings/DSSPLASHAUTOSKIP	DS Splash Auto-skip
+settings/DS_CLASSIC_CUSTOM_FONT	DS Classic Menu font
+settings/DS_CLASSIC_MENU	DS Classic Menu
+settings/DS_MAIN_MEMORY_I_CACHE	GBA speed boost
+settings/DS_MODE	DS mode
+settings/DS_SPLASH_EASTER_EGGS	DS Splash Easter Eggs
+settings/ESRBRATINGSCREEN	Show age rating
+settings/EUROPE	Europe
+settings/FAST	Fast
+settings/FILENAME_AS_BANNER_TEXT	Filename as banner text
+settings/FILENAME_DISPLAY	File names
+settings/FILE_TYPE	File type
+settings/FONT	Font
+settings/FONTSEL	Choose a font
+settings/FORCESLEEPPATCH	Fix sleep mode
+settings/FULL	Full
+settings/FULLSCREEN	4:3 (Original)
+settings/GAME	Game
+settings/GAMEBOY_COLOR	Game Boy Color
+settings/GAMELANGUAGE	Game Language
+settings/GAMELOADER	Game Loader
+settings/GAMEREGION	Region for DSi games
+settings/GBABORDER	GBA border
+settings/GBARUNNER2_ONLY	GBARunner2 only
+settings/GBARUNNER3_ONLY	GBARunner3 only
+settings/GBA_BOOTER	GBA booter
+settings/GBA_DS_PHAT	GBA/DS Phat
+settings/GBSPLASH	GB Splash Screen
+settings/GB_SPLASH_EASTER_EGGS	GB Splash Easter Eggs
+settings/GENERAL	General
+settings/GETTING_MENU_SRLDR	Getting *menu.srldr file list
+settings/GRAY	Gray
+settings/GUI_SETTINGS	Menu
+settings/HIDE	Hide
+settings/HOLD_1S_DETAILS	Hold two or more buttons for 1 second.\nDefault: \L, DOWN, and SELECT\nHold \B to cancel
+settings/HOLD_1S_SCREEN_SWAP_DETAILS	Hold two or more buttons for 1 second.\nDefault: \L, \R, UP, and \X\nHold \B to cancel
+settings/HOLD_1S_SET	Hold the buttons you want
+settings/HOMEBREW_LAUNCHER	Homebrew Launcher
+settings/HOTKEY_SET	Saved
+settings/HOTKEY_SETTING_CANCELLED	Canceled
+settings/HOW_WANT_UPDATE	How do you want to update?
+settings/HYBRID	Hybrid
+settings/JAPAN	Japan
+settings/KERNEL	Kernel
+settings/KOREA	Korea
+settings/LANGUAGE	Language
+settings/LASTPLAYEDROM	Auto-start last game
+settings/LAUNCHER_PATCHES	DSi Menu changes
+settings/LIMITEDMODE	Limited Mode (tests)
+settings/LOAD_BOOTLOADER	How homebrew starts
+settings/LOGGING	Save a log
+settings/LONG	Long
+settings/LUMA_AUTOBOOT_REVERT	If you want to disable this feature,\nturn off "Hbmenu autoboot" in the\nLuma3DS configuration menu.
+settings/MACROMODE	Bottom screen only
+settings/MAGENTA	Magenta
+settings/MD_EMULATOR	Genesis emulator
+settings/MEDIUM	Medium
+settings/MICRO_SD_CARD	microSD card
+settings/MISC_SETTINGS	System
+settings/MOST_PLAYED	Most played
+settings/NAND	NAND
+settings/NATIVE	Native
+settings/NATIVE_GBARUNNER2	Native > GBARunner2
+settings/NATIVE_GBARUNNER3	Native > GBARunner3
+settings/NDS_BOOTSTRAP_VER	nds-bootstrap Ver.
+settings/NIGHTLY	Nightly
+settings/NINTENDOLOGOCOLOR	Nintendo logo color
+settings/NINTENDO_3DS	Nintendo 3DS
+settings/NINTENDO_DSI	Nintendo DSi
+settings/NO	No
+settings/NONE	None
+settings/NON_CACHED	Normal
+settings/NOW_UPDATING	Now Updating...
+settings/NO_FILETYPES	No Filetypes
+settings/OFF	Off
+settings/ON	On
+settings/PHOTOLOCATION	DSiWare photo folder
+settings/PHOTO_BOXART_COLOR_DEBAND	Smoother colors
+settings/PLEASE_WAIT_TAKE_WHILE	Please wait, this will take a while.
+settings/PORCHLIGHTSPLASH	Porchlight start screen
+settings/POWER	Power
+settings/POWERLEDCOLOR	Power light color
+settings/PRECISEVOLUMECTRL	Extra volume levels
+settings/PRESS_A	Press \A
+settings/PREVENT_ROM_DELETION	Lock Hide and Delete
+settings/PURPLE	Purple
+settings/R4_ORIGINAL	R4 Original
+settings/REBOOT	Reboot
+settings/RECENT	Recently played
+settings/RED	Red
+settings/REFERSD	Card name
+settings/REGULAR	Regular
+settings/RELEASE	Release
+settings/REPLACE_BANNER	Instead of title
+settings/ROCKET_ROBZ_LOGO	Rocket Robz Logo
+settings/ROMREADLED	Loading light
+settings/ROM_FOLDER	Same folder as the game
+settings/RUNFLUBBAEMUSIN	Run FluBBa emus. in
+settings/S1SDACCESS	Slot-1 microSD access
+settings/S1SD_B4DSMODE	S1SD: B4DS Mode
+settings/SAME_AS_REG	Same as reg.
+settings/SAVES_FOLDER	"saves" folder
+settings/SAVE_LOCATION	Save folder
+settings/SCREEN_COLOR_FILTER	Color filter
+settings/SCREEN_COLOR_FILTER_SELECT	Choose a color filter
+settings/SCREEN_SWAP_HOTKEY	Screen swap buttons
+settings/SDREMOVALDETECTION	SD card removal warning
+settings/SD_ASPECTRATIO	SD: Screen Aspect Ratio
+settings/SD_CARD	SD card
+settings/SD_DMAROMREADLED	SD: DMA ROM read LED
+settings/SEGA_SATURN	SEGA Saturn
+settings/SELECT_MENU	SELECT Menu
+settings/SELECT_SEE_DESC_VER	SELECT: More info
+settings/SELECT_SETTING_LIST	SELECT/\B: Back
+settings/SETTINGSMUSIC	Settings music
+settings/SET_LUMA_AUTOBOOT	Set Luma Autoboot
+settings/SG_EMULATOR	SG-1000 emulator
+settings/SHORT	Short
+settings/SHOW	Show
+settings/SHOW_EMPTY_BOXES	Show empty slots
+settings/SHOW_HIDDEN	Hidden games
+settings/SHOW_PHOTO	Top screen photo
+settings/SIMULATE_GBA_COLORS	GBA colors
+settings/SKINSEL_3DS	Theme select: 3DS HOME Menu
+settings/SKINSEL_DSI	Choose a theme
+settings/SKINSEL_R4	Theme select: R4 Original
+settings/SKINSEL_WOOD	Theme select: Wood
+settings/SLOT1LAUNCHMETHOD	Slot-1 launch method
+settings/SLOT1SCFGUNLOCK	SCFG access in Slot-1
+settings/SLOT1SDACCESS	SD access in Slot-1
+settings/SLOT1TOUCHMODE	Slot-1: Touch Mode
+settings/SLOT1_MICRO_CONSOLE_MICRO	Slot-1 microSD > Console microSD
+settings/SLOT1_MICRO_CONSOLE_SD	Slot-1 microSD > Console SD
+settings/SLOT_1_DLDI_ACCESS	Slot-1 SD: DLDI access
+settings/SLOW	Slow
+settings/SMS_EMULATOR	Sega 8-bit emulator
+settings/SNDFREQ	Sound quality
+settings/SORT_METHOD	Sort by
+settings/SPLASH_JINGLE_LENGTH	Splash Jingle Length
+settings/SYSREGION	Console region
+settings/SYSSD_CACHEBLOCKSIZE	Sys SD: Cache block size
+settings/SYSSD_FORCESLEEPPATCH	Sys SD: Force sleep mode patch
+settings/SYSSD_PRECISEVOLUMECTRL	Sys SD: Precise volume control
+settings/SYSSD_ROMREADLED	Sys SD: ROM read LED
+settings/SYSSD_RUNFLUBBAEMUSIN	Sys SD: FluBBa emus. in
+settings/SYSTEM	System
+settings/SYSTEMSETTINGS	DSi System Settings
+settings/SYSTEM_MENU	DSi Menu
+settings/TAKEWHILE_CLOSELID	If this takes a while, close and open\nthe console's lid.
+settings/TAKEWHILE_PRESSHOME	If this takes a while, press HOME,\nthen press B.
+settings/THRU_NDS_BS	nds-bootstrap
+settings/TITLELANGUAGE	Game Title Language
+settings/TOP	Top
+settings/TOUCH	Touch
+settings/TWLMENU_FOLDER	Porchlight folder
+settings/TWLNANDLOCATION	TWLNAND location
+settings/TWL_SPEED_FOR_COLOR_FILTERS	Color filter speed boost
+settings/UNLAUNCH_SETTINGS	Unlaunch
+settings/UPDATETWLMENU	Update TWiLight Menu++
+settings/UPDATE_RECENTLY_PLAYED_LIST	Track played games
+settings/UPDATING_MENU_SRLDR	Updating *menu.srldr files
+settings/UPDATING_MISC_SRLDR	Updating misc srldr files
+settings/UPDATING_NDS_BOOTSTRAP	Updating nds-bootstrap
+settings/USA	USA
+settings/USEROMREGION	Region-free
+settings/USER_INTERFACE	Menu style
+settings/USE_THEME_FONT	Use the theme's font
+settings/WIDESCREEN	16:10 (Wide)
+settings/WIFI	Wi-Fi
+settings/WITHOUT_HS	Without warning
+settings/WITH_HS	With warning
+settings/WOOD	Wood
+settings/WRAM_I_CACHE	Extra GBA speed boost
+settings/YES	Yes
+settings/ZOOM	Zoom

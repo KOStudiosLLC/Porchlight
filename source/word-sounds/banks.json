@@ -1,0 +1,90 @@
+{
+ "A": {
+  "bank": "fxvocab-A.bin",
+  "bytes": 103856,
+  "order": [
+   "dust_air",
+   "dust_bump",
+   "dust_glint",
+   "dust_land",
+   "dust_lift",
+   "dust_refuse",
+   "dust_whoosh"
+  ],
+  "ms": {
+   "dust_air": 70,
+   "dust_bump": 110,
+   "dust_glint": 300,
+   "dust_land": 140,
+   "dust_lift": 100,
+   "dust_refuse": 195,
+   "dust_whoosh": 260
+  }
+ },
+ "B": {
+  "bank": "fxvocab-B.bin",
+  "bytes": 121968,
+  "order": [
+   "emote_fwee",
+   "emote_hm",
+   "emote_hup",
+   "emote_nn",
+   "emote_nono",
+   "emote_pip",
+   "emote_tada",
+   "emote_whee"
+  ],
+  "ms": {
+   "emote_fwee": 210,
+   "emote_hm": 145,
+   "emote_hup": 110,
+   "emote_nn": 100,
+   "emote_nono": 200,
+   "emote_pip": 45,
+   "emote_tada": 370,
+   "emote_whee": 200
+  }
+ },
+ "C": {
+  "bank": "fxvocab-C.bin",
+  "bytes": 60612,
+  "order": [
+   "ink_tick",
+   "ink_ting",
+   "ink_tock",
+   "ink_tsk",
+   "ink_tsktsk",
+   "ink_zip"
+  ],
+  "ms": {
+   "ink_tick": 30,
+   "ink_ting": 320,
+   "ink_tock": 80,
+   "ink_tsk": 40,
+   "ink_tsktsk": 115,
+   "ink_zip": 100
+  }
+ },
+ "P": {
+  "bank": "fxvocab-P.bin",
+  "bytes": 109588,
+  "order": [
+   "dust_air",
+   "dust_land",
+   "dust_lift",
+   "dust_whoosh",
+   "emote_nn",
+   "emote_nono",
+   "emote_tada"
+  ],
+  "ms": {
+   "dust_air": 70,
+   "dust_land": 140,
+   "dust_lift": 100,
+   "dust_whoosh": 260,
+   "emote_nn": 100,
+   "emote_nono": 200,
+   "emote_tada": 370
+  }
+ }
+}

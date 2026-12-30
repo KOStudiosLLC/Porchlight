@@ -1,0 +1,52 @@
+# The plain cheats, by hand. What each column means: make_table.py. Codes: DeadSkullzJr's NDS(i) Cheat Database, 12 Aug 2025.
+code	headers	game	key	words	name	number	stays	seen
+AZEE	5900DAF3	The Legend of Zelda: Phantom Hourglass	HEARTS	Link and the ship never lose hearts	Infinite Health v2	28		
+AZEE	5900DAF3	The Legend of Zelda: Phantom Hourglass	HOURGLASS	The hourglass never runs down	Hourglass Timer Never Decreases	5		
+AZEE	5900DAF3	The Legend of Zelda: Phantom Hourglass	RUPEES	Rupees never run out	Infinite Rupees	27	the rupees	
+AZEE	5900DAF3	The Legend of Zelda: Phantom Hourglass	ARROWS	Bombs and arrows never run out	Items Never Decrease	17		
+AZEE	5900DAF3	The Legend of Zelda: Phantom Hourglass	PHANTOMS	Phantoms don't see you	Phantoms Can't See You	20		
+ATRE	0A3E4826	Tetris DS	MISSION_TIME	No time limit in Mission mode	Mission Mode: Inf Time	3		
+A2GE	FEFF484F	Phoenix Wright: Ace Attorney - Justice for All	MISTAKES	Mistakes cost nothing	Infinite Life	0		
+C32E	04086E38	Ace Attorney Investigations: Miles Edgeworth	MISTAKES	Mistakes cost nothing	Logic Gauge Never Decrease	2		
+C32E	04086E38	Ace Attorney Investigations: Miles Edgeworth	TEXT_FAST	Text runs fast	Increase Text Speed	0		
+YKWE	FA9F878C	Kirby Super Star Ultra	KIRBY	Kirby stays strong	Max/Infinite Health (Kirby and Meta Knight)	7		25 Dec 2026, emulator, all four on, and the same keys without them: the bar stays full through many hits; without it every hit costs some and Kirby dies
+YKWE	FA9F878C	Kirby Super Star Ultra	HELPER	The helper stays strong	Max/Infinite Health (Helper)	8		25 Dec 2026, emulator: the bar stays full through two hits; in another run without it one hit costs a piece
+YKWE	FA9F878C	Kirby Super Star Ultra	LIVES	Lives never run out	Max/Infinite Lives v2	14	the lives	25 Dec 2026, emulator: 99 lives, and 99 again after each of two deaths; without it 3, then 2
+YKWE	FA9F878C	Kirby Super Star Ultra	COUNTDOWN	Time never runs out	Max/Infinite Time	16		25 Dec 2026, emulator, Revenge of Meta Knight: the clock runs on, but just under 1000 it goes back to 9999
+A2DE	77DAD131	New Super Mario Bros.	LIVES	Lives never run out	Max/Infinite Lives	2	the lives	25 Dec 2026, emulator, New Super Mario Bros. with all of its plain cheats on: 7 in the save, 99 with it, still 99 after falling into a pit
+A2DE	77DAD131	New Super Mario Bros.	ENEMIES	Enemies can't hurt you	Invincible v2	23		25 Dec 2026, emulator, New Super Mario Bros. with all of its plain cheats on: a Goomba walks through Mario in 1-1 and nothing happens
+A2DE	77DAD131	New Super Mario Bros.	AIR_JUMP	Jump again in the air	Jump in Midair (v2)	11		25 Dec 2026, emulator, New Super Mario Bros. with all of its plain cheats on: jump after jump in the air, over the whole of 1-1
+A2DE	77DAD131	New Super Mario Bros.	SAVE_ON_MAP	Save anywhere on the map	Save Anywhere in World Map	40		25 Dec 2026, emulator, New Super Mario Bros. with all of its plain cheats on: the map's menu has "Save" (without it: Continue, Options, Quit), it says Saved
+A2DE	77DAD131	New Super Mario Bros.	FIRE_MARIO	Always Fire Mario	Fire Mario/Luigi	60		25 Dec 2026, emulator, New Super Mario Bros. with all of its plain cheats on: Mario is Fire Mario again after falling into a pit
+AMCE	59604513	Mario Kart DS	ITEMS_MISS	Items can't hit you	Can't Touch Me v3.0	79		
+AMCE	59604513	Mario Kart DS	NO_CPU_ITEMS	The others get no items	CPU's Can't Get Items v2.0	107		
+AMCE	59604513	Mario Kart DS	NO_TRAFFIC	No traffic	No Traffic v2.0	15		
+AMCE	59604513	Mario Kart DS	NO_INK	No ink on the screen	No Blooper Ink	128		
+YSSE	1456AF66	The Legendary Starfy	STARFY	Starfy stays strong	Infinite Health	6		
+YSSE	1456AF66	The Legendary Starfy	SPIN	Spin as long as you like	Unlimited Starspins	0		
+YSSE	1456AF66	The Legendary Starfy	PEARLS	Pearls never run out	Max Pearls	8	the pearls	
+ASPE	A9C7CDB6	Super Princess Peach	PEACH	Nothing hurts Peach	Invincible	2		25 Dec 2026, emulator, all three on, and the same keys without them: a Goomba walks through her, three hearts stay; without it two hits and one heart less
+ASPE	A9C7CDB6	Super Princess Peach	GOLD	Gold never runs out	Infinite Gold	1	the gold	25 Dec 2026, emulator, all three on, and the same keys without them: 999999 in the level; without it 0 and then 16
+ASPE	A9C7CDB6	Super Princess Peach	VIBES	The vibes never run out	Infinite Vibe Power	3		25 Dec 2026, emulator, all three on, and the same keys without them: the bar stays full; without it empty after about 750 pictures
+YGLE	142C9F7B	Geometry Wars: Galaxies	BOMBS	Bombs never run out	Infinite Bombs	27		
+BWBE	9184CBAD	Plants vs. Zombies	SUN	Sun never runs out	Infinite Sun Points	3		
+BWBE	9184CBAD	Plants vs. Zombies	REPLANT	Plants are ready again at once	Quick Repurchase/Replant	1		
+BWBE	9184CBAD	Plants vs. Zombies	PLANTS	Zombies can't eat the plants	Infinite Plant Health	7		
+BWBE	9184CBAD	Plants vs. Zombies	COINS	Coins never run out	Max/Infinite Coins	5	the coins	
+YLTP	5DC011A5	Professor Layton and Pandora's Box	ANSWERS	Wrong answers cost nothing	Kenobi's Max Picarats Per Puzzle Code	4		
+BCNJ	1C423DD8,13191BAF	Tingle's Balloon Trip of Love	RUPEES	Rupees never run out	Money Max	0	the rupees	
+IPGE	2D5118CA	Pokémon SoulSilver	NO_WILD	No wild Pokémon jump at you	No Wild Pokemon Encounters	144		
+IPGE	2D5118CA	Pokémon SoulSilver	BALLS	Every ball catches	100% Catch Rate	204		
+IPGE	2D5118CA	Pokémon SoulSilver	MOVES	Moves never run out	PP Never Decreases	203		
+IPGE	2D5118CA	Pokémon SoulSilver	TEXT_AT_ONCE	Text appears at once	Rapid Text Speed	48		
+IPGE	2D5118CA	Pokémon SoulSilver	EGGS	Eggs hatch soon	Fast Egg Hatch v2	56		
+IPGE	2D5118CA	Pokémon SoulSilver	EXPERIENCE	Twice the experience	x2	283	the levels	
+CPUE	3811DEF6	Pokémon Platinum	POKEMON	Your Pokémon stay healthy	Max/Infinite HP	148		
+CPUE	3811DEF6	Pokémon Platinum	BALLS	Every ball catches	100% Catch Rate	156		
+CPUE	3811DEF6	Pokémon Platinum	TMS	TMs are never used up	Never Lose TMs When Learning TM Moves	13		
+CPUE	3811DEF6	Pokémon Platinum	TEXT_AT_ONCE	Text appears at once	Rapid Text Speed	50		
+CPUE	3811DEF6	Pokémon Platinum	EGGS	Eggs hatch soon	Fast Egg Hatch	61		
+CPUE	3811DEF6	Pokémon Platinum	EXPERIENCE	Twice the experience	x2	250	the levels	
+A8FJ	A3C871E0	Tingle's Balloon Fight DS	BALLOONS	The balloons don't burst	Balloons Don't Burst	0		
+A8FJ	A3C871E0	Tingle's Balloon Fight DS	LIVES	Lives never run out	Infinite Lives	1		
+AGYE	416826DF	Phoenix Wright: Ace Attorney	MISTAKES	Mistakes cost nothing	Infinite Screw-ups	2		

@@ -1,0 +1,70 @@
+# Raw key reads in romsel_dsimenutheme/arm9 outside the input layer (navInput.cpp
+# and navInput.h), per file and per call; comments and strings are not counted.
+# input_registry_guard_test.py requires the tree to match this list exactly.
+#
+# A new read fails the guard: a shortcut is a row in
+# universal/include/common/navShortcutTable.h, where the collision check sees it.
+# A read that goes away must be taken off here in the same commit, so the list
+# only ever shrinks (input-arbitration PLAN.md steps 4-10 each take lines off).
+#
+# Taken at lane/input-arbiter on integration/v59e30 (ccca4317b), 2026-09-22.
+# Brought up to the code of 2026-12-24, after three months in which nobody ran the
+# guard: nine calls had come in. None is a button of its own that the table should
+# hold: fileBrowse.cpp: the held A that confirms a deletion (keysCurrent, in a
+# dialog that owns the pad), two waits for keys or pen to be let go, the pen let go
+# in a carry; navSheetText.cpp: Up/Down moving a long sheet's text at VBlank;
+# main.cpp: one scan when Home's lid opens; navNoMemory.cpp: A on the last screen
+# of a menu that has stopped.
+# count call path
+3   keysDown        romsel_dsimenutheme/arm9/source/fileBrowse.cpp
+2   keysDownRepeat  romsel_dsimenutheme/arm9/source/fileBrowse.cpp
+24  keysHeld        romsel_dsimenutheme/arm9/source/fileBrowse.cpp   # 24 Dec, +3: a cover rests while LEFT/RIGHT is held; a stopped menu and a refused stylus hold wait for the release; 25 Dec, +1: whether the row runs on under a held LEFT/RIGHT (navRowMayRun)
+11  scanKeys        romsel_dsimenutheme/arm9/source/fileBrowse.cpp   # 24 Dec, +2: the same two waits for the release
+8   touchRead       romsel_dsimenutheme/arm9/source/fileBrowse.cpp
+2   keysHeld        romsel_dsimenutheme/arm9/source/gameCover.cpp   # +1: the pen in the reader with its page below
+3   scanKeys        romsel_dsimenutheme/arm9/source/gameCover.cpp   # 25 Dec, +2: the page that opens out of the booklet, the reader with its page below, and the one without room for it, one after the other under one navReaderInputBegin()
+1   keysDown        romsel_dsimenutheme/arm9/source/gameOverview.cpp
+1   keysHeld        romsel_dsimenutheme/arm9/source/gameOverview.cpp
+3   scanKeys        romsel_dsimenutheme/arm9/source/gameOverview.cpp   # 24 Dec, +1: a fresh sample after the launch page was cancelled
+1   touchRead       romsel_dsimenutheme/arm9/source/gameCover.cpp   # where the pen is on a cover's small map or on the page beside it: it moves the picture (penWindow.h), it is no shortcut
+1   touchRead       romsel_dsimenutheme/arm9/source/gameOverview.cpp
+3   touchRead       romsel_dsimenutheme/arm9/source/manualReading.h   # the pen on the page, on its bar and on "Back"; in the vertical blank the knob that follows it, and the tap at the side that turns (the manual's reader)
+2   scanKeys        romsel_dsimenutheme/arm9/source/main.cpp   # 24 Dec, +1: a fresh sample after the lid (Home build and plain build, one each)
+1   keysHeld        romsel_dsimenutheme/arm9/source/navHistory.cpp
+1   keysHeld        romsel_dsimenutheme/arm9/source/navRing.cpp
+# Guest hello (lane/home-guest-runtime): a separate stand-alone program, built only by
+# `make guest-hello` (HOME_GUEST_HELLO=1 links source/homeGuest/hello and the guest
+# runtime, none of the menu and no input layer). Its one loop reads the keys through
+# the Home service exactly as the menu reads them and returns on A; it has no shortcuts.
+1   keysDown        romsel_dsimenutheme/arm9/source/homeGuest/hello/hgHello.cpp
+1   keysHeld        romsel_dsimenutheme/arm9/source/homeGuest/hello/hgHello.cpp
+1   scanKeys        romsel_dsimenutheme/arm9/source/homeGuest/hello/hgHello.cpp
+# 24 Dec: reads that came in without a line here, each looked at. None is a shortcut of its own.
+1   keysCurrent     romsel_dsimenutheme/arm9/source/fileBrowse.cpp   # hold to confirm: the pad itself, never a hook's keys
+1   keysHeld        romsel_dsimenutheme/arm9/source/gameCase.cpp   # a cover is read for a row that rests: not while LEFT/RIGHT is held
+1   keysCurrent     romsel_dsimenutheme/arm9/source/graphics/graphics.cpp   # the tile's picture gives under the held key; it does nothing
+1   REG_KEYINPUT    romsel_dsimenutheme/arm9/source/graphics/navSheetText.cpp   # ActCaseScroll's own keys (UP/DOWN, not with SELECT) at VBlank, for the strip of Details
+1   touchRead       romsel_dsimenutheme/arm9/source/graphics/tilePageMenu.cpp   # 25 Dec: the pen on a page of wide tiles, at VBlank, in the input layer's own sample (navInput.cpp hands the pad to tilePagePad): the page has the pad then, no shortcut
+1   keysCurrent     romsel_dsimenutheme/arm9/source/navNoMemory.cpp   # the stop report: it restarts only when every button is up, X and Y too
+1   keysCurrent     romsel_dsimenutheme/arm9/source/navUndo.cpp   # hold to remove a deleted game for good: as fileBrowse.cpp above, the pad itself
+1   REG_KEYINPUT    romsel_dsimenutheme/arm9/source/navNoMemory.cpp   # the stop report: the menu and its input layer no longer run
+2   keysHeld        romsel_dsimenutheme/arm9/source/startMark.cpp   # 25 Dec: the start, once, before the menu is there: a held key means the title program to boot.nds, and the lid
+1   scanKeys        romsel_dsimenutheme/arm9/source/startMark.cpp   # 25 Dec: for those two. It asks for held keys only and hands none on; no owner exists yet (BEFORE_THE_MENU in the guard)
+1   REG_KEYINPUT    romsel_dsimenutheme/arm9/source/startPicture.cpp   # any key ends the scene of the start, at VBlank, before the menu's first page: the input layer does not run yet.
+2   touchRead       romsel_dsimenutheme/arm9/source/startPicture.cpp   # the pen on the string, at VBlank while the start's scene stands; and, in the row's loop, whether that pen has been lifted since, so that the menu takes no touch from it: no shortcut
+1   keysHeld        romsel_dsimenutheme/arm9/source/navThemeLine.cpp   # reads no shortcut: a step of a theme's copy or sounds waits while any key is down
+2   keysUp          romsel_dsimenutheme/arm9/source/themeLive.cpp   # no read at all: the name of themeLiveService()'s argument, "no key is down"
+1   keysUp          romsel_dsimenutheme/arm9/source/themeLive.h   # the same argument
+2   scanKeys        romsel_dsimenutheme/arm9/source/pages/pageGameMenu.cpp   # 25 Dec: the loop of one game's page; it reads for SELECT with the volume (brightness) only, the page has its own keys. The second: the same while the large cover is above
+4   keysHeld        romsel_dsimenutheme/arm9/source/pages/pageMore.cpp   # 26 Dec: whether all keys rest, before the settings are written; and the page that asks which buttons open Home: it takes what is held
+1   keysHeld        romsel_dsimenutheme/arm9/source/pages/pageThemes.cpp   # 25 Dec: whether all keys rest, before the card is read for the next theme
+2   keysHeld        romsel_dsimenutheme/arm9/source/pages/pageYourDsi.cpp   # 25 Dec: the same, and before the settings are written
+1   keysHeld        romsel_dsimenutheme/arm9/source/pages/pageBoxMenu.cpp   # 26 Dec: the box in the hand: a direction that is held turns it, L and R bring it nearer; nothing here is a shortcut
+1   touchRead       romsel_dsimenutheme/arm9/source/pages/pageBoxMenu.cpp   # the same: the pen that turns it
+1   keysHeld        romsel_dsimenutheme/arm9/source/pages/pageYourDsiMenu.cpp   # 26 Dec: whether all keys rest, before the row's groups are made ready
+1   scanKeys        romsel_dsimenutheme/arm9/source/pages/pageYourDsiMenu.cpp   # 25 Dec: the loop of "Your DSi", as that of one game's page: SELECT with the volume only
+# 26 Dec: the page of the paused games (quickSwapPage.cpp). Its keys come from the input layer (navKeysNow), its POWER from the reply; neither of these is a shortcut.
+1   scanKeys        romsel_dsimenutheme/arm9/source/quickSwapPage.cpp   # as the page goes the pad is the row's again (navPadBackToRow, just before it): a fresh sample, so that the row hears nothing the page was told
+1   touchRead       romsel_dsimenutheme/arm9/source/quickSwapPage.cpp   # where the pen came down, at VBlank and only while the page is up or on its way: it chooses the picture under it
+# 27 Dec: the same pen beside a paused game, where Home reads the pad itself (hgServicePenDown).
+1   touchRead       romsel_dsimenutheme/arm9/source/homeGuest/menuHome.cpp   # where it came down, at VBlank: it chooses the picture under it in the page of the paused games

@@ -1,0 +1,5 @@
+# 0.3-beta1 2026-12-28
+Porchlight 0.3 beta 1 by KO Studios
+Group games by genre or letter without moving files.
+Tap POWER once to suspend or resume a supported game. Tap twice for Quick Swap.
+Hold X in Quick Swap to close games in order. Release to stop. Press Y to undo before leaving.

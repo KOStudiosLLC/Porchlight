@@ -1,0 +1,5 @@
+--- tools/native/entry_trace.py
++++ tools/native/entry_trace.py
+@@
+-  if name=='first band publish returned':done=True;break
++  if name==profile.get('entry_finish_label','first band publish returned'):done=True;break

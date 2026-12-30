@@ -1,0 +1,24 @@
+Porchlight 0.3 beta 1
+Published by KO Studios
+
+Porchlight is an independent modification of TWiLight Menu++ and
+nds-bootstrap. Thanks to Rocket Robz, ahezard, shutterbug2000, Pk11,
+Gericom, the DS-Homebrew contributors and the devkitPro community.
+The upstream projects and Nintendo do not provide support for Porchlight.
+Claude and Codex helped with implementation and testing under human direction.
+
+The manual uses pages from DS-Homebrew's twilight-manual.
+Game descriptions come from Wikipedia contributors under CC BY-SA 4.0.
+Other game information comes from Wikidata and Universal-DB.
+See kit/files/library-credits.md for article links, authors and data credits.
+
+The program is distributed under GNU GPL version 3, without warranty.
+The matching source archive includes the upstream notices and change history.
+See licences/LICENCES.txt for individual components and licence texts.
+
+The finished program includes sound effects made with ElevenLabs. These
+effects are separate works governed by the ElevenLabs terms. The GPL does
+not cover them. You may not extract and redistribute them on their own. The
+source archive uses silent stand-ins and builds and runs without the
+original recordings.
+https://elevenlabs.io/creative-terms (Exhibit 4)

@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+# Adapt the SDK's real LZ10 compressor to upstream's in-place CUE CLI.
+import pathlib,subprocess,sys,tempfile
+if len(sys.argv)<3 or sys.argv[1] not in ('-ewf','-ewn'):
+ raise SystemExit('Only upstream WRAM LZ10 -ewf/-ewn are supported')
+for name in sys.argv[2:]:
+ p=pathlib.Path(name)
+ raw=p.read_bytes()
+ with tempfile.TemporaryDirectory(dir=p.parent) as work:
+  encoded=pathlib.Path(work)/'encoded.lz77'
+  decoded=pathlib.Path(work)/'decoded.bin'
+  subprocess.run(['/opt/devkitpro/tools/bin/gbalzss','e',str(p),str(encoded)],check=True)
+  subprocess.run(['/opt/devkitpro/tools/bin/gbalzss','d',str(encoded),str(decoded)],check=True)
+  if decoded.read_bytes()!=raw:raise SystemExit('LZ10 roundtrip mismatch: '+name)
+  encoded.replace(p)

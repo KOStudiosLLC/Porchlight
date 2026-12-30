@@ -1,0 +1,15 @@
+%rename link                old_link
+
+# Guest Home link (Stage 0a, 2026-09-22). Same as ds_arm9_twlm.specs except:
+#  - the linker script is universal/arm9/ds9_guest.ld (arena 0x02800000,
+#    BSS in the lent cache at 0x02B00000, TCM sections linked as RAM);
+#  - --emit-relocs keeps the relocations in the ELF so the fixed-address
+#    report (stage0 tools) can tell link-time addresses from literal ones.
+# The path is relative to the link's working directory (romsel_dsimenutheme/
+# arm9/build-guest), like the -specs path in the ARM9 Makefile.
+*link:
+%(old_link) -dT ../../../universal/arm9/ds9_guest.ld --gc-sections --nmagic --no-warn-rwx-segments --use-blx --emit-relocs
+
+*startfile:
+crti%O%s crtbegin%O%s --require-defined=main
+

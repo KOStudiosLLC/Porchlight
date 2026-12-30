@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installation and card problems
+    url: https://kostudiosllc.github.io/Porchlight/guide.html
+    about: The guide covers installing, updating, removing and SD card errors.

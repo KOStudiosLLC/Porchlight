@@ -1,0 +1,14 @@
+%rename link                old_link
+
+# ds_arm9_twlm.specs for the menu, with one difference: the linker script is
+# ds9_menu.ld, which its Makefile makes in the build folder out of Calico's
+# ds9.ld. It names .cold.gate behind .main (source/coldPages.h). Without a
+# place of its own ld puts that section behind the last code section, and in a
+# build with updates that is .twl: only there in DSi mode.
+# Every border is Calico's: the program file (lma9) ends below 0x02280000,
+# which is what the DSi's own loader allows the ARM9's program.
+*link:
+%(old_link) -dT ds9_menu.ld --gc-sections --nmagic --no-warn-rwx-segments --use-blx
+
+*startfile:
+crti%O%s crtbegin%O%s --require-defined=main

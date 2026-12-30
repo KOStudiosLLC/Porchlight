@@ -1,0 +1,1308 @@
+# Where the facts about games come from
+
+The file `library.pack` holds names, makers, years, kinds and short descriptions of games.
+
+- **Descriptions:** written by the contributors of the English Wikipedia, under the licence Creative Commons Attribution-ShareAlike 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed here: only the first sentences are kept, and the brackets behind a game's name are left out. These descriptions stay under that licence. The 1295 articles are listed below; each page's history names its authors.
+- **Names, makers, years and kinds of games:** Wikidata, given free of all rights (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/).
+- **Names, authors and kinds of homebrew programs:** Universal-DB (https://db.universal-team.net), whose list is under the GNU General Public License 3.0.
+
+Names of games belong to their owners. None of them has anything to do with this menu.
+
+## The articles
+- [007: Quantum of Solace](https://en.wikipedia.org/wiki/007:_Quantum_of_Solace), version 1388213612
+- [100 Bullets (video game)](https://en.wikipedia.org/wiki/100_Bullets_(video_game)), version 1386307576
+- [100 Classic Book Collection](https://en.wikipedia.org/wiki/100_Classic_Book_Collection), version 1359958348
+- [101-in-1 Explosive Megamix](https://en.wikipedia.org/wiki/101-in-1_Explosive_Megamix), version 1377044265
+- [101-in-1 Sports Party Megamix](https://en.wikipedia.org/wiki/101-in-1_Sports_Party_Megamix), version 1343706678
+- [1 vs. 100 (2008 video game)](https://en.wikipedia.org/wiki/1_vs._100_(2008_video_game)), version 1353429673
+- [2006 FIFA World Cup (video game)](https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_(video_game)), version 1387974294
+- [7 Wonders of the Ancient World (video game)](https://en.wikipedia.org/wiki/7_Wonders_of_the_Ancient_World_(video_game)), version 1375596782
+- [7th Dragon](https://en.wikipedia.org/wiki/7th_Dragon), version 1389762645
+- [999: Nine Hours, Nine Persons, Nine Doors](https://en.wikipedia.org/wiki/999:_Nine_Hours,_Nine_Persons,_Nine_Doors), version 1391770767
+- [AFL (video game series)](https://en.wikipedia.org/wiki/AFL_(video_game_series)), version 1387983880
+- [AMF Bowling Pinbusters!](https://en.wikipedia.org/wiki/AMF_Bowling_Pinbusters!), version 1357277659
+- [ASH: Archaic Sealed Heat](https://en.wikipedia.org/wiki/ASH:_Archaic_Sealed_Heat), version 1339270031
+- [ATV: Quad Frenzy](https://en.wikipedia.org/wiki/ATV:_Quad_Frenzy), version 1358229064
+- [A Witch's Tale](https://en.wikipedia.org/wiki/A_Witch's_Tale), version 1360382873
+- [Ace Attorney](https://en.wikipedia.org/wiki/Ace_Attorney), version 1392589146
+- [Ace Attorney Investigations: Miles Edgeworth](https://en.wikipedia.org/wiki/Ace_Attorney_Investigations:_Miles_Edgeworth), version 1389292903
+- [Ace Attorney Investigations 2: Prosecutor's Gambit](https://en.wikipedia.org/wiki/Ace_Attorney_Investigations_2:_Prosecutor's_Gambit), version 1384720282
+- [Actua Pool](https://en.wikipedia.org/wiki/Actua_Pool), version 1385373085
+- [Adibou](https://en.wikipedia.org/wiki/Adibou), version 1383736988
+- [Advance Wars: Days of Ruin](https://en.wikipedia.org/wiki/Advance_Wars:_Days_of_Ruin), version 1383142966
+- [Advance Wars: Dual Strike](https://en.wikipedia.org/wiki/Advance_Wars:_Dual_Strike), version 1387834714
+- [Adventure Time: Hey Ice King! Why'd You Steal Our Garbage?!!](https://en.wikipedia.org/wiki/Adventure_Time:_Hey_Ice_King!_Why'd_You_Steal_Our_Garbage?!!), version 1386308151
+- [Again (video game)](https://en.wikipedia.org/wiki/Again_(video_game)), version 1357817086
+- [Agatha Christie: The ABC Murders (2009 video game)](https://en.wikipedia.org/wiki/Agatha_Christie:_The_ABC_Murders_(2009_video_game)), version 1384737187
+- [Age of Empires: Mythologies](https://en.wikipedia.org/wiki/Age_of_Empires:_Mythologies), version 1384536655
+- [Age of Empires: The Age of Kings](https://en.wikipedia.org/wiki/Age_of_Empires:_The_Age_of_Kings), version 1378292028
+- [Air Traffic Chaos](https://en.wikipedia.org/wiki/Air_Traffic_Chaos), version 1360383016
+- [Air Traffic Controller (series)](https://en.wikipedia.org/wiki/Air_Traffic_Controller_(series)), version 1383303995
+- [Alex Rider: Stormbreaker](https://en.wikipedia.org/wiki/Alex_Rider:_Stormbreaker), version 1338930742
+- [Alice in Wonderland (2010 video game)](https://en.wikipedia.org/wiki/Alice_in_Wonderland_(2010_video_game)), version 1386690281
+- [Aliens Infestation](https://en.wikipedia.org/wiki/Aliens_Infestation), version 1366406821
+- [All Kamen Rider: Rider Generation](https://en.wikipedia.org/wiki/All_Kamen_Rider:_Rider_Generation), version 1360457459
+- [All Star Cheer Squad](https://en.wikipedia.org/wiki/All_Star_Cheer_Squad), version 1374432232
+- [AlphaBounce](https://en.wikipedia.org/wiki/AlphaBounce), version 1330489696
+- [Alvin and the Chipmunks: Chipwrecked](https://en.wikipedia.org/wiki/Alvin_and_the_Chipmunks:_Chipwrecked), version 1392052637
+- [Alvin and the Chipmunks: The Squeakquel](https://en.wikipedia.org/wiki/Alvin_and_the_Chipmunks:_The_Squeakquel), version 1392573912
+- [Alvin and the Chipmunks (video game)](https://en.wikipedia.org/wiki/Alvin_and_the_Chipmunks_(video_game)), version 1370902149
+- [American Dragon: Jake Long](https://en.wikipedia.org/wiki/American_Dragon:_Jake_Long), version 1392741183
+- [American Girl: Kit Mystery Challenge!](https://en.wikipedia.org/wiki/American_Girl:_Kit_Mystery_Challenge!), version 1374310641
+- [Angelique (video game)](https://en.wikipedia.org/wiki/Angelique_(video_game)), version 1392467949
+- [Angry Birds (video game)](https://en.wikipedia.org/wiki/Angry_Birds_(video_game)), version 1392580607
+- [Animal Boxing](https://en.wikipedia.org/wiki/Animal_Boxing), version 1375007573
+- [Animal Crossing](https://en.wikipedia.org/wiki/Animal_Crossing), version 1392021413
+- [Animal Crossing: Wild World](https://en.wikipedia.org/wiki/Animal_Crossing:_Wild_World), version 1392664534
+- [Animal Genius](https://en.wikipedia.org/wiki/Animal_Genius), version 1353595263
+- [Animal Paradise](https://en.wikipedia.org/wiki/Animal_Paradise), version 1392671764
+- [Ankh (video game)](https://en.wikipedia.org/wiki/Ankh_(video_game)), version 1373495441
+- [Anno: Create A New World](https://en.wikipedia.org/wiki/Anno:_Create_A_New_World), version 1364426865
+- [Anno 1701: Dawn of Discovery](https://en.wikipedia.org/wiki/Anno_1701:_Dawn_of_Discovery), version 1334124007
+- [Another Code: Two Memories](https://en.wikipedia.org/wiki/Another_Code:_Two_Memories), version 1387989356
+- [Ant Nation](https://en.wikipedia.org/wiki/Ant_Nation), version 1332864702
+- [Apollo Justice: Ace Attorney](https://en.wikipedia.org/wiki/Apollo_Justice:_Ace_Attorney), version 1389393158
+- [Arabians Lost: The Engagement on Desert](https://en.wikipedia.org/wiki/Arabians_Lost:_The_Engagement_on_Desert), version 1375803588
+- [Arctic Escape](https://en.wikipedia.org/wiki/Arctic_Escape), version 1327638877
+- [Arctic Tale (video game)](https://en.wikipedia.org/wiki/Arctic_Tale_(video_game)), version 1349277561
+- [Arkanoid](https://en.wikipedia.org/wiki/Arkanoid), version 1385856161
+- [Arkanoid DS](https://en.wikipedia.org/wiki/Arkanoid_DS), version 1267562861
+- [Army Men](https://en.wikipedia.org/wiki/Army_Men), version 1360850385
+- [Art Academy (video game)](https://en.wikipedia.org/wiki/Art_Academy_(video_game)), version 1382788933
+- [Art of Murder: Cards of Destiny](https://en.wikipedia.org/wiki/Art_of_Murder:_Cards_of_Destiny), version 1359297524
+- [Arthur and the Invisibles (video game)](https://en.wikipedia.org/wiki/Arthur_and_the_Invisibles_(video_game)), version 1372375949
+- [Asphalt: Urban GT](https://en.wikipedia.org/wiki/Asphalt:_Urban_GT), version 1375117058
+- [Asphalt: Urban GT 2](https://en.wikipedia.org/wiki/Asphalt:_Urban_GT_2), version 1375228931
+- [Asphalt (series)](https://en.wikipedia.org/wiki/Asphalt_(series)), version 1392232835
+- [Assassin's Creed](https://en.wikipedia.org/wiki/Assassin's_Creed), version 1391821158
+- [Assassin's Creed: Altaïr's Chronicles](https://en.wikipedia.org/wiki/Assassin's_Creed:_Altaïr's_Chronicles), version 1375895044
+- [Assassin's Creed II: Discovery](https://en.wikipedia.org/wiki/Assassin's_Creed_II:_Discovery), version 1390004905
+- [Asterix & Obelix XXL 2: Mission: Las Vegum](https://en.wikipedia.org/wiki/Asterix_&_Obelix_XXL_2:_Mission:_Las_Vegum), version 1387869321
+- [Asterix at the Olympic Games (video game)](https://en.wikipedia.org/wiki/Asterix_at_the_Olympic_Games_(video_game)), version 1378894147
+- [Astro Boy: The Video Game](https://en.wikipedia.org/wiki/Astro_Boy:_The_Video_Game), version 1379280910
+- [Atamania](https://en.wikipedia.org/wiki/Atamania), version 1386308749
+- [Atari Greatest Hits](https://en.wikipedia.org/wiki/Atari_Greatest_Hits), version 1387751934
+- [Atelier (video game series)](https://en.wikipedia.org/wiki/Atelier_(video_game_series)), version 1383128471
+- [Atelier Annie: Alchemists of Sera Island](https://en.wikipedia.org/wiki/Atelier_Annie:_Alchemists_of_Sera_Island), version 1326383298
+- [Avalon Code](https://en.wikipedia.org/wiki/Avalon_Code), version 1356563244
+- [Avatar: The Game](https://en.wikipedia.org/wiki/Avatar:_The_Game), version 1392557383
+- [Avatar: The Last Airbender (video game)](https://en.wikipedia.org/wiki/Avatar:_The_Last_Airbender_(video_game)), version 1388124555
+- [Avatar: The Last Airbender – Into the Inferno](https://en.wikipedia.org/wiki/Avatar:_The_Last_Airbender_–_Into_the_Inferno), version 1386798156
+- [Avatar: The Last Airbender – The Burning Earth](https://en.wikipedia.org/wiki/Avatar:_The_Last_Airbender_–_The_Burning_Earth), version 1388118398
+- [Away: Shuffle Dungeon](https://en.wikipedia.org/wiki/Away:_Shuffle_Dungeon), version 1384077227
+- [B-17: Fortress in the Sky](https://en.wikipedia.org/wiki/B-17:_Fortress_in_the_Sky), version 1285768402
+- [Baby Life](https://en.wikipedia.org/wiki/Baby_Life), version 1371522988
+- [Baby Pals](https://en.wikipedia.org/wiki/Baby_Pals), version 1386308852
+- [Backyard Baseball](https://en.wikipedia.org/wiki/Backyard_Baseball), version 1378080756
+- [Backyard Basketball](https://en.wikipedia.org/wiki/Backyard_Basketball), version 1353054730
+- [Backyard Football](https://en.wikipedia.org/wiki/Backyard_Football), version 1390179300
+- [Backyard Hockey](https://en.wikipedia.org/wiki/Backyard_Hockey), version 1353057637
+- [Bakugan: Defenders of the Core](https://en.wikipedia.org/wiki/Bakugan:_Defenders_of_the_Core), version 1337442591
+- [Bakugan Battle Brawlers: Battle Trainer](https://en.wikipedia.org/wiki/Bakugan_Battle_Brawlers:_Battle_Trainer), version 1363823039
+- [Bakugan Battle Brawlers (video game)](https://en.wikipedia.org/wiki/Bakugan_Battle_Brawlers_(video_game)), version 1353597103
+- [Balloon Fight](https://en.wikipedia.org/wiki/Balloon_Fight), version 1390568562
+- [Balloon Pop](https://en.wikipedia.org/wiki/Balloon_Pop), version 1375008138
+- [Band Hero](https://en.wikipedia.org/wiki/Band_Hero), version 1391079565
+- [Bangai-O Spirits](https://en.wikipedia.org/wiki/Bangai-O_Spirits), version 1370061496
+- [Barbie](https://en.wikipedia.org/wiki/Barbie), version 1391868014
+- [Barbie Horse Adventures](https://en.wikipedia.org/wiki/Barbie_Horse_Adventures), version 1367504522
+- [Barbie as the Island Princess](https://en.wikipedia.org/wiki/Barbie_as_the_Island_Princess), version 1388906147
+- [Barnyard Blast: Swine of the Night](https://en.wikipedia.org/wiki/Barnyard_Blast:_Swine_of_the_Night), version 1293062616
+- [Batman: The Brave and the Bold – The Videogame](https://en.wikipedia.org/wiki/Batman:_The_Brave_and_the_Bold_–_The_Videogame), version 1387383699
+- [Battle vs. Chess](https://en.wikipedia.org/wiki/Battle_vs._Chess), version 1391098708
+- [Battles of Prince of Persia](https://en.wikipedia.org/wiki/Battles_of_Prince_of_Persia), version 1384325753
+- [Trouble](https://en.wikipedia.org/wiki/Battleship/Connect_Four/Sorry!/Trouble), version 1380568679
+- [Battleship (2012 video game)](https://en.wikipedia.org/wiki/Battleship_(2012_video_game)), version 1364209321
+- [Beat City](https://en.wikipedia.org/wiki/Beat_City), version 1309339664
+- [Bee Movie Game](https://en.wikipedia.org/wiki/Bee_Movie_Game), version 1387635866
+- [Bejeweled 3](https://en.wikipedia.org/wiki/Bejeweled_3), version 1390189431
+- [Bejeweled Twist](https://en.wikipedia.org/wiki/Bejeweled_Twist), version 1374389706
+- [Bella Sara (video game)](https://en.wikipedia.org/wiki/Bella_Sara_(video_game)), version 1289253314
+- [Ben 10: Alien Force (video game)](https://en.wikipedia.org/wiki/Ben_10:_Alien_Force_(video_game)), version 1381638326
+- [Ben 10: Galactic Racing](https://en.wikipedia.org/wiki/Ben_10:_Galactic_Racing), version 1391900603
+- [Ben 10: Omniverse (video game)](https://en.wikipedia.org/wiki/Ben_10:_Omniverse_(video_game)), version 1387638442
+- [Ben 10: Protector of Earth](https://en.wikipedia.org/wiki/Ben_10:_Protector_of_Earth), version 1371482378
+- [Ben 10: Ultimate Alien – Cosmic Destruction](https://en.wikipedia.org/wiki/Ben_10:_Ultimate_Alien_–_Cosmic_Destruction), version 1381638396
+- [Best of Tests DS](https://en.wikipedia.org/wiki/Best_of_Tests_DS), version 1361447727
+- [Betty Boop's Double Shift](https://en.wikipedia.org/wiki/Betty_Boop's_Double_Shift), version 1348376087
+- [Big Bang Mini](https://en.wikipedia.org/wiki/Big_Bang_Mini), version 1390346403
+- [Big Brain Academy (video game)](https://en.wikipedia.org/wiki/Big_Brain_Academy_(video_game)), version 1381628433
+- [Big Mutha Truckers](https://en.wikipedia.org/wiki/Big_Mutha_Truckers), version 1391404470
+- [Bigfoot: Collision Course](https://en.wikipedia.org/wiki/Bigfoot:_Collision_Course), version 1362428044
+- [Biker Mice from Mars (2006 video game)](https://en.wikipedia.org/wiki/Biker_Mice_from_Mars_(2006_video_game)), version 1323783581
+- [Bionicle Heroes](https://en.wikipedia.org/wiki/Bionicle_Heroes), version 1388223815
+- [Black Sigil: Blade of the Exiled](https://en.wikipedia.org/wiki/Black_Sigil:_Blade_of_the_Exiled), version 1359308726
+- [Blades of Thunder II](https://en.wikipedia.org/wiki/Blades_of_Thunder_II), version 1278510965
+- [Bleach: Dark Souls](https://en.wikipedia.org/wiki/Bleach:_Dark_Souls), version 1371473271
+- [Bleach: The 3rd Phantom](https://en.wikipedia.org/wiki/Bleach:_The_3rd_Phantom), version 1373368218
+- [Bleach: The Blade of Fate](https://en.wikipedia.org/wiki/Bleach:_The_Blade_of_Fate), version 1372036028
+- [Blood Bowl (2009 video game)](https://en.wikipedia.org/wiki/Blood_Bowl_(2009_video_game)), version 1386309348
+- [Blood of Bahamut](https://en.wikipedia.org/wiki/Blood_of_Bahamut), version 1291990515
+- [Blue Dragon: Awakened Shadow](https://en.wikipedia.org/wiki/Blue_Dragon:_Awakened_Shadow), version 1390902852
+- [Blue Dragon Plus](https://en.wikipedia.org/wiki/Blue_Dragon_Plus), version 1371473844
+- [Bob's Game](https://en.wikipedia.org/wiki/Bob's_Game), version 1391703997
+- [Bob the Builder](https://en.wikipedia.org/wiki/Bob_the_Builder), version 1391313150
+- [Boing! Docomodake DS](https://en.wikipedia.org/wiki/Boing!_Docomodake_DS), version 1263390878
+- [Bolt (video game)](https://en.wikipedia.org/wiki/Bolt_(video_game)), version 1391703622
+- [Bomberman (2005 video game)](https://en.wikipedia.org/wiki/Bomberman_(2005_video_game)), version 1387849699
+- [Bomberman 2](https://en.wikipedia.org/wiki/Bomberman_2), version 1376697897
+- [Bomberman Land Touch!](https://en.wikipedia.org/wiki/Bomberman_Land_Touch!), version 1353515154
+- [Bomberman Land Touch! 2](https://en.wikipedia.org/wiki/Bomberman_Land_Touch!_2), version 1350970823
+- [Bomberman Story DS](https://en.wikipedia.org/wiki/Bomberman_Story_DS), version 1353528565
+- [Boogie (video game)](https://en.wikipedia.org/wiki/Boogie_(video_game)), version 1379530058
+- [Bookworm (video game)](https://en.wikipedia.org/wiki/Bookworm_(video_game)), version 1387526974
+- [Boulder Dash: Rocks!](https://en.wikipedia.org/wiki/Boulder_Dash:_Rocks!), version 1375822877
+- [Brain Age: Train Your Brain in Minutes a Day!](https://en.wikipedia.org/wiki/Brain_Age:_Train_Your_Brain_in_Minutes_a_Day!), version 1383299850
+- [Brain Age 2: More Training in Minutes a Day!](https://en.wikipedia.org/wiki/Brain_Age_2:_More_Training_in_Minutes_a_Day!), version 1387135130
+- [Brain Age Express](https://en.wikipedia.org/wiki/Brain_Age_Express), version 1330395434
+- [Brain Assist](https://en.wikipedia.org/wiki/Brain_Assist), version 1363665940
+- [Brain Boost](https://en.wikipedia.org/wiki/Brain_Boost), version 1358229124
+- [Brain Buster Puzzle Pak](https://en.wikipedia.org/wiki/Brain_Buster_Puzzle_Pak), version 1348376947
+- [Brain Challenge](https://en.wikipedia.org/wiki/Brain_Challenge), version 1373443869
+- [Brain Quest Grades 3 & 4](https://en.wikipedia.org/wiki/Brain_Quest_Grades_3_&_4), version 1367328328
+- [Brain Quest Grades 5 & 6](https://en.wikipedia.org/wiki/Brain_Quest_Grades_5_&_6), version 1226129001
+- [Brain Voyage](https://en.wikipedia.org/wiki/Brain_Voyage), version 1360305305
+- [Bratz](https://en.wikipedia.org/wiki/Bratz), version 1392246216
+- [Bratz: Super Babyz](https://en.wikipedia.org/wiki/Bratz:_Super_Babyz), version 1370847637
+- [Bratz (film)](https://en.wikipedia.org/wiki/Bratz_(film)), version 1391392917
+- [Brave: Shaman's Challenge](https://en.wikipedia.org/wiki/Brave:_Shaman's_Challenge), version 1292549152
+- [Brave (2012 video game)](https://en.wikipedia.org/wiki/Brave_(2012_video_game)), version 1372039880
+- [Break 'Em All](https://en.wikipedia.org/wiki/Break_'Em_All), version 1392255919
+- [Broken Sword](https://en.wikipedia.org/wiki/Broken_Sword), version 1380388914
+- [Broken Sword: Shadow of the Templars – The Director's Cut](https://en.wikipedia.org/wiki/Broken_Sword:_Shadow_of_the_Templars_–_The_Director's_Cut), version 1389812487
+- [Brothers in Arms (video game series)](https://en.wikipedia.org/wiki/Brothers_in_Arms_(video_game_series)), version 1389505504
+- [Brothers in Arms DS](https://en.wikipedia.org/wiki/Brothers_in_Arms_DS), version 1356353853
+- [Bubble Bobble Double Shot](https://en.wikipedia.org/wiki/Bubble_Bobble_Double_Shot), version 1379052972
+- [Bubble Bobble Revolution](https://en.wikipedia.org/wiki/Bubble_Bobble_Revolution), version 1379052344
+- [Build-A-Bear Workshop (video game)](https://en.wikipedia.org/wiki/Build-A-Bear_Workshop_(video_game)), version 1376902734
+- [Build-a-lot](https://en.wikipedia.org/wiki/Build-a-lot), version 1390345806
+- [Burnout Legends](https://en.wikipedia.org/wiki/Burnout_Legends), version 1367568525
+- [Bust-a-Move DS](https://en.wikipedia.org/wiki/Bust-a-Move_DS), version 1368725856
+- [C.O.P. The Recruit](https://en.wikipedia.org/wiki/C.O.P._The_Recruit), version 1384072845
+- [C.O.R.E. (video game)](https://en.wikipedia.org/wiki/C.O.R.E._(video_game)), version 1364919276
+- [CSI: Dark Motives](https://en.wikipedia.org/wiki/CSI:_Dark_Motives), version 1364156376
+- [CSI: Deadly Intent](https://en.wikipedia.org/wiki/CSI:_Deadly_Intent), version 1348823421
+- [CSI: Unsolved](https://en.wikipedia.org/wiki/CSI:_Unsolved), version 1349258018
+- [CSI (franchise)](https://en.wikipedia.org/wiki/CSI_(franchise)), version 1391161489
+- [Cabela's Dangerous Hunts 2011](https://en.wikipedia.org/wiki/Cabela's_Dangerous_Hunts_2011), version 1392609254
+- [Cake Mania](https://en.wikipedia.org/wiki/Cake_Mania), version 1386309668
+- [Call of Duty](https://en.wikipedia.org/wiki/Call_of_Duty), version 1388420079
+- [Call of Duty: Modern Warfare: Mobilized](https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare:_Mobilized), version 1381405670
+- [Call of Duty: Modern Warfare 3](https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_3), version 1392278540
+- [Call of Duty: Modern Warfare 3 – Defiance](https://en.wikipedia.org/wiki/Call_of_Duty:_Modern_Warfare_3_–_Defiance), version 1386309755
+- [Call of Duty: World at War (Nintendo DS)](https://en.wikipedia.org/wiki/Call_of_Duty:_World_at_War_(Nintendo_DS)), version 1355037373
+- [Call of Duty 4: Modern Warfare (Nintendo DS)](https://en.wikipedia.org/wiki/Call_of_Duty_4:_Modern_Warfare_(Nintendo_DS)), version 1390503043
+- [Camping Mama: Outdoor Adventures](https://en.wikipedia.org/wiki/Camping_Mama:_Outdoor_Adventures), version 1360406929
+- [Captain America: Super Soldier](https://en.wikipedia.org/wiki/Captain_America:_Super_Soldier), version 1389611117
+- [Carnival Games](https://en.wikipedia.org/wiki/Carnival_Games), version 1375442727
+- [Cars (video game)](https://en.wikipedia.org/wiki/Cars_(video_game)), version 1389862325
+- [Cars 2: The Video Game](https://en.wikipedia.org/wiki/Cars_2:_The_Video_Game), version 1383641861
+- [Cars Mater-National Championship](https://en.wikipedia.org/wiki/Cars_Mater-National_Championship), version 1368242923
+- [Cars Race-O-Rama](https://en.wikipedia.org/wiki/Cars_Race-O-Rama), version 1347583352
+- [Cartoon Network Racing](https://en.wikipedia.org/wiki/Cartoon_Network_Racing), version 1374681330
+- [Casper's Scare School (video game)](https://en.wikipedia.org/wiki/Casper's_Scare_School_(video_game)), version 1371638356
+- [Castlevania](https://en.wikipedia.org/wiki/Castlevania), version 1392123410
+- [Castlevania: Dawn of Sorrow](https://en.wikipedia.org/wiki/Castlevania:_Dawn_of_Sorrow), version 1373823617
+- [Castlevania: Order of Ecclesia](https://en.wikipedia.org/wiki/Castlevania:_Order_of_Ecclesia), version 1386309912
+- [Castlevania: Portrait of Ruin](https://en.wikipedia.org/wiki/Castlevania:_Portrait_of_Ruin), version 1388645686
+- [Cate West: The Vanishing Files](https://en.wikipedia.org/wiki/Cate_West:_The_Vanishing_Files), version 1346160181
+- [Cave Story](https://en.wikipedia.org/wiki/Cave_Story), version 1381659004
+- [Chameleon: To Dye For!](https://en.wikipedia.org/wiki/Chameleon:_To_Dye_For!), version 1298410162
+- [Championship Pony](https://en.wikipedia.org/wiki/Championship_Pony), version 1225500448
+- [Charlotte's Web (video game)](https://en.wikipedia.org/wiki/Charlotte's_Web_(video_game)), version 1376100256
+- [Chessmaster](https://en.wikipedia.org/wiki/Chessmaster), version 1387815685
+- [Chessmaster: Grandmaster Edition](https://en.wikipedia.org/wiki/Chessmaster:_Grandmaster_Edition), version 1357366242
+- [Chibi-Robo!](https://en.wikipedia.org/wiki/Chibi-Robo!), version 1389862338
+- [Chibi-Robo!: Park Patrol](https://en.wikipedia.org/wiki/Chibi-Robo!:_Park_Patrol), version 1363287147
+- [Chicken Shoot](https://en.wikipedia.org/wiki/Chicken_Shoot), version 1390354783
+- [Children of Mana](https://en.wikipedia.org/wiki/Children_of_Mana), version 1348539520
+- [Chocolatier (video game)](https://en.wikipedia.org/wiki/Chocolatier_(video_game)), version 1330564227
+- [Chrono (series)](https://en.wikipedia.org/wiki/Chrono_(series)), version 1391052692
+- [Chrono Trigger](https://en.wikipedia.org/wiki/Chrono_Trigger), version 1391052712
+- [Chronos Twins](https://en.wikipedia.org/wiki/Chronos_Twins), version 1375822901
+- [Chrysler Classic Racing](https://en.wikipedia.org/wiki/Chrysler_Classic_Racing), version 1358815900
+- [City Life (video game)](https://en.wikipedia.org/wiki/City_Life_(video_game)), version 1391186079
+- [Civilization (series)](https://en.wikipedia.org/wiki/Civilization_(series)), version 1384728751
+- [Civilization Revolution](https://en.wikipedia.org/wiki/Civilization_Revolution), version 1385958826
+- [Cloudy with a Chance of Meatballs (video game)](https://en.wikipedia.org/wiki/Cloudy_with_a_Chance_of_Meatballs_(video_game)), version 1341663449
+- [Club Penguin: Elite Penguin Force](https://en.wikipedia.org/wiki/Club_Penguin:_Elite_Penguin_Force), version 1360147187
+- [Clubhouse Games](https://en.wikipedia.org/wiki/Clubhouse_Games), version 1372909387
+- [Cocoto Kart Racer](https://en.wikipedia.org/wiki/Cocoto_Kart_Racer), version 1380370181
+- [Code Lyoko: Fall of X.A.N.A.](https://en.wikipedia.org/wiki/Code_Lyoko:_Fall_of_X.A.N.A.), version 1278267547
+- [Code Lyoko (video game)](https://en.wikipedia.org/wiki/Code_Lyoko_(video_game)), version 1304555346
+- [Collapse!](https://en.wikipedia.org/wiki/Collapse!), version 1384319458
+- [Colour Cross](https://en.wikipedia.org/wiki/Colour_Cross), version 1335662041
+- [Combat of Giants: Dinosaurs 3D](https://en.wikipedia.org/wiki/Combat_of_Giants:_Dinosaurs_3D), version 1338979337
+- [Command and Destroy](https://en.wikipedia.org/wiki/Command_and_Destroy), version 1347341171
+- [Commando: Steel Disaster](https://en.wikipedia.org/wiki/Commando:_Steel_Disaster), version 1298401201
+- [Contact (video game)](https://en.wikipedia.org/wiki/Contact_(video_game)), version 1379960857
+- [Contra (series)](https://en.wikipedia.org/wiki/Contra_(series)), version 1386413300
+- [Contra 4](https://en.wikipedia.org/wiki/Contra_4), version 1385797388
+- [Cooking Guide: Can't Decide What to Eat?](https://en.wikipedia.org/wiki/Cooking_Guide:_Can't_Decide_What_to_Eat?), version 1384530085
+- [Cooking Mama 2: Dinner with Friends](https://en.wikipedia.org/wiki/Cooking_Mama_2:_Dinner_with_Friends), version 1391733377
+- [Cooking Mama 3: Shop & Chop](https://en.wikipedia.org/wiki/Cooking_Mama_3:_Shop_&_Chop), version 1391733171
+- [Coraline (video game)](https://en.wikipedia.org/wiki/Coraline_(video_game)), version 1383002853
+- [Corvette Evolution GT](https://en.wikipedia.org/wiki/Corvette_Evolution_GT), version 1351309385
+- [Cory in the House (video game)](https://en.wikipedia.org/wiki/Cory_in_the_House_(video_game)), version 1386766958
+- [Cradle of Rome](https://en.wikipedia.org/wiki/Cradle_of_Rome), version 1380755388
+- [Crafting Mama](https://en.wikipedia.org/wiki/Crafting_Mama), version 1360406983
+- [Crash: Mind over Mutant](https://en.wikipedia.org/wiki/Crash:_Mind_over_Mutant), version 1392323551
+- [Crash Bandicoot](https://en.wikipedia.org/wiki/Crash_Bandicoot), version 1391521385
+- [Crash Boom Bang!](https://en.wikipedia.org/wiki/Crash_Boom_Bang!), version 1361247366
+- [Crash of the Titans (Nintendo DS video game)](https://en.wikipedia.org/wiki/Crash_of_the_Titans_(Nintendo_DS_video_game)), version 1392762028
+- [Crave Entertainment](https://en.wikipedia.org/wiki/Crave_Entertainment), version 1390563539
+- [Crayola Treasure Adventures](https://en.wikipedia.org/wiki/Crayola_Treasure_Adventures), version 1368764919
+- [Crazy Chicken](https://en.wikipedia.org/wiki/Crazy_Chicken), version 1386060804
+- [Crazy Frog Racer](https://en.wikipedia.org/wiki/Crazy_Frog_Racer), version 1387270662
+- [Crazy Machines](https://en.wikipedia.org/wiki/Crazy_Machines), version 1335912254
+- [Crime Scene (video game)](https://en.wikipedia.org/wiki/Crime_Scene_(video_game)), version 1361803095
+- [Crosswords DS](https://en.wikipedia.org/wiki/Crosswords_DS), version 1374512926
+- [Culdcept (1997 video game)](https://en.wikipedia.org/wiki/Culdcept_(1997_video_game)), version 1388669364
+- [Custom Robo Arena](https://en.wikipedia.org/wiki/Custom_Robo_Arena), version 1381504340
+- [D3 Publisher](https://en.wikipedia.org/wiki/D3_Publisher), version 1390466526
+- [Daigasso! Band Brothers](https://en.wikipedia.org/wiki/Daigasso!_Band_Brothers), version 1382418469
+- [Dancing with the Stars: We Dance!](https://en.wikipedia.org/wiki/Dancing_with_the_Stars:_We_Dance!), version 1372562377
+- [Danny Phantom: Urban Jungle](https://en.wikipedia.org/wiki/Danny_Phantom:_Urban_Jungle), version 1314439327
+- [De Blob 2](https://en.wikipedia.org/wiki/De_Blob_2), version 1386311077
+- [Death Jr. and the Science Fair of Doom](https://en.wikipedia.org/wiki/Death_Jr._and_the_Science_Fair_of_Doom), version 1375664605
+- [Death Note](https://en.wikipedia.org/wiki/Death_Note), version 1389257697
+- [Deep Labyrinth](https://en.wikipedia.org/wiki/Deep_Labyrinth), version 1346734538
+- [Delbo](https://en.wikipedia.org/wiki/Delbo), version 1361876599
+- [Dementium: The Ward](https://en.wikipedia.org/wiki/Dementium:_The_Ward), version 1363417730
+- [Dementium II](https://en.wikipedia.org/wiki/Dementium_II), version 1384297672
+- [Dengeki Gakuen RPG: Cross of Venus](https://en.wikipedia.org/wiki/Dengeki_Gakuen_RPG:_Cross_of_Venus), version 1369740393
+- [Densetsu no Starfy 4](https://en.wikipedia.org/wiki/Densetsu_no_Starfy_4), version 1334705684
+- [Desktop Tower Defense](https://en.wikipedia.org/wiki/Desktop_Tower_Defense), version 1383603759
+- [Devilish: Ball Bounder](https://en.wikipedia.org/wiki/Devilish:_Ball_Bounder), version 1361447155
+- [Diamond Trust of London](https://en.wikipedia.org/wiki/Diamond_Trust_of_London), version 1382861234
+- [Diddy Kong Racing](https://en.wikipedia.org/wiki/Diddy_Kong_Racing), version 1381900002
+- [Dig Dug: Digging Strike](https://en.wikipedia.org/wiki/Dig_Dug:_Digging_Strike), version 1353257214
+- [Digimon Story Lost Evolution](https://en.wikipedia.org/wiki/Digimon_Story_Lost_Evolution), version 1225501642
+- [Digimon World Championship](https://en.wikipedia.org/wiki/Digimon_World_Championship), version 1331667018
+- [Digimon World DS](https://en.wikipedia.org/wiki/Digimon_World_DS), version 1354249562
+- [Digimon World Dawn and Dusk](https://en.wikipedia.org/wiki/Digimon_World_Dawn_and_Dusk), version 1385488829
+- [Diner Dash](https://en.wikipedia.org/wiki/Diner_Dash), version 1384322287
+- [Diner Dash: Flo on the Go](https://en.wikipedia.org/wiki/Diner_Dash:_Flo_on_the_Go), version 1320853437
+- [Dino Master](https://en.wikipedia.org/wiki/Dino_Master), version 1358229201
+- [Dinosaur King (video game)](https://en.wikipedia.org/wiki/Dinosaur_King_(video_game)), version 1348308422
+- [Disgaea: Hour of Darkness](https://en.wikipedia.org/wiki/Disgaea:_Hour_of_Darkness), version 1365939885
+- [Disney's Chicken Little: Ace in Action](https://en.wikipedia.org/wiki/Disney's_Chicken_Little:_Ace_in_Action), version 1380284201
+- [Disney Friends](https://en.wikipedia.org/wiki/Disney_Friends), version 1359867626
+- [Disney Princess: Enchanting Storybooks](https://en.wikipedia.org/wiki/Disney_Princess:_Enchanting_Storybooks), version 1336165699
+- [Disney Princess: Magical Jewels](https://en.wikipedia.org/wiki/Disney_Princess:_Magical_Jewels), version 1331500649
+- [Doctor Who: Evacuation Earth](https://en.wikipedia.org/wiki/Doctor_Who:_Evacuation_Earth), version 1387284660
+- [Dogz (2005 video game)](https://en.wikipedia.org/wiki/Dogz_(2005_video_game)), version 1346343351
+- [Dogz and Catz (2006 video games)](https://en.wikipedia.org/wiki/Dogz_and_Catz_(2006_video_games)), version 1385488868
+- [Dokapon](https://en.wikipedia.org/wiki/Dokapon), version 1382576258
+- [Dokapon Journey](https://en.wikipedia.org/wiki/Dokapon_Journey), version 1366350508
+- [Doki Doki Majo Shinpan!](https://en.wikipedia.org/wiki/Doki_Doki_Majo_Shinpan!), version 1383639927
+- [Donkey Kong](https://en.wikipedia.org/wiki/Donkey_Kong), version 1392422775
+- [Donkey Kong: Jungle Climber](https://en.wikipedia.org/wiki/Donkey_Kong:_Jungle_Climber), version 1381626871
+- [Doodle Hex](https://en.wikipedia.org/wiki/Doodle_Hex), version 1350534126
+- [Doodle Jump](https://en.wikipedia.org/wiki/Doodle_Jump), version 1365813756
+- [Downstream Panic!](https://en.wikipedia.org/wiki/Downstream_Panic!), version 1351577858
+- [Dr. Seuss: How the Grinch Stole Christmas!](https://en.wikipedia.org/wiki/Dr._Seuss:_How_the_Grinch_Stole_Christmas!), version 1322714660
+- [Draglade](https://en.wikipedia.org/wiki/Draglade), version 1374322583
+- [Dragon's Lair (1983 video game)](https://en.wikipedia.org/wiki/Dragon's_Lair_(1983_video_game)), version 1387603388
+- [Dragon Ball: Origins](https://en.wikipedia.org/wiki/Dragon_Ball:_Origins), version 1380609996
+- [Dragon Ball: Origins 2](https://en.wikipedia.org/wiki/Dragon_Ball:_Origins_2), version 1319635601
+- [Dragon Ball Kai: Ultimate Butōden](https://en.wikipedia.org/wiki/Dragon_Ball_Kai:_Ultimate_Butōden), version 1378719763
+- [Dragon Ball Z: Attack of the Saiyans](https://en.wikipedia.org/wiki/Dragon_Ball_Z:_Attack_of_the_Saiyans), version 1386708638
+- [Dragon Ball Z: Harukanaru Densetsu](https://en.wikipedia.org/wiki/Dragon_Ball_Z:_Harukanaru_Densetsu), version 1349603954
+- [Dragon Quest](https://en.wikipedia.org/wiki/Dragon_Quest), version 1391211993
+- [Dragon Quest Heroes: Rocket Slime](https://en.wikipedia.org/wiki/Dragon_Quest_Heroes:_Rocket_Slime), version 1392495863
+- [Dragon Quest IV](https://en.wikipedia.org/wiki/Dragon_Quest_IV), version 1386311627
+- [Dragon Quest IX](https://en.wikipedia.org/wiki/Dragon_Quest_IX), version 1392561654
+- [Dragon Quest Monsters: Joker](https://en.wikipedia.org/wiki/Dragon_Quest_Monsters:_Joker), version 1392495840
+- [Dragon Quest Monsters: Joker 2](https://en.wikipedia.org/wiki/Dragon_Quest_Monsters:_Joker_2), version 1391638715
+- [Dragon Quest V](https://en.wikipedia.org/wiki/Dragon_Quest_V), version 1391053969
+- [Dragon Quest VI](https://en.wikipedia.org/wiki/Dragon_Quest_VI), version 1369813727
+- [Dragon Tamer Sound Spirit](https://en.wikipedia.org/wiki/Dragon_Tamer_Sound_Spirit), version 1352576632
+- [Drake & Josh: Talent Showdown](https://en.wikipedia.org/wiki/Drake_&_Josh:_Talent_Showdown), version 1369052559
+- [Drawn to Life](https://en.wikipedia.org/wiki/Drawn_to_Life), version 1391554941
+- [Drawn to Life: SpongeBob SquarePants Edition](https://en.wikipedia.org/wiki/Drawn_to_Life:_SpongeBob_SquarePants_Edition), version 1376453965
+- [Drawn to Life: The Next Chapter (Nintendo DS video game)](https://en.wikipedia.org/wiki/Drawn_to_Life:_The_Next_Chapter_(Nintendo_DS_video_game)), version 1356958784
+- [Dream Chronicles (video game)](https://en.wikipedia.org/wiki/Dream_Chronicles_(video_game)), version 1390514756
+- [Dream Pinball 3D](https://en.wikipedia.org/wiki/Dream_Pinball_3D), version 1292750743
+- [Drone Tactics](https://en.wikipedia.org/wiki/Drone_Tactics), version 1391878257
+- [Ducati Moto](https://en.wikipedia.org/wiki/Ducati_Moto), version 1353448512
+- [Duel Love](https://en.wikipedia.org/wiki/Duel_Love), version 1383304338
+- [Duke Nukem: Critical Mass](https://en.wikipedia.org/wiki/Duke_Nukem:_Critical_Mass), version 1346959093
+- [Dungeon Explorer: Warriors of Ancient Arts](https://en.wikipedia.org/wiki/Dungeon_Explorer:_Warriors_of_Ancient_Arts), version 1359752961
+- [Dynasty Warriors](https://en.wikipedia.org/wiki/Dynasty_Warriors), version 1390348808
+- [Dynasty Warriors DS: Fighter's Battle](https://en.wikipedia.org/wiki/Dynasty_Warriors_DS:_Fighter's_Battle), version 1351553443
+- [EA Playground](https://en.wikipedia.org/wiki/EA_Playground), version 1346995927
+- [ECrew Development Program](https://en.wikipedia.org/wiki/ECrew_Development_Program), version 1390701780
+- [Earthworm Jim](https://en.wikipedia.org/wiki/Earthworm_Jim), version 1376195727
+- [Eco Creatures: Save the Forest](https://en.wikipedia.org/wiki/Eco_Creatures:_Save_the_Forest), version 1386311896
+- [Ed, Edd n Eddy: Scam of the Century](https://en.wikipedia.org/wiki/Ed,_Edd_n_Eddy:_Scam_of_the_Century), version 1376788016
+- [El Tigre: The Adventures of Manny Rivera (video game)](https://en.wikipedia.org/wiki/El_Tigre:_The_Adventures_of_Manny_Rivera_(video_game)), version 1375664732
+- [Elebits: The Adventures of Kai and Zero](https://en.wikipedia.org/wiki/Elebits:_The_Adventures_of_Kai_and_Zero), version 1347387928
+- [Electroplankton](https://en.wikipedia.org/wiki/Electroplankton), version 1390274141
+- [Elements of Destruction](https://en.wikipedia.org/wiki/Elements_of_Destruction), version 1357816183
+- [Elite Beat Agents](https://en.wikipedia.org/wiki/Elite_Beat_Agents), version 1383230126
+- [Elite Forces: Unit 77](https://en.wikipedia.org/wiki/Elite_Forces:_Unit_77), version 1358784302
+- [Enchanted (video game)](https://en.wikipedia.org/wiki/Enchanted_(video_game)), version 1351447348
+- [Epics (company)](https://en.wikipedia.org/wiki/Epics_(company)), version 1390936774
+- [Eragon (video game)](https://en.wikipedia.org/wiki/Eragon_(video_game)), version 1384933743
+- [Etrian Odyssey (video game)](https://en.wikipedia.org/wiki/Etrian_Odyssey_(video_game)), version 1358611376
+- [Etrian Odyssey II](https://en.wikipedia.org/wiki/Etrian_Odyssey_II), version 1357984216
+- [Etrian Odyssey III](https://en.wikipedia.org/wiki/Etrian_Odyssey_III), version 1357984221
+- [Exit (video game)](https://en.wikipedia.org/wiki/Exit_(video_game)), version 1387975423
+- [F24: Stealth Fighter](https://en.wikipedia.org/wiki/F24:_Stealth_Fighter), version 1376333926
+- [FIFA (video game series)](https://en.wikipedia.org/wiki/FIFA_(video_game_series)), version 1387398140
+- [FIFA 06](https://en.wikipedia.org/wiki/FIFA_06), version 1384190008
+- [FIFA 07](https://en.wikipedia.org/wiki/FIFA_07), version 1388020566
+- [FIFA 08](https://en.wikipedia.org/wiki/FIFA_08), version 1375326498
+- [FIFA 09](https://en.wikipedia.org/wiki/FIFA_09), version 1381293148
+- [FIFA 10](https://en.wikipedia.org/wiki/FIFA_10), version 1379137145
+- [FIFA 11](https://en.wikipedia.org/wiki/FIFA_11), version 1381860601
+- [FIFA 12](https://en.wikipedia.org/wiki/FIFA_12), version 1390822102
+- [FIFA Street 2](https://en.wikipedia.org/wiki/FIFA_Street_2), version 1379903426
+- [FIFA Street 3](https://en.wikipedia.org/wiki/FIFA_Street_3), version 1348284132
+- [Family Feud (video game series)](https://en.wikipedia.org/wiki/Family_Feud_(video_game_series)), version 1358449232
+- [Family Park Tycoon](https://en.wikipedia.org/wiki/Family_Park_Tycoon), version 1261095410
+- [Fantastic Four: Rise of the Silver Surfer (video game)](https://en.wikipedia.org/wiki/Fantastic_Four:_Rise_of_the_Silver_Surfer_(video_game)), version 1362687846
+- [Farm Frenzy](https://en.wikipedia.org/wiki/Farm_Frenzy), version 1375664720
+- [Fashion Designer: Style Icon](https://en.wikipedia.org/wiki/Fashion_Designer:_Style_Icon), version 1379212431
+- [XX](https://en.wikipedia.org/wiki/Feel_the_Magic:_XY/XX), version 1387879417
+- [Ferrari Challenge: Trofeo Pirelli](https://en.wikipedia.org/wiki/Ferrari_Challenge:_Trofeo_Pirelli), version 1374887503
+- [Fighting Fantasy: The Warlock of Firetop Mountain](https://en.wikipedia.org/wiki/Fighting_Fantasy:_The_Warlock_of_Firetop_Mountain), version 1385694941
+- [Final Fantasy: The 4 Heroes of Light](https://en.wikipedia.org/wiki/Final_Fantasy:_The_4_Heroes_of_Light), version 1384213274
+- [Final Fantasy Crystal Chronicles](https://en.wikipedia.org/wiki/Final_Fantasy_Crystal_Chronicles), version 1386312621
+- [Final Fantasy Crystal Chronicles: Echoes of Time](https://en.wikipedia.org/wiki/Final_Fantasy_Crystal_Chronicles:_Echoes_of_Time), version 1383305848
+- [Final Fantasy Crystal Chronicles: Ring of Fates](https://en.wikipedia.org/wiki/Final_Fantasy_Crystal_Chronicles:_Ring_of_Fates), version 1389361865
+- [Final Fantasy Fables: Chocobo's Dungeon](https://en.wikipedia.org/wiki/Final_Fantasy_Fables:_Chocobo's_Dungeon), version 1386312658
+- [Final Fantasy Fables: Chocobo Tales](https://en.wikipedia.org/wiki/Final_Fantasy_Fables:_Chocobo_Tales), version 1370129621
+- [Final Fantasy III (2006 video game)](https://en.wikipedia.org/wiki/Final_Fantasy_III_(2006_video_game)), version 1392618374
+- [Final Fantasy IV](https://en.wikipedia.org/wiki/Final_Fantasy_IV), version 1391884944
+- [Final Fantasy IV (2007 video game)](https://en.wikipedia.org/wiki/Final_Fantasy_IV_(2007_video_game)), version 1388050224
+- [Final Fantasy Legend II](https://en.wikipedia.org/wiki/Final_Fantasy_Legend_II), version 1386600069
+- [Final Fantasy Legend III](https://en.wikipedia.org/wiki/Final_Fantasy_Legend_III), version 1386312679
+- [Final Fantasy Tactics A2: Grimoire of the Rift](https://en.wikipedia.org/wiki/Final_Fantasy_Tactics_A2:_Grimoire_of_the_Rift), version 1319274505
+- [Final Fantasy XII: Revenant Wings](https://en.wikipedia.org/wiki/Final_Fantasy_XII:_Revenant_Wings), version 1385610213
+- [Fire Emblem](https://en.wikipedia.org/wiki/Fire_Emblem), version 1388160531
+- [Fire Emblem: New Mystery of the Emblem](https://en.wikipedia.org/wiki/Fire_Emblem:_New_Mystery_of_the_Emblem), version 1361075278
+- [Fire Emblem: Shadow Dragon](https://en.wikipedia.org/wiki/Fire_Emblem:_Shadow_Dragon), version 1386312899
+- [Fish Tycoon](https://en.wikipedia.org/wiki/Fish_Tycoon), version 1365041317
+- [Flash Focus: Vision Training in Minutes a Day](https://en.wikipedia.org/wiki/Flash_Focus:_Vision_Training_in_Minutes_a_Day), version 1362304204
+- [Florist Shop](https://en.wikipedia.org/wiki/Florist_Shop), version 1359955040
+- [Flower, Sun, and Rain](https://en.wikipedia.org/wiki/Flower,_Sun,_and_Rain), version 1390321774
+- [Flushed Away (video game)](https://en.wikipedia.org/wiki/Flushed_Away_(video_game)), version 1381975596
+- [Football Academy](https://en.wikipedia.org/wiki/Football_Academy), version 1313451258
+- [Ford Racing (series)](https://en.wikipedia.org/wiki/Ford_Racing_(series)), version 1384067700
+- [Ford Racing 3](https://en.wikipedia.org/wiki/Ford_Racing_3), version 1388332007
+- [Fossil Fighters: Champions](https://en.wikipedia.org/wiki/Fossil_Fighters:_Champions), version 1365723135
+- [Fossil Fighters (video game)](https://en.wikipedia.org/wiki/Fossil_Fighters_(video_game)), version 1361213494
+- [Foster's Home for Imaginary Friends](https://en.wikipedia.org/wiki/Foster's_Home_for_Imaginary_Friends), version 1392731664
+- [Foto Showdown](https://en.wikipedia.org/wiki/Foto_Showdown), version 1374212750
+- [Free Running](https://en.wikipedia.org/wiki/Free_Running), version 1387882253
+- [Freedom Wings](https://en.wikipedia.org/wiki/Freedom_Wings), version 1341512902
+- [Freshly-Picked Tingle's Rosy Rupeeland](https://en.wikipedia.org/wiki/Freshly-Picked_Tingle's_Rosy_Rupeeland), version 1392719274
+- [Fritz Chess](https://en.wikipedia.org/wiki/Fritz_Chess), version 1375983061
+- [Frogger](https://en.wikipedia.org/wiki/Frogger), version 1383605089
+- [Frogger: Helmet Chaos](https://en.wikipedia.org/wiki/Frogger:_Helmet_Chaos), version 1356727045
+- [From the Abyss](https://en.wikipedia.org/wiki/From_the_Abyss), version 1360984699
+- [Front Mission](https://en.wikipedia.org/wiki/Front_Mission), version 1389348055
+- [Front Mission (video game)](https://en.wikipedia.org/wiki/Front_Mission_(video_game)), version 1388741239
+- [Front Mission 2089](https://en.wikipedia.org/wiki/Front_Mission_2089), version 1386313141
+- [Fullmetal Alchemist: Dual Sympathy](https://en.wikipedia.org/wiki/Fullmetal_Alchemist:_Dual_Sympathy), version 1373121776
+- [FutureU](https://en.wikipedia.org/wiki/FutureU), version 1385489028
+- [G-Force (video game)](https://en.wikipedia.org/wiki/G-Force_(video_game)), version 1373261495
+- [G.I. Joe: The Rise of Cobra (video game)](https://en.wikipedia.org/wiki/G.I._Joe:_The_Rise_of_Cobra_(video_game)), version 1359757784
+- [GameSpy](https://en.wikipedia.org/wiki/GameSpy), version 1389000912
+- [Ganbare Goemon: Tōkai Dōchū Ōedo Tengu ri Kaeshi no Maki](https://en.wikipedia.org/wiki/Ganbare_Goemon:_Tōkai_Dōchū_Ōedo_Tengu_ri_Kaeshi_no_Maki), version 1287855027
+- [Gardening Mama](https://en.wikipedia.org/wiki/Gardening_Mama), version 1360407003
+- [Garfield's Nightmare](https://en.wikipedia.org/wiki/Garfield's_Nightmare), version 1373635736
+- [Garfield: A Tail of Two Kitties (Nintendo DS video game)](https://en.wikipedia.org/wiki/Garfield:_A_Tail_of_Two_Kitties_(Nintendo_DS_video_game)), version 1385918833
+- [Garfield Gets Real (video game)](https://en.wikipedia.org/wiki/Garfield_Gets_Real_(video_game)), version 1352662177
+- [Gauntlet (1985 video game)](https://en.wikipedia.org/wiki/Gauntlet_(1985_video_game)), version 1387526814
+- [Geometry Wars: Galaxies](https://en.wikipedia.org/wiki/Geometry_Wars:_Galaxies), version 1361916291
+- [George of the Jungle and the Search for the Secret](https://en.wikipedia.org/wiki/George_of_the_Jungle_and_the_Search_for_the_Secret), version 1371638496
+- [Ghost Trick: Phantom Detective](https://en.wikipedia.org/wiki/Ghost_Trick:_Phantom_Detective), version 1386313498
+- [Ghostbusters: The Video Game](https://en.wikipedia.org/wiki/Ghostbusters:_The_Video_Game), version 1384600423
+- [Giana Sisters DS](https://en.wikipedia.org/wiki/Giana_Sisters_DS), version 1379150430
+- [Glory of Heracles (video game)](https://en.wikipedia.org/wiki/Glory_of_Heracles_(video_game)), version 1378441417
+- [Go! Go! Cosmo Cops!](https://en.wikipedia.org/wiki/Go!_Go!_Cosmo_Cops!), version 1317522011
+- [GoPets: Vacation Island](https://en.wikipedia.org/wiki/GoPets:_Vacation_Island), version 1267104594
+- [GoldenEye: Rogue Agent](https://en.wikipedia.org/wiki/GoldenEye:_Rogue_Agent), version 1388024805
+- [Golden Balls](https://en.wikipedia.org/wiki/Golden_Balls), version 1387284621
+- [Golden Nugget Casino DS](https://en.wikipedia.org/wiki/Golden_Nugget_Casino_DS), version 1373002245
+- [Golden Sun: Dark Dawn](https://en.wikipedia.org/wiki/Golden_Sun:_Dark_Dawn), version 1386313687
+- [Goosebumps HorrorLand (video game)](https://en.wikipedia.org/wiki/Goosebumps_HorrorLand_(video_game)), version 1381025196
+- [Gormiti (2008 TV series)](https://en.wikipedia.org/wiki/Gormiti_(2008_TV_series)), version 1388372736
+- [Gradius](https://en.wikipedia.org/wiki/Gradius), version 1383977206
+- [Grand Theft Auto](https://en.wikipedia.org/wiki/Grand_Theft_Auto), version 1392530887
+- [Grand Theft Auto: Chinatown Wars](https://en.wikipedia.org/wiki/Grand_Theft_Auto:_Chinatown_Wars), version 1391420401
+- [Grease (video game)](https://en.wikipedia.org/wiki/Grease_(video_game)), version 1389280112
+- [Green Lantern: Rise of the Manhunters](https://en.wikipedia.org/wiki/Green_Lantern:_Rise_of_the_Manhunters), version 1392627473
+- [Greg Hastings' Tournament Paintball MAX'D](https://en.wikipedia.org/wiki/Greg_Hastings'_Tournament_Paintball_MAX'D), version 1376454081
+- [Grey's Anatomy: The Video Game](https://en.wikipedia.org/wiki/Grey's_Anatomy:_The_Video_Game), version 1239021421
+- [Guilty Gear](https://en.wikipedia.org/wiki/Guilty_Gear), version 1391361478
+- [Guilty Gear Dust Strikers](https://en.wikipedia.org/wiki/Guilty_Gear_Dust_Strikers), version 1367404914
+- [Guinness World Records: The Videogame](https://en.wikipedia.org/wiki/Guinness_World_Records:_The_Videogame), version 1364542896
+- [Guitar Hero: On Tour](https://en.wikipedia.org/wiki/Guitar_Hero:_On_Tour), version 1384559082
+- [Guitar Rock Tour](https://en.wikipedia.org/wiki/Guitar_Rock_Tour), version 1307076477
+- [Hakuoki](https://en.wikipedia.org/wiki/Hakuoki), version 1391302722
+- [Hamsterz Life](https://en.wikipedia.org/wiki/Hamsterz_Life), version 1352840144
+- [Hands On! Tangrams](https://en.wikipedia.org/wiki/Hands_On!_Tangrams), version 1376339959
+- [Hanjuku Hero](https://en.wikipedia.org/wiki/Hanjuku_Hero), version 1382440561
+- [Happy Feet (video game)](https://en.wikipedia.org/wiki/Happy_Feet_(video_game)), version 1382710358
+- [Harlem Globetrotters: World Tour](https://en.wikipedia.org/wiki/Harlem_Globetrotters:_World_Tour), version 1333763040
+- [Harry Potter and the Deathly Hallows – Part 1 (video game)](https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_–_Part_1_(video_game)), version 1388753789
+- [Harry Potter and the Deathly Hallows – Part 2 (video game)](https://en.wikipedia.org/wiki/Harry_Potter_and_the_Deathly_Hallows_–_Part_2_(video_game)), version 1345960873
+- [Harry Potter and the Goblet of Fire (video game)](https://en.wikipedia.org/wiki/Harry_Potter_and_the_Goblet_of_Fire_(video_game)), version 1387890518
+- [Harry Potter and the Half-Blood Prince (video game)](https://en.wikipedia.org/wiki/Harry_Potter_and_the_Half-Blood_Prince_(video_game)), version 1379621620
+- [Harvest Moon: Frantic Farming](https://en.wikipedia.org/wiki/Harvest_Moon:_Frantic_Farming), version 1366965344
+- [Harvest Moon: The Tale of Two Towns](https://en.wikipedia.org/wiki/Harvest_Moon:_The_Tale_of_Two_Towns), version 1353459534
+- [Harvest Moon DS](https://en.wikipedia.org/wiki/Harvest_Moon_DS), version 1353459290
+- [Harvest Moon DS: Grand Bazaar](https://en.wikipedia.org/wiki/Harvest_Moon_DS:_Grand_Bazaar), version 1367148068
+- [Harvest Moon DS: Island of Happiness](https://en.wikipedia.org/wiki/Harvest_Moon_DS:_Island_of_Happiness), version 1392539776
+- [Harvest Moon DS: Sunshine Islands](https://en.wikipedia.org/wiki/Harvest_Moon_DS:_Sunshine_Islands), version 1359841795
+- [Heaven's Lost Property](https://en.wikipedia.org/wiki/Heaven's_Lost_Property), version 1389383873
+- [Hell's Kitchen: The Game](https://en.wikipedia.org/wiki/Hell's_Kitchen:_The_Game), version 1391459168
+- [Hello Kitty: Big City Dreams](https://en.wikipedia.org/wiki/Hello_Kitty:_Big_City_Dreams), version 1377742489
+- [Henry Hatsworth in the Puzzling Adventure](https://en.wikipedia.org/wiki/Henry_Hatsworth_in_the_Puzzling_Adventure), version 1383308080
+- [Herbie Rescue Rally](https://en.wikipedia.org/wiki/Herbie_Rescue_Rally), version 1353492955
+- [Hero's Saga Laevatein Tactics](https://en.wikipedia.org/wiki/Hero's_Saga_Laevatein_Tactics), version 1361593999
+- [Heroes of Mana](https://en.wikipedia.org/wiki/Heroes_of_Mana), version 1386314235
+- [Heureka-Klett](https://en.wikipedia.org/wiki/Heureka-Klett), version 1329072917
+- [Hi Hi Puffy AmiYumi](https://en.wikipedia.org/wiki/Hi_Hi_Puffy_AmiYumi), version 1391121569
+- [High Impact Games](https://en.wikipedia.org/wiki/High_Impact_Games), version 1390658809
+- [High School Musical: Makin' the Cut!](https://en.wikipedia.org/wiki/High_School_Musical:_Makin'_the_Cut!), version 1370046984
+- [High School Musical 2: Work This Out!](https://en.wikipedia.org/wiki/High_School_Musical_2:_Work_This_Out!), version 1353492890
+- [High School Musical 3: Senior Year (video game)](https://en.wikipedia.org/wiki/High_School_Musical_3:_Senior_Year_(video_game)), version 1353492914
+- [Hiiro no Kakera](https://en.wikipedia.org/wiki/Hiiro_no_Kakera), version 1379117076
+- [Hitori](https://en.wikipedia.org/wiki/Hitori), version 1360780677
+- [Homebrew (video games)](https://en.wikipedia.org/wiki/Homebrew_(video_games)), version 1391669099
+- [Homie Rollerz](https://en.wikipedia.org/wiki/Homie_Rollerz), version 1389814455
+- [Honeycomb Beat](https://en.wikipedia.org/wiki/Honeycomb_Beat), version 1361548409
+- [Horrible Histories: Ruthless Romans (video game)](https://en.wikipedia.org/wiki/Horrible_Histories:_Ruthless_Romans_(video_game)), version 1372728535
+- [Horsez](https://en.wikipedia.org/wiki/Horsez), version 1369881509
+- [Hoshigami: Ruining Blue Earth Remix](https://en.wikipedia.org/wiki/Hoshigami:_Ruining_Blue_Earth_Remix), version 1350770659
+- [Hot Wheels: Beat That!](https://en.wikipedia.org/wiki/Hot_Wheels:_Beat_That!), version 1367505898
+- [Hot Wheels: Track Attack](https://en.wikipedia.org/wiki/Hot_Wheels:_Track_Attack), version 1376511694
+- [Hot Wheels Battle Force 5 (video game)](https://en.wikipedia.org/wiki/Hot_Wheels_Battle_Force_5_(video_game)), version 1369046222
+- [Hotel Dusk: Room 215](https://en.wikipedia.org/wiki/Hotel_Dusk:_Room_215), version 1387637485
+- [How to Train Your Dragon (video game)](https://en.wikipedia.org/wiki/How_to_Train_Your_Dragon_(video_game)), version 1359757813
+- [Hysteria Hospital: Emergency Ward](https://en.wikipedia.org/wiki/Hysteria_Hospital:_Emergency_Ward), version 1346365411
+- [ICarly (video game)](https://en.wikipedia.org/wiki/ICarly_(video_game)), version 1385489117
+- [ICarly 2: iJoin the Click!](https://en.wikipedia.org/wiki/ICarly_2:_iJoin_the_Click!), version 1385489124
+- [IL-2 Sturmovik: Birds of Prey](https://en.wikipedia.org/wiki/IL-2_Sturmovik:_Birds_of_Prey), version 1376163688
+- [Ice Age: Continental Drift – Arctic Games](https://en.wikipedia.org/wiki/Ice_Age:_Continental_Drift_–_Arctic_Games), version 1377525692
+- [Ice Age 2: The Meltdown (video game)](https://en.wikipedia.org/wiki/Ice_Age_2:_The_Meltdown_(video_game)), version 1361800107
+- [Idol Janshi Suchie-Pai](https://en.wikipedia.org/wiki/Idol_Janshi_Suchie-Pai), version 1385538743
+- [Imagine (video game series)](https://en.wikipedia.org/wiki/Imagine_(video_game_series)), version 1384329741
+- [Inazuma Eleven](https://en.wikipedia.org/wiki/Inazuma_Eleven), version 1376232687
+- [Inazuma Eleven (video game)](https://en.wikipedia.org/wiki/Inazuma_Eleven_(video_game)), version 1385966533
+- [Inazuma Eleven 2](https://en.wikipedia.org/wiki/Inazuma_Eleven_2), version 1384959649
+- [Inazuma Eleven 3](https://en.wikipedia.org/wiki/Inazuma_Eleven_3), version 1376281500
+- [Indiana Jones and the Staff of Kings](https://en.wikipedia.org/wiki/Indiana_Jones_and_the_Staff_of_Kings), version 1385786113
+- [Indianapolis 500 Legends](https://en.wikipedia.org/wiki/Indianapolis_500_Legends), version 1354473347
+- [Infinite Space](https://en.wikipedia.org/wiki/Infinite_Space), version 1389060978
+- [Insecticide (video game)](https://en.wikipedia.org/wiki/Insecticide_(video_game)), version 1303751602
+- [Intellivision Lives!](https://en.wikipedia.org/wiki/Intellivision_Lives!), version 1363864259
+- [Inuyasha: Secret of the Divine Jewel](https://en.wikipedia.org/wiki/Inuyasha:_Secret_of_the_Divine_Jewel), version 1380842795
+- [Iron Chef America: Supreme Cuisine](https://en.wikipedia.org/wiki/Iron_Chef_America:_Supreme_Cuisine), version 1386314647
+- [Iron Feather](https://en.wikipedia.org/wiki/Iron_Feather), version 1355327861
+- [Iron Man (video game)](https://en.wikipedia.org/wiki/Iron_Man_(video_game)), version 1389611516
+- [Iron Man 2 (video game)](https://en.wikipedia.org/wiki/Iron_Man_2_(video_game)), version 1389610928
+- [Ivy the Kiwi?](https://en.wikipedia.org/wiki/Ivy_the_Kiwi?), version 1373167461
+- [Izuna: Legend of the Unemployed Ninja](https://en.wikipedia.org/wiki/Izuna:_Legend_of_the_Unemployed_Ninja), version 1354473934
+- [Izuna 2: The Unemployed Ninja Returns](https://en.wikipedia.org/wiki/Izuna_2:_The_Unemployed_Ninja_Returns), version 1355672041
+- [J.B. Harold Murder Club](https://en.wikipedia.org/wiki/J.B._Harold_Murder_Club), version 1384078130
+- [Jackass: The Game](https://en.wikipedia.org/wiki/Jackass:_The_Game), version 1374749648
+- [Jagged Alliance (video game)](https://en.wikipedia.org/wiki/Jagged_Alliance_(video_game)), version 1377559794
+- [Jake Hunter](https://en.wikipedia.org/wiki/Jake_Hunter), version 1392761366
+- [Jake Hunter Detective Story: Memories of the Past](https://en.wikipedia.org/wiki/Jake_Hunter_Detective_Story:_Memories_of_the_Past), version 1350947557
+- [Jam Sessions](https://en.wikipedia.org/wiki/Jam_Sessions), version 1360541475
+- [Jam with the Band](https://en.wikipedia.org/wiki/Jam_with_the_Band), version 1386314759
+- [Jambo! Safari](https://en.wikipedia.org/wiki/Jambo!_Safari), version 1386314729
+- [James Bond 007: Blood Stone](https://en.wikipedia.org/wiki/James_Bond_007:_Blood_Stone), version 1386314737
+- [Jenga World Tour](https://en.wikipedia.org/wiki/Jenga_World_Tour), version 1381395665
+- [Jet Impulse](https://en.wikipedia.org/wiki/Jet_Impulse), version 1334378190
+- [Jillian Michaels](https://en.wikipedia.org/wiki/Jillian_Michaels), version 1391692254
+- [Johnny Test (video game)](https://en.wikipedia.org/wiki/Johnny_Test_(video_game)), version 1382964471
+- [Journey to the Center of the Earth (2008 video game)](https://en.wikipedia.org/wiki/Journey_to_the_Center_of_the_Earth_(2008_video_game)), version 1350712003
+- [Juiced 2: Hot Import Nights](https://en.wikipedia.org/wiki/Juiced_2:_Hot_Import_Nights), version 1384432600
+- [Jump Super Stars](https://en.wikipedia.org/wiki/Jump_Super_Stars), version 1372207498
+- [Jump Ultimate Stars](https://en.wikipedia.org/wiki/Jump_Ultimate_Stars), version 1349897930
+- [Justice League Heroes](https://en.wikipedia.org/wiki/Justice_League_Heroes), version 1367118125
+- [KORG DS-10](https://en.wikipedia.org/wiki/KORG_DS-10), version 1389045747
+- [Kabu Trader Shun](https://en.wikipedia.org/wiki/Kabu_Trader_Shun), version 1332985097
+- [Kanji Sonomama Rakubiki Jiten DS](https://en.wikipedia.org/wiki/Kanji_Sonomama_Rakubiki_Jiten_DS), version 1330307636
+- [Keroro RPG: Kishi to Musha to Densetsu no Kaizoku](https://en.wikipedia.org/wiki/Keroro_RPG:_Kishi_to_Musha_to_Densetsu_no_Kaizoku), version 1380539693
+- [Ketsui: Kizuna Jigoku Tachi](https://en.wikipedia.org/wiki/Ketsui:_Kizuna_Jigoku_Tachi), version 1386009514
+- [Kimi no Yusha](https://en.wikipedia.org/wiki/Kimi_no_Yusha), version 1377058323
+- [King Kong (2005 video game)](https://en.wikipedia.org/wiki/King_Kong_(2005_video_game)), version 1389506301
+- [King of Clubs (video game)](https://en.wikipedia.org/wiki/King_of_Clubs_(video_game)), version 1369854992
+- [Kingdom Hearts](https://en.wikipedia.org/wiki/Kingdom_Hearts), version 1392571261
+- [2 Days](https://en.wikipedia.org/wiki/Kingdom_Hearts_358/2_Days), version 1386963572
+- [Kingdom Hearts Coded](https://en.wikipedia.org/wiki/Kingdom_Hearts_Coded), version 1390055854
+- [Kirby: Canvas Curse](https://en.wikipedia.org/wiki/Kirby:_Canvas_Curse), version 1392408251
+- [Kirby: Squeak Squad](https://en.wikipedia.org/wiki/Kirby:_Squeak_Squad), version 1387908135
+- [Kirby (series)](https://en.wikipedia.org/wiki/Kirby_(series)), version 1392182273
+- [Kirby Mass Attack](https://en.wikipedia.org/wiki/Kirby_Mass_Attack), version 1382327494
+- [Kirby Super Star Ultra](https://en.wikipedia.org/wiki/Kirby_Super_Star_Ultra), version 1392773918
+- [Knights in the Nightmare](https://en.wikipedia.org/wiki/Knights_in_the_Nightmare), version 1371473667
+- [Konami Classics Series: Arcade Hits](https://en.wikipedia.org/wiki/Konami_Classics_Series:_Arcade_Hits), version 1369181064
+- [Konductra](https://en.wikipedia.org/wiki/Konductra), version 1361447743
+- [Kotoba no Puzzle: Mojipittan](https://en.wikipedia.org/wiki/Kotoba_no_Puzzle:_Mojipittan), version 1324646297
+- [Kousoku Card Battle: Card Hero](https://en.wikipedia.org/wiki/Kousoku_Card_Battle:_Card_Hero), version 1359723930
+- [Kumatanchi](https://en.wikipedia.org/wiki/Kumatanchi), version 1386315300
+- [Kung Fu Panda: Legendary Warriors](https://en.wikipedia.org/wiki/Kung_Fu_Panda:_Legendary_Warriors), version 1359757934
+- [Kung Fu Panda (video game)](https://en.wikipedia.org/wiki/Kung_Fu_Panda_(video_game)), version 1385883807
+- [Kung Fu Panda 2 (video game)](https://en.wikipedia.org/wiki/Kung_Fu_Panda_2_(video_game)), version 1359757925
+- [Kurikin Nano Island Story](https://en.wikipedia.org/wiki/Kurikin_Nano_Island_Story), version 1362759238
+- [LOL (video game)](https://en.wikipedia.org/wiki/LOL_(video_game)), version 1353256873
+- [Last Bullet](https://en.wikipedia.org/wiki/Last_Bullet), version 1291901185
+- [Last Window: The Secret of Cape West](https://en.wikipedia.org/wiki/Last_Window:_The_Secret_of_Cape_West), version 1351444331
+- [Learn with Pokémon: Typing Adventure](https://en.wikipedia.org/wiki/Learn_with_Pokémon:_Typing_Adventure), version 1392652131
+- [Legend of Kay](https://en.wikipedia.org/wiki/Legend_of_Kay), version 1392795049
+- [Legend of the Guardians: The Owls of Ga'Hoole (video game)](https://en.wikipedia.org/wiki/Legend_of_the_Guardians:_The_Owls_of_Ga'Hoole_(video_game)), version 1367153838
+- [Lego Batman: The Videogame](https://en.wikipedia.org/wiki/Lego_Batman:_The_Videogame), version 1390690428
+- [Lego Batman 2: DC Super Heroes](https://en.wikipedia.org/wiki/Lego_Batman_2:_DC_Super_Heroes), version 1391297897
+- [Lego Battles](https://en.wikipedia.org/wiki/Lego_Battles), version 1374469319
+- [Lego Battles: Ninjago](https://en.wikipedia.org/wiki/Lego_Battles:_Ninjago), version 1367941496
+- [Lego Friends (2013 video game)](https://en.wikipedia.org/wiki/Lego_Friends_(2013_video_game)), version 1367961218
+- [Lego Harry Potter: Years 1–4](https://en.wikipedia.org/wiki/Lego_Harry_Potter:_Years_1–4), version 1390487667
+- [Lego Harry Potter: Years 5–7](https://en.wikipedia.org/wiki/Lego_Harry_Potter:_Years_5–7), version 1379530760
+- [Lego Indiana Jones: The Original Adventures](https://en.wikipedia.org/wiki/Lego_Indiana_Jones:_The_Original_Adventures), version 1386481580
+- [Lego Indiana Jones 2: The Adventure Continues (handheld video game)](https://en.wikipedia.org/wiki/Lego_Indiana_Jones_2:_The_Adventure_Continues_(handheld_video_game)), version 1360052618
+- [Lego Legends of Chima: Laval's Journey](https://en.wikipedia.org/wiki/Lego_Legends_of_Chima:_Laval's_Journey), version 1373972705
+- [Lego Marvel Super Heroes](https://en.wikipedia.org/wiki/Lego_Marvel_Super_Heroes), version 1391489229
+- [Lego Pirates of the Caribbean: The Video Game](https://en.wikipedia.org/wiki/Lego_Pirates_of_the_Caribbean:_The_Video_Game), version 1388156283
+- [Lego Rock Band](https://en.wikipedia.org/wiki/Lego_Rock_Band), version 1386315470
+- [Lego Star Wars: The Complete Saga](https://en.wikipedia.org/wiki/Lego_Star_Wars:_The_Complete_Saga), version 1390374121
+- [Lego Star Wars II: The Original Trilogy](https://en.wikipedia.org/wiki/Lego_Star_Wars_II:_The_Original_Trilogy), version 1390590972
+- [Lego Star Wars III: The Clone Wars](https://en.wikipedia.org/wiki/Lego_Star_Wars_III:_The_Clone_Wars), version 1390488487
+- [Lego The Lord of the Rings (video game)](https://en.wikipedia.org/wiki/Lego_The_Lord_of_the_Rings_(video_game)), version 1391545557
+- [Let's Yoga](https://en.wikipedia.org/wiki/Let's_Yoga), version 1379691945
+- [LifeSigns: Surgical Unit](https://en.wikipedia.org/wiki/LifeSigns:_Surgical_Unit), version 1351172570
+- [Light Up (puzzle)](https://en.wikipedia.org/wiki/Light_Up_(puzzle)), version 1239925318
+- [Line Rider](https://en.wikipedia.org/wiki/Line_Rider), version 1370466216
+- [Lionel Trains: On Track](https://en.wikipedia.org/wiki/Lionel_Trains:_On_Track), version 1323330218
+- [List of Atlus games](https://en.wikipedia.org/wiki/List_of_Atlus_games), version 1389292154
+- [List of Barbie video games](https://en.wikipedia.org/wiki/List_of_Barbie_video_games), version 1390147223
+- [List of Bleach video games](https://en.wikipedia.org/wiki/List_of_Bleach_video_games), version 1386315660
+- [List of Buffyverse media](https://en.wikipedia.org/wiki/List_of_Buffyverse_media), version 1384540948
+- [List of DS:Style software](https://en.wikipedia.org/wiki/List_of_DS:Style_software), version 1391147396
+- [List of Deep Silver games](https://en.wikipedia.org/wiki/List_of_Deep_Silver_games), version 1386683069
+- [List of Doraemon video games](https://en.wikipedia.org/wiki/List_of_Doraemon_video_games), version 1392120925
+- [List of Hugo video games](https://en.wikipedia.org/wiki/List_of_Hugo_video_games), version 1386130233
+- [List of Lupin the Third video games](https://en.wikipedia.org/wiki/List_of_Lupin_the_Third_video_games), version 1373371818
+- [List of Monster Jam video games](https://en.wikipedia.org/wiki/List_of_Monster_Jam_video_games), version 1385489301
+- [List of Nintendo DS Wi-Fi Connection games](https://en.wikipedia.org/wiki/List_of_Nintendo_DS_Wi-Fi_Connection_games), version 1374057573
+- [List of Nintendo DS accessories](https://en.wikipedia.org/wiki/List_of_Nintendo_DS_accessories), version 1391755082
+- [List of Nintendo DS games](https://en.wikipedia.org/wiki/List_of_Nintendo_DS_games), version 1314879052
+- [List of Nintendo DS games (J–P)](https://en.wikipedia.org/wiki/List_of_Nintendo_DS_games_(J–P)), version 1389424105
+- [List of Nintendo DS games (Q–Z)](https://en.wikipedia.org/wiki/List_of_Nintendo_DS_games_(Q–Z)), version 1389424373
+- [List of Super Robot Wars video games](https://en.wikipedia.org/wiki/List_of_Super_Robot_Wars_video_games), version 1370710392
+- [List of Ubisoft games](https://en.wikipedia.org/wiki/List_of_Ubisoft_games), version 1381897791
+- [List of Yu-Gi-Oh! video games](https://en.wikipedia.org/wiki/List_of_Yu-Gi-Oh!_video_games), version 1379214805
+- [Little Red Riding Hood's Zombie BBQ](https://en.wikipedia.org/wiki/Little_Red_Riding_Hood's_Zombie_BBQ), version 1353488004
+- [Littlest Pet Shop (video game)](https://en.wikipedia.org/wiki/Littlest_Pet_Shop_(video_game)), version 1371282789
+- [Lock's Quest](https://en.wikipedia.org/wiki/Lock's_Quest), version 1330299287
+- [Lode Runner](https://en.wikipedia.org/wiki/Lode_Runner), version 1386794359
+- [Looney Tunes: Cartoon Conductor](https://en.wikipedia.org/wiki/Looney_Tunes:_Cartoon_Conductor), version 1375333034
+- [Looney Tunes: Duck Amuck](https://en.wikipedia.org/wiki/Looney_Tunes:_Duck_Amuck), version 1378874806
+- [LostMagic](https://en.wikipedia.org/wiki/LostMagic), version 1351695701
+- [Lost in Blue (video game)](https://en.wikipedia.org/wiki/Lost_in_Blue_(video_game)), version 1353492539
+- [Lost in Blue 2](https://en.wikipedia.org/wiki/Lost_in_Blue_2), version 1353952987
+- [Lost in Blue 3](https://en.wikipedia.org/wiki/Lost_in_Blue_3), version 1345366120
+- [LovePlus](https://en.wikipedia.org/wiki/LovePlus), version 1392619871
+- [Love and Berry: Dress Up and Dance!](https://en.wikipedia.org/wiki/Love_and_Berry:_Dress_Up_and_Dance!), version 1362627067
+- [Lucha Libre AAA: Héroes del Ring](https://en.wikipedia.org/wiki/Lucha_Libre_AAA:_Héroes_del_Ring), version 1360563448
+- [Lucky Star (manga)](https://en.wikipedia.org/wiki/Lucky_Star_(manga)), version 1390114774
+- [Lufia: Curse of the Sinistrals](https://en.wikipedia.org/wiki/Lufia:_Curse_of_the_Sinistrals), version 1386316785
+- [Luminous Arc (video game)](https://en.wikipedia.org/wiki/Luminous_Arc_(video_game)), version 1373806585
+- [Luminous Arc 2](https://en.wikipedia.org/wiki/Luminous_Arc_2), version 1375581715
+- [Luminous Arc 3](https://en.wikipedia.org/wiki/Luminous_Arc_3), version 1375581734
+- [Lunar: Dragon Song](https://en.wikipedia.org/wiki/Lunar:_Dragon_Song), version 1376454239
+- [Lunar (series)](https://en.wikipedia.org/wiki/Lunar_(series)), version 1362987855
+- [Lunar Knights](https://en.wikipedia.org/wiki/Lunar_Knights), version 1350897845
+- [Lux-Pain](https://en.wikipedia.org/wiki/Lux-Pain), version 1354474071
+- [Luxor 2](https://en.wikipedia.org/wiki/Luxor_2), version 1379403448
+- [M&M's Adventure (2008 video game)](https://en.wikipedia.org/wiki/M&M's_Adventure_(2008_video_game)), version 1374781322
+- [M&M's Break' Em](https://en.wikipedia.org/wiki/M&M's_Break'_Em), version 1381641268
+- [M&M's Kart Racing](https://en.wikipedia.org/wiki/M&M's_Kart_Racing), version 1386317748
+- [MLB Power Pros 2008](https://en.wikipedia.org/wiki/MLB_Power_Pros_2008), version 1370789090
+- [MX vs. ATV Reflex](https://en.wikipedia.org/wiki/MX_vs._ATV_Reflex), version 1371677136
+- [MX vs. ATV Untamed](https://en.wikipedia.org/wiki/MX_vs._ATV_Untamed), version 1362189885
+- [Madagascar: Escape 2 Africa (video game)](https://en.wikipedia.org/wiki/Madagascar:_Escape_2_Africa_(video_game)), version 1379762296
+- [Madagascar (video game)](https://en.wikipedia.org/wiki/Madagascar_(video_game)), version 1388296418
+- [Madagascar 3: Europe's Most Wanted](https://en.wikipedia.org/wiki/Madagascar_3:_Europe's_Most_Wanted), version 1392794082
+- [Madagascar Kartz](https://en.wikipedia.org/wiki/Madagascar_Kartz), version 1368243171
+- [Madden NFL 06](https://en.wikipedia.org/wiki/Madden_NFL_06), version 1384726456
+- [Madden NFL 07](https://en.wikipedia.org/wiki/Madden_NFL_07), version 1389874596
+- [Madden NFL 08](https://en.wikipedia.org/wiki/Madden_NFL_08), version 1389678641
+- [Madden NFL 09](https://en.wikipedia.org/wiki/Madden_NFL_09), version 1383313974
+- [Madden NFL 2005](https://en.wikipedia.org/wiki/Madden_NFL_2005), version 1385077092
+- [Maestro! Jump in Music](https://en.wikipedia.org/wiki/Maestro!_Jump_in_Music), version 1340074179
+- [Mage Knight: Destiny's Soldier](https://en.wikipedia.org/wiki/Mage_Knight:_Destiny's_Soldier), version 1292865158
+- [Magical Starsign](https://en.wikipedia.org/wiki/Magical_Starsign), version 1371171899
+- [Magician's Quest: Mysterious Times](https://en.wikipedia.org/wiki/Magician's_Quest:_Mysterious_Times), version 1374051929
+- [Magnetica](https://en.wikipedia.org/wiki/Magnetica), version 1349385834
+- [Majesco](https://en.wikipedia.org/wiki/Majesco), version 1391849197
+- [Major League Baseball 2K10](https://en.wikipedia.org/wiki/Major_League_Baseball_2K10), version 1388488087
+- [Major League Baseball 2K11](https://en.wikipedia.org/wiki/Major_League_Baseball_2K11), version 1380570448
+- [Major League Baseball 2K12](https://en.wikipedia.org/wiki/Major_League_Baseball_2K12), version 1388353527
+- [Major League Baseball 2K7](https://en.wikipedia.org/wiki/Major_League_Baseball_2K7), version 1373710003
+- [Major League Baseball 2K8 Fantasy All-Stars](https://en.wikipedia.org/wiki/Major_League_Baseball_2K8_Fantasy_All-Stars), version 1369687172
+- [Major League Baseball 2K9](https://en.wikipedia.org/wiki/Major_League_Baseball_2K9), version 1350592236
+- [Make 10: A Journey of Numbers](https://en.wikipedia.org/wiki/Make_10:_A_Journey_of_Numbers), version 1365814490
+- [Mana (series)](https://en.wikipedia.org/wiki/Mana_(series)), version 1378747930
+- [MapleStory DS](https://en.wikipedia.org/wiki/MapleStory_DS), version 1366517778
+- [Mario & Luigi](https://en.wikipedia.org/wiki/Mario_&_Luigi), version 1389237221
+- [Mario & Luigi: Bowser's Inside Story](https://en.wikipedia.org/wiki/Mario_&_Luigi:_Bowser's_Inside_Story), version 1389162765
+- [Mario & Luigi: Partners in Time](https://en.wikipedia.org/wiki/Mario_&_Luigi:_Partners_in_Time), version 1391865026
+- [Mario & Sonic at the Olympic Games](https://en.wikipedia.org/wiki/Mario_&_Sonic_at_the_Olympic_Games), version 1390185308
+- [Mario & Sonic at the Olympic Winter Games](https://en.wikipedia.org/wiki/Mario_&_Sonic_at_the_Olympic_Winter_Games), version 1386317118
+- [Mario (franchise)](https://en.wikipedia.org/wiki/Mario_(franchise)), version 1392449125
+- [Mario Hoops 3-on-3](https://en.wikipedia.org/wiki/Mario_Hoops_3-on-3), version 1390694222
+- [Mario Kart](https://en.wikipedia.org/wiki/Mario_Kart), version 1392277940
+- [Mario Kart DS](https://en.wikipedia.org/wiki/Mario_Kart_DS), version 1392320894
+- [Mario Party DS](https://en.wikipedia.org/wiki/Mario_Party_DS), version 1392431119
+- [Mario vs. Donkey Kong: Mini-Land Mayhem!](https://en.wikipedia.org/wiki/Mario_vs._Donkey_Kong:_Mini-Land_Mayhem!), version 1347187578
+- [Mario vs. Donkey Kong 2: March of the Minis](https://en.wikipedia.org/wiki/Mario_vs._Donkey_Kong_2:_March_of_the_Minis), version 1389681275
+- [Marvel: Ultimate Alliance 2](https://en.wikipedia.org/wiki/Marvel:_Ultimate_Alliance_2), version 1392755557
+- [Marvel Nemesis: Rise of the Imperfects](https://en.wikipedia.org/wiki/Marvel_Nemesis:_Rise_of_the_Imperfects), version 1389166790
+- [Marvel Super Hero Squad: The Infinity Gauntlet](https://en.wikipedia.org/wiki/Marvel_Super_Hero_Squad:_The_Infinity_Gauntlet), version 1329764128
+- [Marvel Super Hero Squad (video game)](https://en.wikipedia.org/wiki/Marvel_Super_Hero_Squad_(video_game)), version 1371473242
+- [Marvel Trading Card Game](https://en.wikipedia.org/wiki/Marvel_Trading_Card_Game), version 1385546258
+- [Master of Illusion (video game)](https://en.wikipedia.org/wiki/Master_of_Illusion_(video_game)), version 1353772598
+- [Max & the Magic Marker](https://en.wikipedia.org/wiki/Max_&_the_Magic_Marker), version 1371474145
+- [Mazes of Fate](https://en.wikipedia.org/wiki/Mazes_of_Fate), version 1333234572
+- [Mean Girls](https://en.wikipedia.org/wiki/Mean_Girls), version 1392608983
+- [MechAssault: Phantom War](https://en.wikipedia.org/wiki/MechAssault:_Phantom_War), version 1358229367
+- [Meet the Robinsons (video game)](https://en.wikipedia.org/wiki/Meet_the_Robinsons_(video_game)), version 1375736543
+- [Mega Man](https://en.wikipedia.org/wiki/Mega_Man), version 1386515907
+- [Mega Man Battle Network (video game)](https://en.wikipedia.org/wiki/Mega_Man_Battle_Network_(video_game)), version 1391332383
+- [Mega Man Battle Network 5](https://en.wikipedia.org/wiki/Mega_Man_Battle_Network_5), version 1384042740
+- [Mega Man Star Force](https://en.wikipedia.org/wiki/Mega_Man_Star_Force), version 1391702279
+- [Mega Man Star Force 2](https://en.wikipedia.org/wiki/Mega_Man_Star_Force_2), version 1376507486
+- [Mega Man Star Force 3](https://en.wikipedia.org/wiki/Mega_Man_Star_Force_3), version 1384459045
+- [Mega Man ZX](https://en.wikipedia.org/wiki/Mega_Man_ZX), version 1389247212
+- [Mega Man ZX Advent](https://en.wikipedia.org/wiki/Mega_Man_ZX_Advent), version 1379286698
+- [Mega Man Zero Collection](https://en.wikipedia.org/wiki/Mega_Man_Zero_Collection), version 1348351119
+- [Megami Tensei](https://en.wikipedia.org/wiki/Megami_Tensei), version 1392333720
+- [Metal Max 2](https://en.wikipedia.org/wiki/Metal_Max_2), version 1382694062
+- [Metal Max 3](https://en.wikipedia.org/wiki/Metal_Max_3), version 1342203485
+- [Metal Saga: Season of Steel](https://en.wikipedia.org/wiki/Metal_Saga:_Season_of_Steel), version 1312968051
+- [Metal Slug](https://en.wikipedia.org/wiki/Metal_Slug), version 1390929800
+- [Metal Slug 7](https://en.wikipedia.org/wiki/Metal_Slug_7), version 1380932528
+- [Meteos](https://en.wikipedia.org/wiki/Meteos), version 1386317463
+- [Metroid](https://en.wikipedia.org/wiki/Metroid), version 1392702919
+- [Metroid Prime Hunters](https://en.wikipedia.org/wiki/Metroid_Prime_Hunters), version 1386531305
+- [Metroid Prime Pinball](https://en.wikipedia.org/wiki/Metroid_Prime_Pinball), version 1392773053
+- [Miami Law](https://en.wikipedia.org/wiki/Miami_Law), version 1359750945
+- [Miami Nights: Singles in the City](https://en.wikipedia.org/wiki/Miami_Nights:_Singles_in_the_City), version 1351210520
+- [Michael Jackson: The Experience](https://en.wikipedia.org/wiki/Michael_Jackson:_The_Experience), version 1388430684
+- [Micro Machines V4](https://en.wikipedia.org/wiki/Micro_Machines_V4), version 1353909526
+- [Might & Magic: Clash of Heroes](https://en.wikipedia.org/wiki/Might_&_Magic:_Clash_of_Heroes), version 1389690511
+- [Milon no Hoshizora Shabon: Puzzle Kumikyoku](https://en.wikipedia.org/wiki/Milon_no_Hoshizora_Shabon:_Puzzle_Kumikyoku), version 1236226873
+- [MinDStorm](https://en.wikipedia.org/wiki/MinDStorm), version 1368708224
+- [Mind Quiz](https://en.wikipedia.org/wiki/Mind_Quiz), version 1386181568
+- [Mini Ninjas](https://en.wikipedia.org/wiki/Mini_Ninjas), version 1371473132
+- [Miss Spider's Sunny Patch Friends](https://en.wikipedia.org/wiki/Miss_Spider's_Sunny_Patch_Friends), version 1387294191
+- [Mister Slime](https://en.wikipedia.org/wiki/Mister_Slime), version 1375825029
+- [Mizuiro Blood](https://en.wikipedia.org/wiki/Mizuiro_Blood), version 1326170847
+- [Mobile Suit Gundam 00 (video game)](https://en.wikipedia.org/wiki/Mobile_Suit_Gundam_00_(video_game)), version 1373263781
+- [Moero! Nekketsu Rhythm Damashii Osu! Tatakae! Ouendan 2](https://en.wikipedia.org/wiki/Moero!_Nekketsu_Rhythm_Damashii_Osu!_Tatakae!_Ouendan_2), version 1386317768
+- [Moetan](https://en.wikipedia.org/wiki/Moetan), version 1368004567
+- [Monopoly (2010 video game)](https://en.wikipedia.org/wiki/Monopoly_(2010_video_game)), version 1303882232
+- [Monopoly video games](https://en.wikipedia.org/wiki/Monopoly_video_games), version 1386953302
+- [Monster Bomber](https://en.wikipedia.org/wiki/Monster_Bomber), version 1361788220
+- [Monster High: Ghoul Spirit](https://en.wikipedia.org/wiki/Monster_High:_Ghoul_Spirit), version 1366789997
+- [Monster House (video game)](https://en.wikipedia.org/wiki/Monster_House_(video_game)), version 1387927777
+- [Monster Lab](https://en.wikipedia.org/wiki/Monster_Lab), version 1316636755
+- [Monster Racers](https://en.wikipedia.org/wiki/Monster_Racers), version 1386799627
+- [Monster Rancher DS](https://en.wikipedia.org/wiki/Monster_Rancher_DS), version 1328628372
+- [Monster Tale](https://en.wikipedia.org/wiki/Monster_Tale), version 1378385380
+- [Monsters vs. Aliens (video game)](https://en.wikipedia.org/wiki/Monsters_vs._Aliens_(video_game)), version 1361358532
+- [Moon (2009 video game)](https://en.wikipedia.org/wiki/Moon_(2009_video_game)), version 1377642112
+- [Mortal Kombat](https://en.wikipedia.org/wiki/Mortal_Kombat), version 1392686816
+- [Moshi Monsters: Katsuma Unleashed](https://en.wikipedia.org/wiki/Moshi_Monsters:_Katsuma_Unleashed), version 1375872378
+- [Moto Racer DS](https://en.wikipedia.org/wiki/Moto_Racer_DS), version 1359308339
+- [Mr. Driller Drill Spirits](https://en.wikipedia.org/wiki/Mr._Driller_Drill_Spirits), version 1383821357
+- [Mushiking: The King of Beetles](https://en.wikipedia.org/wiki/Mushiking:_The_King_of_Beetles), version 1385484477
+- [Mushroom Men](https://en.wikipedia.org/wiki/Mushroom_Men), version 1360876468
+- [MySims](https://en.wikipedia.org/wiki/MySims), version 1386317977
+- [MySims Agents](https://en.wikipedia.org/wiki/MySims_Agents), version 1337879491
+- [MySims Kingdom](https://en.wikipedia.org/wiki/MySims_Kingdom), version 1374321137
+- [MySims SkyHeroes](https://en.wikipedia.org/wiki/MySims_SkyHeroes), version 1346935471
+- [My Baby (series)](https://en.wikipedia.org/wiki/My_Baby_(series)), version 1357763967
+- [My Chinese Coach](https://en.wikipedia.org/wiki/My_Chinese_Coach), version 1355329771
+- [My Coach](https://en.wikipedia.org/wiki/My_Coach), version 1382043271
+- [My French Coach and My Spanish Coach](https://en.wikipedia.org/wiki/My_French_Coach_and_My_Spanish_Coach), version 1385489389
+- [My Frogger Toy Trials](https://en.wikipedia.org/wiki/My_Frogger_Toy_Trials), version 1331177212
+- [My Horse & Me](https://en.wikipedia.org/wiki/My_Horse_&_Me), version 1353911930
+- [My Japanese Coach](https://en.wikipedia.org/wiki/My_Japanese_Coach), version 1355329841
+- [My Little Flufties](https://en.wikipedia.org/wiki/My_Little_Flufties), version 1322743672
+- [My Little Pony](https://en.wikipedia.org/wiki/My_Little_Pony), version 1387198891
+- [My Little Pony (2003 toyline)](https://en.wikipedia.org/wiki/My_Little_Pony_(2003_toyline)), version 1392736601
+- [My SAT Coach](https://en.wikipedia.org/wiki/My_SAT_Coach), version 1355329197
+- [My Weight Loss Coach](https://en.wikipedia.org/wiki/My_Weight_Loss_Coach), version 1379421407
+- [My Word Coach](https://en.wikipedia.org/wiki/My_Word_Coach), version 1387233554
+- [My World, My Way (video game)](https://en.wikipedia.org/wiki/My_World,_My_Way_(video_game)), version 1388427752
+- [Myst](https://en.wikipedia.org/wiki/Myst), version 1389271440
+- [Mystery Case Files](https://en.wikipedia.org/wiki/Mystery_Case_Files), version 1389665894
+- [Mystery Case Files: MillionHeir](https://en.wikipedia.org/wiki/Mystery_Case_Files:_MillionHeir), version 1378441152
+- [Mystery Dungeon](https://en.wikipedia.org/wiki/Mystery_Dungeon), version 1391526474
+- [Mystery Dungeon: Shiren the Wanderer](https://en.wikipedia.org/wiki/Mystery_Dungeon:_Shiren_the_Wanderer), version 1385056518
+- [NCAA Football 11](https://en.wikipedia.org/wiki/NCAA_Football_11), version 1367607354
+- [NFL (series)](https://en.wikipedia.org/wiki/NFL_(series)), version 1379193152
+- [NRL Mascot Mania](https://en.wikipedia.org/wiki/NRL_Mascot_Mania), version 1390156021
+- [N (video game)](https://en.wikipedia.org/wiki/N_(video_game)), version 1382309270
+- [Nacho Libre (video game)](https://en.wikipedia.org/wiki/Nacho_Libre_(video_game)), version 1376100279
+- [Namco Museum DS](https://en.wikipedia.org/wiki/Namco_Museum_DS), version 1392618693
+- [Nanashi no Game](https://en.wikipedia.org/wiki/Nanashi_no_Game), version 1385489414
+- [Nanatsuiro Drops](https://en.wikipedia.org/wiki/Nanatsuiro_Drops), version 1374972736
+- [Nanostray](https://en.wikipedia.org/wiki/Nanostray), version 1390597640
+- [Nanostray 2](https://en.wikipedia.org/wiki/Nanostray_2), version 1372153208
+- [Napoleon Dynamite: The Game](https://en.wikipedia.org/wiki/Napoleon_Dynamite:_The_Game), version 1360472807
+- [Naruto: Ninja Council](https://en.wikipedia.org/wiki/Naruto:_Ninja_Council), version 1387884859
+- [Naruto: Ninja Destiny](https://en.wikipedia.org/wiki/Naruto:_Ninja_Destiny), version 1375824045
+- [National Geographic Panda](https://en.wikipedia.org/wiki/National_Geographic_Panda), version 1350732369
+- [Need for Speed](https://en.wikipedia.org/wiki/Need_for_Speed), version 1392469012
+- [Need for Speed: Carbon](https://en.wikipedia.org/wiki/Need_for_Speed:_Carbon), version 1389779635
+- [Need for Speed: Carbon – Own the City](https://en.wikipedia.org/wiki/Need_for_Speed:_Carbon_–_Own_the_City), version 1389045965
+- [Need for Speed: Most Wanted (2005 video game)](https://en.wikipedia.org/wiki/Need_for_Speed:_Most_Wanted_(2005_video_game)), version 1390861848
+- [Need for Speed: Nitro](https://en.wikipedia.org/wiki/Need_for_Speed:_Nitro), version 1387261778
+- [Need for Speed: ProStreet](https://en.wikipedia.org/wiki/Need_for_Speed:_ProStreet), version 1384072880
+- [Need for Speed: Undercover](https://en.wikipedia.org/wiki/Need_for_Speed:_Undercover), version 1385960040
+- [Need for Speed: Underground 2](https://en.wikipedia.org/wiki/Need_for_Speed:_Underground_2), version 1391052317
+- [Neighbours from Hell](https://en.wikipedia.org/wiki/Neighbours_from_Hell), version 1392537995
+- [Neighbours from Hell 2: On Vacation](https://en.wikipedia.org/wiki/Neighbours_from_Hell_2:_On_Vacation), version 1378589773
+- [Neopets Puzzle Adventure](https://en.wikipedia.org/wiki/Neopets_Puzzle_Adventure), version 1331647226
+- [Nerf N-Strike](https://en.wikipedia.org/wiki/Nerf_N-Strike), version 1354836708
+- [Nervous Brickdown](https://en.wikipedia.org/wiki/Nervous_Brickdown), version 1360305331
+- [Neves (video game)](https://en.wikipedia.org/wiki/Neves_(video_game)), version 1360942423
+- [New International Track & Field](https://en.wikipedia.org/wiki/New_International_Track_&_Field), version 1367400511
+- [New Super Mario Bros.](https://en.wikipedia.org/wiki/New_Super_Mario_Bros.), version 1391462816
+- [Ni no Kuni](https://en.wikipedia.org/wiki/Ni_no_Kuni), version 1374920472
+- [Ni no Kuni: Dominion of the Dark Djinn](https://en.wikipedia.org/wiki/Ni_no_Kuni:_Dominion_of_the_Dark_Djinn), version 1374058202
+- [Nicktoons: Attack of the Toybots](https://en.wikipedia.org/wiki/Nicktoons:_Attack_of_the_Toybots), version 1383716342
+- [Nicktoons: Battle for Volcano Island](https://en.wikipedia.org/wiki/Nicktoons:_Battle_for_Volcano_Island), version 1362190176
+- [Nicktoons MLB](https://en.wikipedia.org/wiki/Nicktoons_MLB), version 1390598556
+- [Nicktoons Unite!](https://en.wikipedia.org/wiki/Nicktoons_Unite!), version 1391686982
+- [Night at the Museum: Battle of the Smithsonian (video game)](https://en.wikipedia.org/wiki/Night_at_the_Museum:_Battle_of_the_Smithsonian_(video_game)), version 1379077443
+- [Ninja Gaiden: Dragon Sword](https://en.wikipedia.org/wiki/Ninja_Gaiden:_Dragon_Sword), version 1376348442
+- [Ninja Reflex](https://en.wikipedia.org/wiki/Ninja_Reflex), version 1376104113
+- [Ninjatown](https://en.wikipedia.org/wiki/Ninjatown), version 1356453245
+- [Nintendo DS Browser](https://en.wikipedia.org/wiki/Nintendo_DS_Browser), version 1388548750
+- [Nintendo Software Planning & Development](https://en.wikipedia.org/wiki/Nintendo_Software_Planning_&_Development), version 1390698122
+- [Nintendo Zone](https://en.wikipedia.org/wiki/Nintendo_Zone), version 1384340069
+- [Nintendogs](https://en.wikipedia.org/wiki/Nintendogs), version 1388935567
+- [Nostalgia (video game)](https://en.wikipedia.org/wiki/Nostalgia_(video_game)), version 1353911764
+- [Number Battle](https://en.wikipedia.org/wiki/Number_Battle), version 1330406521
+- [Ontamarama](https://en.wikipedia.org/wiki/Ontamarama), version 1303510742
+- [Open Season (video game)](https://en.wikipedia.org/wiki/Open_Season_(video_game)), version 1385707519
+- [Operation: Vietnam](https://en.wikipedia.org/wiki/Operation:_Vietnam), version 1358229436
+- [Orcs & Elves](https://en.wikipedia.org/wiki/Orcs_&_Elves), version 1384492970
+- [Osu! Tatakae! Ouendan](https://en.wikipedia.org/wiki/Osu!_Tatakae!_Ouendan), version 1386318601
+- [Osu! Tatakae! Ouendan (series)](https://en.wikipedia.org/wiki/Osu!_Tatakae!_Ouendan_(series)), version 1383716738
+- [Otometeki Koi Kakumei Love Revo!!](https://en.wikipedia.org/wiki/Otometeki_Koi_Kakumei_Love_Revo!!), version 1383632426
+- [Over the Hedge (Nintendo DS video game)](https://en.wikipedia.org/wiki/Over_the_Hedge_(Nintendo_DS_video_game)), version 1370552086
+- [Overlord: Minions](https://en.wikipedia.org/wiki/Overlord:_Minions), version 1353418624
+- [PDC World Championship Darts 2009](https://en.wikipedia.org/wiki/PDC_World_Championship_Darts_2009), version 1299972419
+- [Pac-Man World 3](https://en.wikipedia.org/wiki/Pac-Man_World_3), version 1365808505
+- [Pac-Pix](https://en.wikipedia.org/wiki/Pac-Pix), version 1379231158
+- [Pac 'n Roll](https://en.wikipedia.org/wiki/Pac_'n_Roll), version 1354771049
+- [Paint By DS](https://en.wikipedia.org/wiki/Paint_By_DS), version 1260334737
+- [Pang: Magical Michael](https://en.wikipedia.org/wiki/Pang:_Magical_Michael), version 1372829331
+- [Panzer Tactics DS](https://en.wikipedia.org/wiki/Panzer_Tactics_DS), version 1351696040
+- [Paradise (video game)](https://en.wikipedia.org/wiki/Paradise_(video_game)), version 1386767327
+- [Paws and Claws: Pet Vet](https://en.wikipedia.org/wiki/Paws_and_Claws:_Pet_Vet), version 1379197976
+- [Peggle](https://en.wikipedia.org/wiki/Peggle), version 1388671124
+- [Pet Alien: An Intergalactic Puzzlepalooza](https://en.wikipedia.org/wiki/Pet_Alien:_An_Intergalactic_Puzzlepalooza), version 1371638524
+- [Pet Pals: Animal Doctor](https://en.wikipedia.org/wiki/Pet_Pals:_Animal_Doctor), version 1358229445
+- [Petz: Dogz 2 (Nintendo DS video game)](https://en.wikipedia.org/wiki/Petz:_Dogz_2_(Nintendo_DS_video_game)), version 1346370050
+- [Petz: Dogz 2 and Catz 2 (virtual pet video games)](https://en.wikipedia.org/wiki/Petz:_Dogz_2_and_Catz_2_(virtual_pet_video_games)), version 1385489536
+- [Phantasy Star](https://en.wikipedia.org/wiki/Phantasy_Star), version 1385743413
+- [Phantasy Star 0](https://en.wikipedia.org/wiki/Phantasy_Star_0), version 1386707073
+- [Phineas and Ferb: Across the 2nd Dimension (video game)](https://en.wikipedia.org/wiki/Phineas_and_Ferb:_Across_the_2nd_Dimension_(video_game)), version 1383149094
+- [Phineas and Ferb: Ride Again](https://en.wikipedia.org/wiki/Phineas_and_Ferb:_Ride_Again), version 1388917945
+- [Phineas and Ferb (video game)](https://en.wikipedia.org/wiki/Phineas_and_Ferb_(video_game)), version 1392076650
+- [Phoenix Wright: Ace Attorney](https://en.wikipedia.org/wiki/Phoenix_Wright:_Ace_Attorney), version 1389292055
+- [Phoenix Wright: Ace Attorney – Justice for All](https://en.wikipedia.org/wiki/Phoenix_Wright:_Ace_Attorney_–_Justice_for_All), version 1389289550
+- [Phoenix Wright: Ace Attorney – Trials and Tribulations](https://en.wikipedia.org/wiki/Phoenix_Wright:_Ace_Attorney_–_Trials_and_Tribulations), version 1389291390
+- [Pic Pic](https://en.wikipedia.org/wiki/Pic_Pic), version 1340328321
+- [Picross 3D](https://en.wikipedia.org/wiki/Picross_3D), version 1385458839
+- [Picross DS](https://en.wikipedia.org/wiki/Picross_DS), version 1367664250
+- [PictoImage](https://en.wikipedia.org/wiki/PictoImage), version 1297522209
+- [Ping Pals](https://en.wikipedia.org/wiki/Ping_Pals), version 1350608685
+- [Pinky:st.](https://en.wikipedia.org/wiki/Pinky:st.), version 1324376985
+- [Pirates: Duels on the High Seas](https://en.wikipedia.org/wiki/Pirates:_Duels_on_the_High_Seas), version 1299972405
+- [Pirates of the Caribbean: At World's End (video game)](https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_At_World's_End_(video_game)), version 1359305329
+- [Pirates of the Caribbean: Dead Man's Chest (video game)](https://en.wikipedia.org/wiki/Pirates_of_the_Caribbean:_Dead_Man's_Chest_(video_game)), version 1388083856
+- [Planet 51](https://en.wikipedia.org/wiki/Planet_51), version 1392311180
+- [Planet Puzzle League](https://en.wikipedia.org/wiki/Planet_Puzzle_League), version 1372642949
+- [Plants vs. Zombies](https://en.wikipedia.org/wiki/Plants_vs._Zombies), version 1392753013
+- [Plants vs. Zombies (video game)](https://en.wikipedia.org/wiki/Plants_vs._Zombies_(video_game)), version 1392519972
+- [Point Blank DS](https://en.wikipedia.org/wiki/Point_Blank_DS), version 1357817284
+- [Pokémon (video game series)](https://en.wikipedia.org/wiki/Pokémon_(video_game_series)), version 1392540199
+- [Pokémon Black 2 and White 2](https://en.wikipedia.org/wiki/Pokémon_Black_2_and_White_2), version 1386319263
+- [Pokémon Black and White](https://en.wikipedia.org/wiki/Pokémon_Black_and_White), version 1392723708
+- [Pokémon Conquest](https://en.wikipedia.org/wiki/Pokémon_Conquest), version 1389317351
+- [Pokémon Dash](https://en.wikipedia.org/wiki/Pokémon_Dash), version 1369054963
+- [Pokémon Diamond and Pearl](https://en.wikipedia.org/wiki/Pokémon_Diamond_and_Pearl), version 1385489582
+- [Pokémon HeartGold and SoulSilver](https://en.wikipedia.org/wiki/Pokémon_HeartGold_and_SoulSilver), version 1389300117
+- [Pokémon Mystery Dungeon: Blue Rescue Team and Red Rescue Team](https://en.wikipedia.org/wiki/Pokémon_Mystery_Dungeon:_Blue_Rescue_Team_and_Red_Rescue_Team), version 1388235062
+- [Pokémon Mystery Dungeon: Explorers of Sky](https://en.wikipedia.org/wiki/Pokémon_Mystery_Dungeon:_Explorers_of_Sky), version 1390825624
+- [Pokémon Mystery Dungeon: Explorers of Time and Explorers of Darkness](https://en.wikipedia.org/wiki/Pokémon_Mystery_Dungeon:_Explorers_of_Time_and_Explorers_of_Darkness), version 1392412557
+- [Pokémon Platinum](https://en.wikipedia.org/wiki/Pokémon_Platinum), version 1392410716
+- [Pokémon Ranger](https://en.wikipedia.org/wiki/Pokémon_Ranger), version 1384999453
+- [Pokémon Ranger: Guardian Signs](https://en.wikipedia.org/wiki/Pokémon_Ranger:_Guardian_Signs), version 1366324032
+- [Pokémon Ranger: Shadows of Almia](https://en.wikipedia.org/wiki/Pokémon_Ranger:_Shadows_of_Almia), version 1386926763
+- [Pokémon Trozei!](https://en.wikipedia.org/wiki/Pokémon_Trozei!), version 1372306473
+- [Polar Bowler](https://en.wikipedia.org/wiki/Polar_Bowler), version 1360191342
+- [Polarium](https://en.wikipedia.org/wiki/Polarium), version 1387940135
+- [Pony Friends](https://en.wikipedia.org/wiki/Pony_Friends), version 1345062232
+- [Pooyan](https://en.wikipedia.org/wiki/Pooyan), version 1384597155
+- [Pop Cutie! Street Fashion Simulation](https://en.wikipedia.org/wiki/Pop_Cutie!_Street_Fashion_Simulation), version 1378177165
+- [Populous (video game)](https://en.wikipedia.org/wiki/Populous_(video_game)), version 1389851224
+- [Populous DS](https://en.wikipedia.org/wiki/Populous_DS), version 1354637693
+- [Power Pro Kun Pocket](https://en.wikipedia.org/wiki/Power_Pro_Kun_Pocket), version 1387109798
+- [Power Rangers: Super Legends](https://en.wikipedia.org/wiki/Power_Rangers:_Super_Legends), version 1378661490
+- [Prey the Stars](https://en.wikipedia.org/wiki/Prey_the_Stars), version 1372506942
+- [Prince of Persia: The Fallen King](https://en.wikipedia.org/wiki/Prince_of_Persia:_The_Fallen_King), version 1392092168
+- [Princess Debut](https://en.wikipedia.org/wiki/Princess_Debut), version 1383473441
+- [Pro Evolution Soccer](https://en.wikipedia.org/wiki/Pro_Evolution_Soccer), version 1391572252
+- [Pro Evolution Soccer 2008](https://en.wikipedia.org/wiki/Pro_Evolution_Soccer_2008), version 1380605503
+- [Pro Evolution Soccer 6](https://en.wikipedia.org/wiki/Pro_Evolution_Soccer_6), version 1389932926
+- [Professor Brainium's Games](https://en.wikipedia.org/wiki/Professor_Brainium's_Games), version 1322822338
+- [Professor Heinz Wolff's Gravity](https://en.wikipedia.org/wiki/Professor_Heinz_Wolff's_Gravity), version 1360473056
+- [Professor Kageyama's Maths Training: The Hundred Cell Calculation Method](https://en.wikipedia.org/wiki/Professor_Kageyama's_Maths_Training:_The_Hundred_Cell_Calculation_Method), version 1370216785
+- [Professor Layton](https://en.wikipedia.org/wiki/Professor_Layton), version 1392442783
+- [Professor Layton and the Curious Village](https://en.wikipedia.org/wiki/Professor_Layton_and_the_Curious_Village), version 1385783604
+- [Professor Layton and the Diabolical Box](https://en.wikipedia.org/wiki/Professor_Layton_and_the_Diabolical_Box), version 1371515645
+- [Professor Layton and the Last Specter](https://en.wikipedia.org/wiki/Professor_Layton_and_the_Last_Specter), version 1373764154
+- [Professor Layton and the Unwound Future](https://en.wikipedia.org/wiki/Professor_Layton_and_the_Unwound_Future), version 1367727791
+- [Project Hacker: Kakusei](https://en.wikipedia.org/wiki/Project_Hacker:_Kakusei), version 1389841585
+- [Puchi Puchi Virus](https://en.wikipedia.org/wiki/Puchi_Puchi_Virus), version 1332871071
+- [Purr Pals](https://en.wikipedia.org/wiki/Purr_Pals), version 1384123118
+- [Puss in Boots (video game)](https://en.wikipedia.org/wiki/Puss_in_Boots_(video_game)), version 1377528934
+- [Puyo Pop Fever](https://en.wikipedia.org/wiki/Puyo_Pop_Fever), version 1391870756
+- [Puyo Puyo](https://en.wikipedia.org/wiki/Puyo_Puyo), version 1386953630
+- [Puyo Puyo!! 20th Anniversary](https://en.wikipedia.org/wiki/Puyo_Puyo!!_20th_Anniversary), version 1389645725
+- [Puyo Puyo! 15th Anniversary](https://en.wikipedia.org/wiki/Puyo_Puyo!_15th_Anniversary), version 1390164415
+- [Puyo Puyo 7](https://en.wikipedia.org/wiki/Puyo_Puyo_7), version 1390163851
+- [Puzzle Kingdoms](https://en.wikipedia.org/wiki/Puzzle_Kingdoms), version 1356729699
+- [Puzzle Quest: Challenge of the Warlords](https://en.wikipedia.org/wiki/Puzzle_Quest:_Challenge_of_the_Warlords), version 1381786269
+- [Puzzle Quest: Galactrix](https://en.wikipedia.org/wiki/Puzzle_Quest:_Galactrix), version 1362826710
+- [Puzzle Quest 2](https://en.wikipedia.org/wiki/Puzzle_Quest_2), version 1389506622
+- [Puzzle de Harvest Moon](https://en.wikipedia.org/wiki/Puzzle_de_Harvest_Moon), version 1366965243
+- [QuickSpot](https://en.wikipedia.org/wiki/QuickSpot), version 1345479122
+- [R4 cartridge](https://en.wikipedia.org/wiki/R4_cartridge), version 1375065399
+- [RPG Maker](https://en.wikipedia.org/wiki/RPG_Maker), version 1388550008
+- [Rabbids Go Home](https://en.wikipedia.org/wiki/Rabbids_Go_Home), version 1385347088
+- [Race Driver: Create & Race](https://en.wikipedia.org/wiki/Race_Driver:_Create_&_Race), version 1339825388
+- [Race Driver: Grid](https://en.wikipedia.org/wiki/Race_Driver:_Grid), version 1385485376
+- [Radiant Historia](https://en.wikipedia.org/wiki/Radiant_Historia), version 1384343520
+- [Rafa Nadal Tennis](https://en.wikipedia.org/wiki/Rafa_Nadal_Tennis), version 1345215149
+- [Ragnarok DS](https://en.wikipedia.org/wiki/Ragnarok_DS), version 1382079808
+- [Rainbow Islands Revolution](https://en.wikipedia.org/wiki/Rainbow_Islands_Revolution), version 1370924100
+- [Rango (video game)](https://en.wikipedia.org/wiki/Rango_(video_game)), version 1359757997
+- [Rayman](https://en.wikipedia.org/wiki/Rayman), version 1392338686
+- [Rayman 2: The Great Escape](https://en.wikipedia.org/wiki/Rayman_2:_The_Great_Escape), version 1389650612
+- [Rayman Raving Rabbids](https://en.wikipedia.org/wiki/Rayman_Raving_Rabbids), version 1380631973
+- [Rayman Raving Rabbids: TV Party](https://en.wikipedia.org/wiki/Rayman_Raving_Rabbids:_TV_Party), version 1391616980
+- [Rayman Raving Rabbids 2](https://en.wikipedia.org/wiki/Rayman_Raving_Rabbids_2), version 1384910740
+- [Real Football](https://en.wikipedia.org/wiki/Real_Football), version 1375082437
+- [Really? Really!](https://en.wikipedia.org/wiki/Really?_Really!), version 1356386988
+- [Red Bull BC One (video game)](https://en.wikipedia.org/wiki/Red_Bull_BC_One_(video_game)), version 1226959189
+- [Remindelight](https://en.wikipedia.org/wiki/Remindelight), version 1356387285
+- [Resident Evil](https://en.wikipedia.org/wiki/Resident_Evil), version 1391979790
+- [Resident Evil (1996 video game)](https://en.wikipedia.org/wiki/Resident_Evil_(1996_video_game)), version 1389084842
+- [Retro Atari Classics](https://en.wikipedia.org/wiki/Retro_Atari_Classics), version 1390763825
+- [Retro Game Challenge](https://en.wikipedia.org/wiki/Retro_Game_Challenge), version 1375374156
+- [Retro Game Challenge 2](https://en.wikipedia.org/wiki/Retro_Game_Challenge_2), version 1312284621
+- [Rhapsody: A Musical Adventure](https://en.wikipedia.org/wiki/Rhapsody:_A_Musical_Adventure), version 1383416813
+- [Rhythm 'n Notes: Improve Your Music Skills](https://en.wikipedia.org/wiki/Rhythm_'n_Notes:_Improve_Your_Music_Skills), version 1332064809
+- [Rhythm Heaven](https://en.wikipedia.org/wiki/Rhythm_Heaven), version 1383869279
+- [Rhythm Heaven (video game)](https://en.wikipedia.org/wiki/Rhythm_Heaven_(video_game)), version 1383390831
+- [Rhythm de Run Run Run](https://en.wikipedia.org/wiki/Rhythm_de_Run_Run_Run), version 1293360664
+- [Ripened Tingle's Balloon Trip of Love](https://en.wikipedia.org/wiki/Ripened_Tingle's_Balloon_Trip_of_Love), version 1361552476
+- [Rise of the Guardians: The Video Game](https://en.wikipedia.org/wiki/Rise_of_the_Guardians:_The_Video_Game), version 1371934511
+- [River City Soccer Hooligans](https://en.wikipedia.org/wiki/River_City_Soccer_Hooligans), version 1234652282
+- [River King: Mystic Valley](https://en.wikipedia.org/wiki/River_King:_Mystic_Valley), version 1369690757
+- [Robocalypse](https://en.wikipedia.org/wiki/Robocalypse), version 1360642080
+- [Robots (2005 video game)](https://en.wikipedia.org/wiki/Robots_(2005_video_game)), version 1392618798
+- [Rock Band](https://en.wikipedia.org/wiki/Rock_Band), version 1390564623
+- [Rock Band 3](https://en.wikipedia.org/wiki/Rock_Band_3), version 1389896893
+- [Rock Revolution](https://en.wikipedia.org/wiki/Rock_Revolution), version 1386319955
+- [Rockin' Pretty](https://en.wikipedia.org/wiki/Rockin'_Pretty), version 1332350954
+- [Rondo of Swords](https://en.wikipedia.org/wiki/Rondo_of_Swords), version 1330299303
+- [Roogoo Attack](https://en.wikipedia.org/wiki/Roogoo_Attack), version 1390197387
+- [Rooms: The Main Building](https://en.wikipedia.org/wiki/Rooms:_The_Main_Building), version 1384989984
+- [Rubik's Puzzle World](https://en.wikipedia.org/wiki/Rubik's_Puzzle_World), version 1355666048
+- [Rudolph the Red-Nosed Reindeer (video game)](https://en.wikipedia.org/wiki/Rudolph_the_Red-Nosed_Reindeer_(video_game)), version 1390629957
+- [Runaway: A Twist of Fate](https://en.wikipedia.org/wiki/Runaway:_A_Twist_of_Fate), version 1357817028
+- [Runaway 2: The Dream of the Turtle](https://en.wikipedia.org/wiki/Runaway_2:_The_Dream_of_the_Turtle), version 1363952390
+- [Rune Factory: A Fantasy Harvest Moon](https://en.wikipedia.org/wiki/Rune_Factory:_A_Fantasy_Harvest_Moon), version 1389462385
+- [Rune Factory 2](https://en.wikipedia.org/wiki/Rune_Factory_2), version 1312922805
+- [Rune Factory 3](https://en.wikipedia.org/wiki/Rune_Factory_3), version 1390984985
+- [Rush'n Attack](https://en.wikipedia.org/wiki/Rush'n_Attack), version 1385485746
+- [SBK: Snowboard Kids](https://en.wikipedia.org/wiki/SBK:_Snowboard_Kids), version 1389164348
+- [SNK vs. Capcom: Card Fighters](https://en.wikipedia.org/wiki/SNK_vs._Capcom:_Card_Fighters), version 1377058534
+- [SaGa](https://en.wikipedia.org/wiki/SaGa), version 1383212100
+- [Safecracker: The Ultimate Puzzle Adventure](https://en.wikipedia.org/wiki/Safecracker:_The_Ultimate_Puzzle_Adventure), version 1386816096
+- [Saikin Koi Shiteru?](https://en.wikipedia.org/wiki/Saikin_Koi_Shiteru?), version 1361365948
+- [Sailor Moon: La Luna Splende](https://en.wikipedia.org/wiki/Sailor_Moon:_La_Luna_Splende), version 1384908203
+- [Sakura Note: Ima ni Tsunagaru Mirai](https://en.wikipedia.org/wiki/Sakura_Note:_Ima_ni_Tsunagaru_Mirai), version 1348882710
+- [Sakura Wars](https://en.wikipedia.org/wiki/Sakura_Wars), version 1388892541
+- [Sandlot (company)](https://en.wikipedia.org/wiki/Sandlot_(company)), version 1390652998
+- [Sands of Destruction](https://en.wikipedia.org/wiki/Sands_of_Destruction), version 1386320199
+- [Sangokushi Taisen](https://en.wikipedia.org/wiki/Sangokushi_Taisen), version 1385485887
+- [Scooby-Doo! First Frights](https://en.wikipedia.org/wiki/Scooby-Doo!_First_Frights), version 1391635856
+- [Scooby-Doo! Unmasked](https://en.wikipedia.org/wiki/Scooby-Doo!_Unmasked), version 1391637760
+- [Scooby-Doo! Who's Watching Who?](https://en.wikipedia.org/wiki/Scooby-Doo!_Who's_Watching_Who?), version 1391637368
+- [Scooby-Doo! and the Spooky Swamp](https://en.wikipedia.org/wiki/Scooby-Doo!_and_the_Spooky_Swamp), version 1391636528
+- [Scrabble](https://en.wikipedia.org/wiki/Scrabble), version 1392361052
+- [Scribblenauts (video game)](https://en.wikipedia.org/wiki/Scribblenauts_(video_game)), version 1386320273
+- [Scurge: Hive](https://en.wikipedia.org/wiki/Scurge:_Hive), version 1359578959
+- [Secret Files: Tunguska](https://en.wikipedia.org/wiki/Secret_Files:_Tunguska), version 1348096726
+- [Secret Files 2: Puritas Cordis](https://en.wikipedia.org/wiki/Secret_Files_2:_Puritas_Cordis), version 1319131133
+- [Sega Superstars Tennis](https://en.wikipedia.org/wiki/Sega_Superstars_Tennis), version 1386228622
+- [Sesame Street: Elmo's Musical Monsterpiece](https://en.wikipedia.org/wiki/Sesame_Street:_Elmo's_Musical_Monsterpiece), version 1280069078
+- [Sesame Street: Ready, Set, Grover!](https://en.wikipedia.org/wiki/Sesame_Street:_Ready,_Set,_Grover!), version 1389114542
+- [Sgt. Frog](https://en.wikipedia.org/wiki/Sgt._Frog), version 1392574332
+- [Shaberu! DS Oryōri Navi](https://en.wikipedia.org/wiki/Shaberu!_DS_Oryōri_Navi), version 1375260949
+- [Shamu's Deep Sea Adventures](https://en.wikipedia.org/wiki/Shamu's_Deep_Sea_Adventures), version 1388800509
+- [Shantae](https://en.wikipedia.org/wiki/Shantae), version 1384346254
+- [Shaun White Snowboarding](https://en.wikipedia.org/wiki/Shaun_White_Snowboarding), version 1386708611
+- [Shaun the Sheep (video game)](https://en.wikipedia.org/wiki/Shaun_the_Sheep_(video_game)), version 1307504629
+- [Sherlock Holmes: The Mystery of the Mummy](https://en.wikipedia.org/wiki/Sherlock_Holmes:_The_Mystery_of_the_Mummy), version 1380793570
+- [Sherlock Holmes (video game series)](https://en.wikipedia.org/wiki/Sherlock_Holmes_(video_game_series)), version 1381636878
+- [Sherlock Holmes and the Mystery of Osborne House](https://en.wikipedia.org/wiki/Sherlock_Holmes_and_the_Mystery_of_Osborne_House), version 1380820772
+- [Shin Megami Tensei: Devil Survivor](https://en.wikipedia.org/wiki/Shin_Megami_Tensei:_Devil_Survivor), version 1373055499
+- [Shin Megami Tensei: Devil Survivor 2](https://en.wikipedia.org/wiki/Shin_Megami_Tensei:_Devil_Survivor_2), version 1390239725
+- [Shin Megami Tensei: Strange Journey](https://en.wikipedia.org/wiki/Shin_Megami_Tensei:_Strange_Journey), version 1380482707
+- [Shining Force Feather](https://en.wikipedia.org/wiki/Shining_Force_Feather), version 1319578339
+- [Shiren the Wanderer: The Tower of Fortune and the Dice of Fate](https://en.wikipedia.org/wiki/Shiren_the_Wanderer:_The_Tower_of_Fortune_and_the_Dice_of_Fate), version 1363899083
+- [Shiren the Wanderer 4: The Eye of God and the Devil's Navel](https://en.wikipedia.org/wiki/Shiren_the_Wanderer_4:_The_Eye_of_God_and_the_Devil's_Navel), version 1295596651
+- [Shiren the Wanderer GB2: Magic Castle of the Desert](https://en.wikipedia.org/wiki/Shiren_the_Wanderer_GB2:_Magic_Castle_of_the_Desert), version 1363899247
+- [Shonen Kininden Tsumuji](https://en.wikipedia.org/wiki/Shonen_Kininden_Tsumuji), version 1366786361
+- [Shrek's Carnival Craze](https://en.wikipedia.org/wiki/Shrek's_Carnival_Craze), version 1391929265
+- [Shrek: Ogres & Dronkeys](https://en.wikipedia.org/wiki/Shrek:_Ogres_&_Dronkeys), version 1356769802
+- [Shrek Forever After (video game)](https://en.wikipedia.org/wiki/Shrek_Forever_After_(video_game)), version 1384923748
+- [Shrek Smash n' Crash Racing](https://en.wikipedia.org/wiki/Shrek_Smash_n'_Crash_Racing), version 1377986789
+- [Shrek SuperSlam](https://en.wikipedia.org/wiki/Shrek_SuperSlam), version 1389862412
+- [Shrek the Third (video game)](https://en.wikipedia.org/wiki/Shrek_the_Third_(video_game)), version 1388294154
+- [Sigma Harmonics](https://en.wikipedia.org/wiki/Sigma_Harmonics), version 1386320470
+- [Signal (video game)](https://en.wikipedia.org/wiki/Signal_(video_game)), version 1299101871
+- [SimAnimals](https://en.wikipedia.org/wiki/SimAnimals), version 1377541952
+- [SimCity Creator (Nintendo DS)](https://en.wikipedia.org/wiki/SimCity_Creator_(Nintendo_DS)), version 1378226242
+- [SimCity DS](https://en.wikipedia.org/wiki/SimCity_DS), version 1345695454
+- [Sinking Island](https://en.wikipedia.org/wiki/Sinking_Island), version 1360088318
+- [Skate It](https://en.wikipedia.org/wiki/Skate_It), version 1382340185
+- [Slide Adventure MAGKID](https://en.wikipedia.org/wiki/Slide_Adventure_MAGKID), version 1366869426
+- [Snood 2: On Vacation](https://en.wikipedia.org/wiki/Snood_2:_On_Vacation), version 1351863426
+- [Snoopy DS: Let's Go Meet Snoopy and His Friends!](https://en.wikipedia.org/wiki/Snoopy_DS:_Let's_Go_Meet_Snoopy_and_His_Friends!), version 1386320658
+- [So Blonde](https://en.wikipedia.org/wiki/So_Blonde), version 1381871632
+- [Solatorobo: Red the Hunter](https://en.wikipedia.org/wiki/Solatorobo:_Red_the_Hunter), version 1390240174
+- [Soma Bringer](https://en.wikipedia.org/wiki/Soma_Bringer), version 1386320688
+- [Sonic & Sega All-Stars Racing](https://en.wikipedia.org/wiki/Sonic_&_Sega_All-Stars_Racing), version 1386320750
+- [Sonic Chronicles: The Dark Brotherhood](https://en.wikipedia.org/wiki/Sonic_Chronicles:_The_Dark_Brotherhood), version 1385944748
+- [Sonic Classic Collection](https://en.wikipedia.org/wiki/Sonic_Classic_Collection), version 1347339872
+- [Sonic Colors](https://en.wikipedia.org/wiki/Sonic_Colors), version 1392476184
+- [Sonic Rush](https://en.wikipedia.org/wiki/Sonic_Rush), version 1391729234
+- [Sonic Rush Adventure](https://en.wikipedia.org/wiki/Sonic_Rush_Adventure), version 1385486492
+- [Sonic the Hedgehog](https://en.wikipedia.org/wiki/Sonic_the_Hedgehog), version 1392787251
+- [Sonic the Hedgehog (1991 video game)](https://en.wikipedia.org/wiki/Sonic_the_Hedgehog_(1991_video_game)), version 1391384003
+- [Sonic the Hedgehog 2](https://en.wikipedia.org/wiki/Sonic_the_Hedgehog_2), version 1392701073
+- [Sonic the Hedgehog 3](https://en.wikipedia.org/wiki/Sonic_the_Hedgehog_3), version 1392725578
+- [Sorcerer's Apprentice (video game)](https://en.wikipedia.org/wiki/Sorcerer's_Apprentice_(video_game)), version 1390093445
+- [Soul Bubbles](https://en.wikipedia.org/wiki/Soul_Bubbles), version 1359911481
+- [Space Bust-a-Move](https://en.wikipedia.org/wiki/Space_Bust-a-Move), version 1353256814
+- [Space Chimps (video game)](https://en.wikipedia.org/wiki/Space_Chimps_(video_game)), version 1375825298
+- [Space Invaders Extreme](https://en.wikipedia.org/wiki/Space_Invaders_Extreme), version 1386320876
+- [Space Invaders Extreme 2](https://en.wikipedia.org/wiki/Space_Invaders_Extreme_2), version 1386320879
+- [Spanish for Everyone!](https://en.wikipedia.org/wiki/Spanish_for_Everyone!), version 1337325095
+- [Spectrobes](https://en.wikipedia.org/wiki/Spectrobes), version 1298469257
+- [Spectrobes: Beyond the Portals](https://en.wikipedia.org/wiki/Spectrobes:_Beyond_the_Portals), version 1356517260
+- [Spectrobes (video game)](https://en.wikipedia.org/wiki/Spectrobes_(video_game)), version 1387952309
+- [Speed Racer: The Videogame](https://en.wikipedia.org/wiki/Speed_Racer:_The_Videogame), version 1391412524
+- [Spelling Challenges and More!](https://en.wikipedia.org/wiki/Spelling_Challenges_and_More!), version 1291092297
+- [Spice and Wolf](https://en.wikipedia.org/wiki/Spice_and_Wolf), version 1389335470
+- [Spider-Man: Battle for New York](https://en.wikipedia.org/wiki/Spider-Man:_Battle_for_New_York), version 1379072205
+- [Spider-Man: Edge of Time](https://en.wikipedia.org/wiki/Spider-Man:_Edge_of_Time), version 1387430423
+- [Spider-Man: Friend or Foe](https://en.wikipedia.org/wiki/Spider-Man:_Friend_or_Foe), version 1386975684
+- [Spider-Man: Shattered Dimensions](https://en.wikipedia.org/wiki/Spider-Man:_Shattered_Dimensions), version 1392618751
+- [Spider-Man: Web of Shadows](https://en.wikipedia.org/wiki/Spider-Man:_Web_of_Shadows), version 1390119356
+- [Spider-Man 2 (2004 video game)](https://en.wikipedia.org/wiki/Spider-Man_2_(2004_video_game)), version 1378728873
+- [Spider-Man 3 (video game)](https://en.wikipedia.org/wiki/Spider-Man_3_(video_game)), version 1387952439
+- [Spin Six](https://en.wikipedia.org/wiki/Spin_Six), version 1366324091
+- [SpongeBob's Atlantis SquarePantis (video game)](https://en.wikipedia.org/wiki/SpongeBob's_Atlantis_SquarePantis_(video_game)), version 1386669445
+- [SpongeBob's Boating Bash](https://en.wikipedia.org/wiki/SpongeBob's_Boating_Bash), version 1380294613
+- [SpongeBob's Surf & Skate Roadtrip](https://en.wikipedia.org/wiki/SpongeBob's_Surf_&_Skate_Roadtrip), version 1347363449
+- [SpongeBob's Truth or Square (video game)](https://en.wikipedia.org/wiki/SpongeBob's_Truth_or_Square_(video_game)), version 1392620491
+- [SpongeBob SquarePants: Creature from the Krusty Krab](https://en.wikipedia.org/wiki/SpongeBob_SquarePants:_Creature_from_the_Krusty_Krab), version 1377541862
+- [SpongeBob SquarePants: Lights, Camera, Pants!](https://en.wikipedia.org/wiki/SpongeBob_SquarePants:_Lights,_Camera,_Pants!), version 1389696384
+- [SpongeBob SquarePants: Plankton's Robotic Revenge](https://en.wikipedia.org/wiki/SpongeBob_SquarePants:_Plankton's_Robotic_Revenge), version 1388326934
+- [SpongeBob SquarePants: The Yellow Avenger](https://en.wikipedia.org/wiki/SpongeBob_SquarePants:_The_Yellow_Avenger), version 1345323167
+- [SpongeBob SquarePants Featuring Nicktoons: Globs of Doom](https://en.wikipedia.org/wiki/SpongeBob_SquarePants_Featuring_Nicktoons:_Globs_of_Doom), version 1371923380
+- [SpongeBob vs. The Big One: Beach Party Cook-Off](https://en.wikipedia.org/wiki/SpongeBob_vs._The_Big_One:_Beach_Party_Cook-Off), version 1369620049
+- [Spore (2008 video game)](https://en.wikipedia.org/wiki/Spore_(2008_video_game)), version 1388763615
+- [Spore Creatures](https://en.wikipedia.org/wiki/Spore_Creatures), version 1386320958
+- [Spore Hero Arena](https://en.wikipedia.org/wiki/Spore_Hero_Arena), version 1351555268
+- [Sprung (video game)](https://en.wikipedia.org/wiki/Sprung_(video_game)), version 1388096179
+- [Spyro: Shadow Legacy](https://en.wikipedia.org/wiki/Spyro:_Shadow_Legacy), version 1380842118
+- [Star Fox](https://en.wikipedia.org/wiki/Star_Fox), version 1383572816
+- [Star Fox Command](https://en.wikipedia.org/wiki/Star_Fox_Command), version 1383418452
+- [Star Trek: Tactical Assault](https://en.wikipedia.org/wiki/Star_Trek:_Tactical_Assault), version 1357573857
+- [Star Wars: Episode III – Revenge of the Sith (video game)](https://en.wikipedia.org/wiki/Star_Wars:_Episode_III_–_Revenge_of_the_Sith_(video_game)), version 1388096433
+- [Star Wars: Lethal Alliance](https://en.wikipedia.org/wiki/Star_Wars:_Lethal_Alliance), version 1388096441
+- [Star Wars: The Clone Wars – Jedi Alliance](https://en.wikipedia.org/wiki/Star_Wars:_The_Clone_Wars_–_Jedi_Alliance), version 1389346022
+- [Star Wars: The Clone Wars – Republic Heroes](https://en.wikipedia.org/wiki/Star_Wars:_The_Clone_Wars_–_Republic_Heroes), version 1368289754
+- [Star Wars: The Force Unleashed](https://en.wikipedia.org/wiki/Star_Wars:_The_Force_Unleashed), version 1392791520
+- [Star Wars: The Force Unleashed II](https://en.wikipedia.org/wiki/Star_Wars:_The_Force_Unleashed_II), version 1386321085
+- [Star Wars Battlefront: Elite Squadron](https://en.wikipedia.org/wiki/Star_Wars_Battlefront:_Elite_Squadron), version 1391584332
+- [Steal Princess](https://en.wikipedia.org/wiki/Steal_Princess), version 1312922984
+- [Steel Horizon](https://en.wikipedia.org/wiki/Steel_Horizon), version 1361760977
+- [Story of Seasons](https://en.wikipedia.org/wiki/Story_of_Seasons), version 1386987264
+- [Style Savvy](https://en.wikipedia.org/wiki/Style_Savvy), version 1387136233
+- [Sudoku Gridmaster](https://en.wikipedia.org/wiki/Sudoku_Gridmaster), version 1267507261
+- [Sudoku Mania](https://en.wikipedia.org/wiki/Sudoku_Mania), version 1360717905
+- [Suikoden Tierkreis](https://en.wikipedia.org/wiki/Suikoden_Tierkreis), version 1373764498
+- [Summon Night: Twin Age](https://en.wikipedia.org/wiki/Summon_Night:_Twin_Age), version 1389339997
+- [Summon Night X: Tears Crown](https://en.wikipedia.org/wiki/Summon_Night_X:_Tears_Crown), version 1307818958
+- [Super Dodgeball Brawlers](https://en.wikipedia.org/wiki/Super_Dodgeball_Brawlers), version 1391943967
+- [Super Fruit Fall](https://en.wikipedia.org/wiki/Super_Fruit_Fall), version 1285622378
+- [Super Mario](https://en.wikipedia.org/wiki/Super_Mario), version 1392568788
+- [Super Mario 64 DS](https://en.wikipedia.org/wiki/Super_Mario_64_DS), version 1386087532
+- [Super Monkey Ball: Touch & Roll](https://en.wikipedia.org/wiki/Super_Monkey_Ball:_Touch_&_Roll), version 1354695340
+- [Super Princess Peach](https://en.wikipedia.org/wiki/Super_Princess_Peach), version 1383801382
+- [Super Robot Wars OG Saga: Endless Frontier](https://en.wikipedia.org/wiki/Super_Robot_Wars_OG_Saga:_Endless_Frontier), version 1390460610
+- [Super Robot Wars OG Saga: Endless Frontier Exceed](https://en.wikipedia.org/wiki/Super_Robot_Wars_OG_Saga:_Endless_Frontier_Exceed), version 1357461939
+- [Super Robot Wars W](https://en.wikipedia.org/wiki/Super_Robot_Wars_W), version 1384508811
+- [Super Scribblenauts](https://en.wikipedia.org/wiki/Super_Scribblenauts), version 1391368719
+- [Superman Returns (video game)](https://en.wikipedia.org/wiki/Superman_Returns_(video_game)), version 1376896442
+- [Surf's Up (video game)](https://en.wikipedia.org/wiki/Surf's_Up_(video_game)), version 1392773895
+- [Surviving High School](https://en.wikipedia.org/wiki/Surviving_High_School), version 1382917691
+- [Suzak Inc.](https://en.wikipedia.org/wiki/Suzak_Inc.), version 1390787949
+- [Syn Sophia](https://en.wikipedia.org/wiki/Syn_Sophia), version 1390612353
+- [TMNT (video game)](https://en.wikipedia.org/wiki/TMNT_(video_game)), version 1367737150
+- [TNA Impact!: Cross The Line](https://en.wikipedia.org/wiki/TNA_Impact!:_Cross_The_Line), version 1368578391
+- [Taiko no Tatsujin](https://en.wikipedia.org/wiki/Taiko_no_Tatsujin), version 1385847422
+- [Tak: The Great Juju Challenge](https://en.wikipedia.org/wiki/Tak:_The_Great_Juju_Challenge), version 1388098848
+- [Tak and the Power of Juju](https://en.wikipedia.org/wiki/Tak_and_the_Power_of_Juju), version 1386930959
+- [Tales (video game series)](https://en.wikipedia.org/wiki/Tales_(video_game_series)), version 1390897612
+- [Tales of Hearts](https://en.wikipedia.org/wiki/Tales_of_Hearts), version 1391056736
+- [Tales of Innocence](https://en.wikipedia.org/wiki/Tales_of_Innocence), version 1386321380
+- [Tales of the Tempest](https://en.wikipedia.org/wiki/Tales_of_the_Tempest), version 1374090967
+- [Tamagotchi Connection: Corner Shop](https://en.wikipedia.org/wiki/Tamagotchi_Connection:_Corner_Shop), version 1392408364
+- [Tamagotchi Connection: Corner Shop 2](https://en.wikipedia.org/wiki/Tamagotchi_Connection:_Corner_Shop_2), version 1378177479
+- [Tamagotchi Connection: Corner Shop 3](https://en.wikipedia.org/wiki/Tamagotchi_Connection:_Corner_Shop_3), version 1379126354
+- [Tangled: The Video Game](https://en.wikipedia.org/wiki/Tangled:_The_Video_Game), version 1350324936
+- [Tank Beat](https://en.wikipedia.org/wiki/Tank_Beat), version 1389718374
+- [Tao's Adventure: Curse of the Demon Seal](https://en.wikipedia.org/wiki/Tao's_Adventure:_Curse_of_the_Demon_Seal), version 1360473131
+- [Team Umizoomi](https://en.wikipedia.org/wiki/Team_Umizoomi), version 1391135368
+- [Tecmo Bowl: Kickoff](https://en.wikipedia.org/wiki/Tecmo_Bowl:_Kickoff), version 1334000189
+- [Teenage Mutant Ninja Turtles 3: Mutant Nightmare](https://en.wikipedia.org/wiki/Teenage_Mutant_Ninja_Turtles_3:_Mutant_Nightmare), version 1320602883
+- [Teenage Zombies: Invasion of the Alien Brain Thingys!](https://en.wikipedia.org/wiki/Teenage_Zombies:_Invasion_of_the_Alien_Brain_Thingys!), version 1360717165
+- [Tenchu: Dark Secret](https://en.wikipedia.org/wiki/Tenchu:_Dark_Secret), version 1376454645
+- [Tengai Makyō II: Manji Maru](https://en.wikipedia.org/wiki/Tengai_Makyō_II:_Manji_Maru), version 1363780908
+- [Tennis Master](https://en.wikipedia.org/wiki/Tennis_Master), version 1371319059
+- [Tetris DS](https://en.wikipedia.org/wiki/Tetris_DS), version 1387958549
+- [Tetris Party](https://en.wikipedia.org/wiki/Tetris_Party), version 1382768374
+- [Tetsudō Musume](https://en.wikipedia.org/wiki/Tetsudō_Musume), version 1379400725
+- [Texas Hold 'Em Poker (video game)](https://en.wikipedia.org/wiki/Texas_Hold_'Em_Poker_(video_game)), version 1387958577
+- [That's So Raven: Psychic on the Scene](https://en.wikipedia.org/wiki/That's_So_Raven:_Psychic_on_the_Scene), version 1391278521
+- [The Adventures of Cookie & Cream](https://en.wikipedia.org/wiki/The_Adventures_of_Cookie_&_Cream), version 1353658199
+- [The Adventures of Maya the Bee](https://en.wikipedia.org/wiki/The_Adventures_of_Maya_the_Bee), version 1391737172
+- [The Amazing Spider-Man (2012 video game)](https://en.wikipedia.org/wiki/The_Amazing_Spider-Man_(2012_video_game)), version 1390401057
+- [The Cheetah Girls: Passport to Stardom](https://en.wikipedia.org/wiki/The_Cheetah_Girls:_Passport_to_Stardom), version 1387492417
+- [The Cheetah Girls (franchise)](https://en.wikipedia.org/wiki/The_Cheetah_Girls_(franchise)), version 1387437120
+- [The Chronicles of Narnia: Prince Caspian (video game)](https://en.wikipedia.org/wiki/The_Chronicles_of_Narnia:_Prince_Caspian_(video_game)), version 1370885018
+- [The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (video game)](https://en.wikipedia.org/wiki/The_Chronicles_of_Narnia:_The_Lion,_the_Witch_and_the_Wardrobe_(video_game)), version 1388100324
+- [The Clique (series)](https://en.wikipedia.org/wiki/The_Clique_(series)), version 1372806588
+- [The Croods](https://en.wikipedia.org/wiki/The_Croods), version 1391335947
+- [The Dark Spire](https://en.wikipedia.org/wiki/The_Dark_Spire), version 1388195045
+- [The Golden Compass (video game)](https://en.wikipedia.org/wiki/The_Golden_Compass_(video_game)), version 1351617352
+- [The Great Giana Sisters](https://en.wikipedia.org/wiki/The_Great_Giana_Sisters), version 1386227548
+- [The House of the Dead](https://en.wikipedia.org/wiki/The_House_of_the_Dead), version 1388605679
+- [The Idolmaster Dearly Stars](https://en.wikipedia.org/wiki/The_Idolmaster_Dearly_Stars), version 1392245242
+- [The Incredible Hulk (Nintendo DS video game)](https://en.wikipedia.org/wiki/The_Incredible_Hulk_(Nintendo_DS_video_game)), version 1389452773
+- [The Incredibles: Rise of the Underminer](https://en.wikipedia.org/wiki/The_Incredibles:_Rise_of_the_Underminer), version 1387960294
+- [The Last Airbender (video game)](https://en.wikipedia.org/wiki/The_Last_Airbender_(video_game)), version 1368905874
+- [The Legend of Kage 2](https://en.wikipedia.org/wiki/The_Legend_of_Kage_2), version 1360383429
+- [The Legend of Spyro: A New Beginning](https://en.wikipedia.org/wiki/The_Legend_of_Spyro:_A_New_Beginning), version 1391490458
+- [The Legend of Spyro: Dawn of the Dragon](https://en.wikipedia.org/wiki/The_Legend_of_Spyro:_Dawn_of_the_Dragon), version 1360777796
+- [The Legend of Spyro: The Eternal Night](https://en.wikipedia.org/wiki/The_Legend_of_Spyro:_The_Eternal_Night), version 1392590694
+- [The Legend of Zelda](https://en.wikipedia.org/wiki/The_Legend_of_Zelda), version 1392406546
+- [The Legend of Zelda: Phantom Hourglass](https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Phantom_Hourglass), version 1390238619
+- [The Legend of Zelda: Spirit Tracks](https://en.wikipedia.org/wiki/The_Legend_of_Zelda:_Spirit_Tracks), version 1391975640
+- [The Legendary Starfy](https://en.wikipedia.org/wiki/The_Legendary_Starfy), version 1372292703
+- [The Legendary Starfy (video game)](https://en.wikipedia.org/wiki/The_Legendary_Starfy_(video_game)), version 1382690372
+- [The Light in the Darkness](https://en.wikipedia.org/wiki/The_Light_in_the_Darkness), version 1391335558
+- [The Lord of the Rings: Aragorn's Quest](https://en.wikipedia.org/wiki/The_Lord_of_the_Rings:_Aragorn's_Quest), version 1358629504
+- [The Lord of the Rings: Conquest](https://en.wikipedia.org/wiki/The_Lord_of_the_Rings:_Conquest), version 1390269793
+- [The Mummy: Tomb of the Dragon Emperor (video game)](https://en.wikipedia.org/wiki/The_Mummy:_Tomb_of_the_Dragon_Emperor_(video_game)), version 1347908493
+- [The Naked Brothers Band (video game)](https://en.wikipedia.org/wiki/The_Naked_Brothers_Band_(video_game)), version 1376002115
+- [The New York Times Crosswords (video game)](https://en.wikipedia.org/wiki/The_New_York_Times_Crosswords_(video_game)), version 1387955110
+- [The Penguins of Madagascar: Dr. Blowhole Returns – Again!](https://en.wikipedia.org/wiki/The_Penguins_of_Madagascar:_Dr._Blowhole_Returns_–_Again!), version 1375982842
+- [The Penguins of Madagascar (video game)](https://en.wikipedia.org/wiki/The_Penguins_of_Madagascar_(video_game)), version 1226321539
+- [The Quest Trio](https://en.wikipedia.org/wiki/The_Quest_Trio), version 1341742123
+- [The Rub Rabbits!](https://en.wikipedia.org/wiki/The_Rub_Rabbits!), version 1390689321
+- [The Secret Saturdays: Beasts of the 5th Sun](https://en.wikipedia.org/wiki/The_Secret_Saturdays:_Beasts_of_the_5th_Sun), version 1352836214
+- [The Settlers](https://en.wikipedia.org/wiki/The_Settlers), version 1386160643
+- [The Settlers II](https://en.wikipedia.org/wiki/The_Settlers_II), version 1383923025
+- [The Silver Case](https://en.wikipedia.org/wiki/The_Silver_Case), version 1357984940
+- [The Simpsons Game](https://en.wikipedia.org/wiki/The_Simpsons_Game), version 1388113386
+- [The Sims](https://en.wikipedia.org/wiki/The_Sims), version 1389337655
+- [The Sims 2](https://en.wikipedia.org/wiki/The_Sims_2), version 1388404278
+- [The Sims 2: Apartment Pets](https://en.wikipedia.org/wiki/The_Sims_2:_Apartment_Pets), version 1374212840
+- [The Sims 2: Castaway](https://en.wikipedia.org/wiki/The_Sims_2:_Castaway), version 1367816975
+- [The Sims 2: Pets](https://en.wikipedia.org/wiki/The_Sims_2:_Pets), version 1382818499
+- [The Sims 2 (Nintendo DS video game)](https://en.wikipedia.org/wiki/The_Sims_2_(Nintendo_DS_video_game)), version 1371524700
+- [The Sims 3](https://en.wikipedia.org/wiki/The_Sims_3), version 1392669622
+- [The Smurfs (video game)](https://en.wikipedia.org/wiki/The_Smurfs_(video_game)), version 1337880706
+- [The Spiderwick Chronicles (video game)](https://en.wikipedia.org/wiki/The_Spiderwick_Chronicles_(video_game)), version 1385000747
+- [The Urbz: Sims in the City](https://en.wikipedia.org/wiki/The_Urbz:_Sims_in_the_City), version 1388102175
+- [The Wild West (video game)](https://en.wikipedia.org/wiki/The_Wild_West_(video_game)), version 1358229535
+- [The Wizard of Oz: Beyond the Yellow Brick Road](https://en.wikipedia.org/wiki/The_Wizard_of_Oz:_Beyond_the_Yellow_Brick_Road), version 1346369341
+- [The World Ends with You](https://en.wikipedia.org/wiki/The_World_Ends_with_You), version 1392246192
+- [The World of Golden Eggs](https://en.wikipedia.org/wiki/The_World_of_Golden_Eggs), version 1325556026
+- [Theme Park (video game)](https://en.wikipedia.org/wiki/Theme_Park_(video_game)), version 1384351151
+- [Theresia (video game)](https://en.wikipedia.org/wiki/Theresia_(video_game)), version 1371480326
+- [Thor: God of Thunder](https://en.wikipedia.org/wiki/Thor:_God_of_Thunder), version 1389452864
+- [Thrillville: Off the Rails](https://en.wikipedia.org/wiki/Thrillville:_Off_the_Rails), version 1391949836
+- [ThunderCats (2012 video game)](https://en.wikipedia.org/wiki/ThunderCats_(2012_video_game)), version 1377822506
+- [Tiger Woods PGA Tour 08](https://en.wikipedia.org/wiki/Tiger_Woods_PGA_Tour_08), version 1374462602
+- [Tiger Woods PGA Tour 2005](https://en.wikipedia.org/wiki/Tiger_Woods_PGA_Tour_2005), version 1387962840
+- [Tigerz](https://en.wikipedia.org/wiki/Tigerz), version 1328750349
+- [Time Ace](https://en.wikipedia.org/wiki/Time_Ace), version 1357479107
+- [Time Hollow](https://en.wikipedia.org/wiki/Time_Hollow), version 1385881650
+- [Tinker Bell (film)](https://en.wikipedia.org/wiki/Tinker_Bell_(film)), version 1386541057
+- [Tinker Bell and the Great Fairy Rescue](https://en.wikipedia.org/wiki/Tinker_Bell_and_the_Great_Fairy_Rescue), version 1388652213
+- [Tinker Bell and the Lost Treasure](https://en.wikipedia.org/wiki/Tinker_Bell_and_the_Lost_Treasure), version 1390677008
+- [Tokimeki Memorial](https://en.wikipedia.org/wiki/Tokimeki_Memorial), version 1391024624
+- [Tokimeki Memorial Girl's Side](https://en.wikipedia.org/wiki/Tokimeki_Memorial_Girl's_Side), version 1307094208
+- [Tokimeki Memorial Girl's Side: 2nd Kiss](https://en.wikipedia.org/wiki/Tokimeki_Memorial_Girl's_Side:_2nd_Kiss), version 1288101605
+- [Tokimeki Memorial Girl's Side: 3rd Story](https://en.wikipedia.org/wiki/Tokimeki_Memorial_Girl's_Side:_3rd_Story), version 1295063168
+- [Tokyo Beat Down](https://en.wikipedia.org/wiki/Tokyo_Beat_Down), version 1383324655
+- [Tokyo Majin Gakuen: Kenpūchō](https://en.wikipedia.org/wiki/Tokyo_Majin_Gakuen:_Kenpūchō), version 1268256294
+- [Tom Clancy's EndWar](https://en.wikipedia.org/wiki/Tom_Clancy's_EndWar), version 1386322153
+- [Tom Clancy's Ghost Recon: Future Soldier](https://en.wikipedia.org/wiki/Tom_Clancy's_Ghost_Recon:_Future_Soldier), version 1386322160
+- [Tom Clancy's Splinter Cell: Chaos Theory](https://en.wikipedia.org/wiki/Tom_Clancy's_Splinter_Cell:_Chaos_Theory), version 1389297683
+- [Tomb Raider](https://en.wikipedia.org/wiki/Tomb_Raider), version 1392762062
+- [Tomb Raider: Underworld](https://en.wikipedia.org/wiki/Tomb_Raider:_Underworld), version 1386322137
+- [Tomodachi Collection](https://en.wikipedia.org/wiki/Tomodachi_Collection), version 1385654468
+- [Tomodachi Life](https://en.wikipedia.org/wiki/Tomodachi_Life), version 1389777292
+- [Tony Hawk's American Sk8land](https://en.wikipedia.org/wiki/Tony_Hawk's_American_Sk8land), version 1351920381
+- [Tony Hawk's Downhill Jam](https://en.wikipedia.org/wiki/Tony_Hawk's_Downhill_Jam), version 1390214179
+- [Tony Hawk's Motion](https://en.wikipedia.org/wiki/Tony_Hawk's_Motion), version 1376454693
+- [Tony Hawk's Proving Ground](https://en.wikipedia.org/wiki/Tony_Hawk's_Proving_Ground), version 1377347818
+- [Toon-Doku](https://en.wikipedia.org/wiki/Toon-Doku), version 1361792200
+- [Top Spin 2](https://en.wikipedia.org/wiki/Top_Spin_2), version 1388104502
+- [Top Spin 3](https://en.wikipedia.org/wiki/Top_Spin_3), version 1389165610
+- [Top Trumps](https://en.wikipedia.org/wiki/Top_Trumps), version 1390325407
+- [Top Trumps: Doctor Who](https://en.wikipedia.org/wiki/Top_Trumps:_Doctor_Who), version 1359521956
+- [Top Trumps: NBA All Stars](https://en.wikipedia.org/wiki/Top_Trumps:_NBA_All_Stars), version 1355328286
+- [Tornado (2008 video game)](https://en.wikipedia.org/wiki/Tornado_(2008_video_game)), version 1360864169
+- [Totally Spies!](https://en.wikipedia.org/wiki/Totally_Spies!), version 1392446854
+- [TouchMaster](https://en.wikipedia.org/wiki/TouchMaster), version 1355329515
+- [Touch Detective](https://en.wikipedia.org/wiki/Touch_Detective), version 1389904464
+- [Touch Detective 2 ½](https://en.wikipedia.org/wiki/Touch_Detective_2_½), version 1359164576
+- [Touch Dictionary](https://en.wikipedia.org/wiki/Touch_Dictionary), version 1301969758
+- [Touch the Dead](https://en.wikipedia.org/wiki/Touch_the_Dead), version 1382980266
+- [Toy Shop](https://en.wikipedia.org/wiki/Toy_Shop), version 1358229515
+- [Toy Story 3 (video game)](https://en.wikipedia.org/wiki/Toy_Story_3_(video_game)), version 1392551472
+- [TrackMania](https://en.wikipedia.org/wiki/TrackMania), version 1389697584
+- [TrackMania Turbo (2010 video game)](https://en.wikipedia.org/wiki/TrackMania_Turbo_(2010_video_game)), version 1374438546
+- [Track & Field (video game)](https://en.wikipedia.org/wiki/Track_&_Field_(video_game)), version 1390163699
+- [Transformers: Dark of the Moon (video game)](https://en.wikipedia.org/wiki/Transformers:_Dark_of_the_Moon_(video_game)), version 1386322379
+- [Transformers: Prime – The Game](https://en.wikipedia.org/wiki/Transformers:_Prime_–_The_Game), version 1391026940
+- [Transformers: Revenge of the Fallen (video game)](https://en.wikipedia.org/wiki/Transformers:_Revenge_of_the_Fallen_(video_game)), version 1385701669
+- [Transformers: The Game](https://en.wikipedia.org/wiki/Transformers:_The_Game), version 1386825345
+- [Transformers: War for Cybertron](https://en.wikipedia.org/wiki/Transformers:_War_for_Cybertron), version 1386415744
+- [Transformers: War for Cybertron (Nintendo DS video game)](https://en.wikipedia.org/wiki/Transformers:_War_for_Cybertron_(Nintendo_DS_video_game)), version 1296470233
+- [Transformers Animated: The Game](https://en.wikipedia.org/wiki/Transformers_Animated:_The_Game), version 1391934698
+- [Transformers Autobots and Decepticons](https://en.wikipedia.org/wiki/Transformers_Autobots_and_Decepticons), version 1374424317
+- [Transformers Revenge of the Fallen: Autobots and Decepticons](https://en.wikipedia.org/wiki/Transformers_Revenge_of_the_Fallen:_Autobots_and_Decepticons), version 1379932106
+- [Trauma Center: Under the Knife](https://en.wikipedia.org/wiki/Trauma_Center:_Under_the_Knife), version 1384352956
+- [Trauma Center: Under the Knife 2](https://en.wikipedia.org/wiki/Trauma_Center:_Under_the_Knife_2), version 1386322437
+- [Trauma Center (video game series)](https://en.wikipedia.org/wiki/Trauma_Center_(video_game_series)), version 1386322448
+- [Treasure World](https://en.wikipedia.org/wiki/Treasure_World), version 1370499499
+- [Trioncube](https://en.wikipedia.org/wiki/Trioncube), version 1370670865
+- [Tron: Evolution – Battle Grids](https://en.wikipedia.org/wiki/Tron:_Evolution_–_Battle_Grids), version 1346556748
+- [True Swing Golf](https://en.wikipedia.org/wiki/True_Swing_Golf), version 1387966411
+- [Tutankham](https://en.wikipedia.org/wiki/Tutankham), version 1384228167
+- [UDraw Pictionary](https://en.wikipedia.org/wiki/UDraw_Pictionary), version 1388235928
+- [Ultimate Band](https://en.wikipedia.org/wiki/Ultimate_Band), version 1371521052
+- [Ultimate Mortal Kombat 3](https://en.wikipedia.org/wiki/Ultimate_Mortal_Kombat_3), version 1389825899
+- [Ultimate Spider-Man (video game)](https://en.wikipedia.org/wiki/Ultimate_Spider-Man_(video_game)), version 1387967136
+- [Umihara Kawase](https://en.wikipedia.org/wiki/Umihara_Kawase), version 1353713326
+- [Umihara Kawase Shun](https://en.wikipedia.org/wiki/Umihara_Kawase_Shun), version 1344959785
+- [Unsolved Crimes](https://en.wikipedia.org/wiki/Unsolved_Crimes), version 1377555267
+- [Up (video game)](https://en.wikipedia.org/wiki/Up_(video_game)), version 1389981011
+- [Utacchi](https://en.wikipedia.org/wiki/Utacchi), version 1387833751
+- [Valkyrie Profile: Covenant of the Plume](https://en.wikipedia.org/wiki/Valkyrie_Profile:_Covenant_of_the_Plume), version 1388445534
+- [Viewtiful Joe: Double Trouble!](https://en.wikipedia.org/wiki/Viewtiful_Joe:_Double_Trouble!), version 1375686401
+- [Vitamin (video game series)](https://en.wikipedia.org/wiki/Vitamin_(video_game_series)), version 1371379919
+- [Viva Piñata: Pocket Paradise](https://en.wikipedia.org/wiki/Viva_Piñata:_Pocket_Paradise), version 1306988953
+- [WALL-E (video game)](https://en.wikipedia.org/wiki/WALL-E_(video_game)), version 1384565885
+- [WWE SmackDown vs. Raw 2008](https://en.wikipedia.org/wiki/WWE_SmackDown_vs._Raw_2008), version 1371114516
+- [WWE SmackDown vs. Raw 2009](https://en.wikipedia.org/wiki/WWE_SmackDown_vs._Raw_2009), version 1385762411
+- [WWE SmackDown vs. Raw 2010](https://en.wikipedia.org/wiki/WWE_SmackDown_vs._Raw_2010), version 1390207378
+- [Wacky Races: Crash and Dash](https://en.wikipedia.org/wiki/Wacky_Races:_Crash_and_Dash), version 1371637721
+- [Walk with me! Do you know your walking routine?](https://en.wikipedia.org/wiki/Walk_with_me!_Do_you_know_your_walking_routine?), version 1383939422
+- [Warhammer 40,000: Squad Command](https://en.wikipedia.org/wiki/Warhammer_40,000:_Squad_Command), version 1347684953
+- [Wario: Master of Disguise](https://en.wikipedia.org/wiki/Wario:_Master_of_Disguise), version 1385404189
+- [WarioWare](https://en.wikipedia.org/wiki/WarioWare), version 1389280963
+- [WarioWare: Touched!](https://en.wikipedia.org/wiki/WarioWare:_Touched!), version 1389122881
+- [WarioWare D.I.Y.](https://en.wikipedia.org/wiki/WarioWare_D.I.Y.), version 1373742469
+- [Warlords (video game series)](https://en.wikipedia.org/wiki/Warlords_(video_game_series)), version 1381459818
+- [Wars (series)](https://en.wikipedia.org/wiki/Wars_(series)), version 1381539334
+- [Whac-A-Mole](https://en.wikipedia.org/wiki/Whac-A-Mole), version 1391130014
+- [What's Cooking? with Jamie Oliver](https://en.wikipedia.org/wiki/What's_Cooking?_with_Jamie_Oliver), version 1334752676
+- [Wheel of Fortune video games](https://en.wikipedia.org/wiki/Wheel_of_Fortune_video_games), version 1386948153
+- [Where's Waldo? The Fantastic Journey (video game)](https://en.wikipedia.org/wiki/Where's_Waldo?_The_Fantastic_Journey_(video_game)), version 1386256736
+- [Where in the World is Carmen Sandiego? 3 - New Carmen Adventure](https://en.wikipedia.org/wiki/Where_in_the_World_is_Carmen_Sandiego?_3_-_New_Carmen_Adventure), version 1319447430
+- [Where the Wild Things Are (video game)](https://en.wikipedia.org/wiki/Where_the_Wild_Things_Are_(video_game)), version 1354565357
+- [Wiffle Ball (video game)](https://en.wikipedia.org/wiki/Wiffle_Ball_(video_game)), version 1360866196
+- [Winter Sports 2: The Next Challenge](https://en.wikipedia.org/wiki/Winter_Sports_2:_The_Next_Challenge), version 1325347497
+- [Winx Club](https://en.wikipedia.org/wiki/Winx_Club), version 1392676363
+- [Winx Club: Magical Fairy Party](https://en.wikipedia.org/wiki/Winx_Club:_Magical_Fairy_Party), version 1351641746
+- [Wizards of Waverly Place: Spellbound](https://en.wikipedia.org/wiki/Wizards_of_Waverly_Place:_Spellbound), version 1384997756
+- [Wizards of Waverly Place (video game)](https://en.wikipedia.org/wiki/Wizards_of_Waverly_Place_(video_game)), version 1366144007
+- [Women's Murder Club: Games of Passion](https://en.wikipedia.org/wiki/Women's_Murder_Club:_Games_of_Passion), version 1348540790
+- [Wonder World Amusement Park](https://en.wikipedia.org/wiki/Wonder_World_Amusement_Park), version 1358229540
+- [WordJong](https://en.wikipedia.org/wiki/WordJong), version 1386323380
+- [World Championship Poker](https://en.wikipedia.org/wiki/World_Championship_Poker), version 1392660534
+- [World Series of Poker 2008: Battle for the Bracelets](https://en.wikipedia.org/wiki/World_Series_of_Poker_2008:_Battle_for_the_Bracelets), version 1289132596
+- [World Snooker Championship: Season 2007–08](https://en.wikipedia.org/wiki/World_Snooker_Championship:_Season_2007–08), version 1248936325
+- [World of Zoo](https://en.wikipedia.org/wiki/World_of_Zoo), version 1387038007
+- [Worms: Open Warfare](https://en.wikipedia.org/wiki/Worms:_Open_Warfare), version 1373077602
+- [Worms: Open Warfare 2](https://en.wikipedia.org/wiki/Worms:_Open_Warfare_2), version 1361200529
+- [Wreck-It Ralph](https://en.wikipedia.org/wiki/Wreck-It_Ralph), version 1391335985
+- [X-Men: Destiny](https://en.wikipedia.org/wiki/X-Men:_Destiny), version 1389054400
+- [X-Men: The Official Game](https://en.wikipedia.org/wiki/X-Men:_The_Official_Game), version 1380850972
+- [X-Men Origins: Wolverine (video game)](https://en.wikipedia.org/wiki/X-Men_Origins:_Wolverine_(video_game)), version 1392620650
+- [Xeno (series)](https://en.wikipedia.org/wiki/Xeno_(series)), version 1386323636
+- [Xenosaga I & II](https://en.wikipedia.org/wiki/Xenosaga_I_&_II), version 1288346148
+- [Xiaolin Showdown (video game)](https://en.wikipedia.org/wiki/Xiaolin_Showdown_(video_game)), version 1381019119
+- [Yakuman DS](https://en.wikipedia.org/wiki/Yakuman_DS), version 1334760929
+- [Yamaha Supercross](https://en.wikipedia.org/wiki/Yamaha_Supercross), version 1329118989
+- [Yggdra Unison](https://en.wikipedia.org/wiki/Yggdra_Unison), version 1345223660
+- [Yie Ar Kung-Fu](https://en.wikipedia.org/wiki/Yie_Ar_Kung-Fu), version 1384072587
+- [Yoshi's Island DS](https://en.wikipedia.org/wiki/Yoshi's_Island_DS), version 1385784770
+- [Yoshi Touch & Go](https://en.wikipedia.org/wiki/Yoshi_Touch_&_Go), version 1387973969
+- [Yosumin!](https://en.wikipedia.org/wiki/Yosumin!), version 1386323736
+- [You Don't Know Jack (franchise)](https://en.wikipedia.org/wiki/You_Don't_Know_Jack_(franchise)), version 1392551431
+- [Ys I](https://en.wikipedia.org/wiki/Ys_I), version 1390276657
+- [Ys Strategy](https://en.wikipedia.org/wiki/Ys_Strategy), version 1376454766
+- [Yu-Gi-Oh! Nightmare Troubadour](https://en.wikipedia.org/wiki/Yu-Gi-Oh!_Nightmare_Troubadour), version 1377720112
+- [Zendoku](https://en.wikipedia.org/wiki/Zendoku), version 1288948089
+- [Zoo Keeper (2003 video game)](https://en.wikipedia.org/wiki/Zoo_Keeper_(2003_video_game)), version 1367398377
+- [Zoo Tycoon 2 DS](https://en.wikipedia.org/wiki/Zoo_Tycoon_2_DS), version 1340188652
+- [Zoo Tycoon DS](https://en.wikipedia.org/wiki/Zoo_Tycoon_DS), version 1361182014
+- [Zoobles! Spring to Life!](https://en.wikipedia.org/wiki/Zoobles!_Spring_to_Life!), version 1348539587
+- [Zoonies - Escape from Makatu](https://en.wikipedia.org/wiki/Zoonies_-_Escape_from_Makatu), version 1352824374
+- [Zubo](https://en.wikipedia.org/wiki/Zubo), version 1335959611
+- [Zuma's Revenge!](https://en.wikipedia.org/wiki/Zuma's_Revenge!), version 1375293718
+- [Ōkamiden](https://en.wikipedia.org/wiki/Ōkamiden), version 1389991424
+
+Genre groupings in `groups.bin` use public titles from Wikidata (CC0 1.0). The group choices are part of Porchlight.

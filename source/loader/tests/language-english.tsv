@@ -1,0 +1,34 @@
+# the English each translated text was made from; written by language_stale_test.py
+in-game/MENU/DUMP_RAM	Dump RAM
+in-game/MENU/MANUAL	Manual...
+in-game/MENU/OPTIONS	Options...
+in-game/MENU/QUIT_GAME	Close Game
+in-game/MENU/RAM_VIEWER	RAM Viewer...
+in-game/MENU/RESET_GAME	Reset Game
+in-game/MENU/RETURN_TO_GAME	Return to Game
+in-game/MENU/SCREENSHOT	Screenshot...
+in-game/OPTIONS/133_MHZ	133 MHz
+in-game/OPTIONS/67_MHZ	67 MHz
+in-game/OPTIONS/AUTO	Auto
+in-game/OPTIONS/BOTTOM	Bottom
+in-game/OPTIONS/BRIGHTNESS	Brightness
+in-game/OPTIONS/BRIGHTNESS_DESC	Change the screen brightness level.
+in-game/OPTIONS/CLOCK_SPEED	Clock Speed
+in-game/OPTIONS/CLOCK_SPEED_DESC	How fast the console works: 67 MHz as on a DS, 133 MHz as on a DSi.
+in-game/OPTIONS/DSI_MODE	DSi mode
+in-game/OPTIONS/DS_MODE	DS mode
+in-game/OPTIONS/MAIN_SCREEN	Main Screen
+in-game/OPTIONS/MAIN_SCREEN_DESC	Set whether to show the main screen on the top or bottom. Does not change which screen gets a screenshot.
+in-game/OPTIONS/REFRESH_RATE	Refresh Rate
+in-game/OPTIONS/REFRESH_RATE_DESC	Makes the game faster or slower. 59.9 Hz is normal. Above that, games in 3D show no picture.
+in-game/OPTIONS/TOP	Top
+in-game/OPTIONS/VOLUME	Volume
+in-game/OPTIONS/VOLUME_DESC	Change the sound volume.
+in-game/OPTIONS/VRAM_MODE	VRAM Mode
+in-game/OPTIONS/VRAM_MODE_DESC	How the picture memory works. DSi mode can spoil the picture in some games.
+in-game/TITLES/A_YES	A: Yes
+in-game/TITLES/B_NO	B: No
+in-game/TITLES/COUNT	Count:
+in-game/TITLES/JUMP_ADDRESS	Jump to Address
+in-game/TITLES/RAM_VIEWER	RAM Viewer
+in-game/TITLES/SELECT_BANK	Select VRAM Bank

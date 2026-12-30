@@ -1,0 +1,250 @@
+# Guards this tree requires (read by ds/agent-coordination-20260916/tools/build/run-repo-guards.sh).
+nav_rename_test            # single suggestions-first folder rename: typing, layout/input, core refusals, row/cache/content preservation
+# One name per line: tools/host-tests/<name>.py (python3) or <name>.sh (sh, with its own output dir).
+vblank_gl_ready_test       # normal menu and Home VBlank GL wait for complete startup textures
+nav_deleted_power_cut_test  # Deleted (a deleted game can come back) on the real FatFs: away, back, room on a full card, the power cut at every sector; saves, other games and the card's table; 5 controls
+nav_file_ops_test           # every file operation on the simulated card, the power cut at every write and inside recovery, Deleted too; the broken rules caught (minutes)
+nav_file_ops_card_test      # real card adapter/session on disposable files: quiet/cancel, fresh install, naming/moves/deletes/recovery
+nav_file_ops_wiring_test    # boot before writers, quiet budget, note owners, operation hooks, ten broken-wiring controls
+nav_file_ops_polish_test    # banner-title prompts, duplicate-only raw names, preview publication barrier; sanitizers + broken controls
+# Must contain every baseline guard; a branch may add its own, never drop one.
+volume_hud_erase_test
+nav_subunit_projection_test
+nav_sheet_visibility_test
+nav_popcorn_rhythm_test
+nav_back_leap_test
+inifile_inplace_save_test
+ini_power_cut_test          # every .ini save (settings, per-game, play counts): the power cut at every sector on the real FatFs, the sectors since the last flush in any order; old or new, never a mix, never away; 7 controls
+new_file_power_cut_test     # a new save, or one that gets longer, an .ini too: the power cut at every sector; never listed whole on free clusters, where the next new file spoils it; 4 controls
+save_sizes_test             # the packed list of save sizes says for every possible game code what ROMList.h says; 3 controls
+print_whole_test            # no text asks for a number with a decimal point (printWhole.c cannot print one)
+save_copy_power_cut_test    # a save on its way to the flashcard and back: compared byte for byte before the original goes, cut at every sector, full and bad cards, 0 to 8 more names in the folders, something new written after the cut; 13 controls
+nav_folder_surfaces_test
+nav_listing_cache_test
+folder_tile_preview_test
+nav_reorder_test
+run-case-putback
+run-case-handling
+# v59e31
+run-stage-ground            # the case, folder, plaque and Back arrow stand on one floor; shadows never bob or paint over bodies
+run-stage-shadow            # today's shadows (stageShadow.h), and a piece in hand as the menu draws it: no bright line to its own shadow; 6 mutants
+details_contents_icons_test # Details Manual/Game Card V2: approved pixels, one clean outline, the card's corners, the label diagonal
+run-details-card-corner     # the 3D Game Card's rounded lower left: 512 turns x 3 zooms, no stray pixel or crack
+# lane/v59e31-lost
+null_read_hardening_test   # a missing font, texture, ROM or module-parameter block never reads or closes NULL; Details on a vanished game changes nothing (2c2483b30); started without argv the menu finds its own file or says which is missing, never reads NULL (lane/no-argv-start)
+preview_backdrop_test      # the photo window never publishes its key colour: preview return with B, empty clears, page-strip redraws, a fresh card's first screen (ports 0a014c6d5 d4ef9ced3)
+lid_wake_test              # opening the lid shows the page at full brightness on the next VBlank, before backlight, photo and audio work (ports 7cfb3a65c, wake half)
+launch_identity_test       # the game A was pressed on is the one that launches: entry bound at the press, the pump ignores all but B, no new cursor writers (09-16 launch-intent case)
+# lane/folder-face-anim
+nav_folder_face_test        # the 3D folder's face follows its tile: in step, placed like the still art, still for flip-only, cost measured on the ARM9
+banner_sequence_test        # icon hygiene: slots clear on every replacement and page reset, flip-only sidecars stay still, animated catalogue records stay catalogued
+
+# lane/power-huh-v2 (the POWER-tap reply "huh?", HUD spec step 7)
+nav_object_look_test       # every top-screen object performs the one POWER-tap look, comes back bit for bit, never fights a transition; 7 negative controls
+power_reply_test           # the reply is the owner-approved clip tick for tick (sprites, sounds, the 8-frame rule), real tiles through real OAM words, the palette rule, the sprite budget; 10 negative controls
+power_tap_mailbox_test     # ARM7 -> ARM9 tap mailbox in C and C++; the hold path is untouched (only begin and tap handlers change, all behind the flag, default 0); the same guard covers the Settings ARM7 copy (settings/arm7/source/main.c: flag off, it is 591c7721f plus exactly the C6 port blocks); 11 negative controls (menu 8, Settings 3)
+select_menu_leave_test     # SELECT menu "Leave to System Menu": offered wherever a POWER tap used to leave, every other item where it was, leaves the tap's way; 6 negative controls
+power_tap_states_test      # a POWER tap changes nothing but the reply: the real gameCase.cpp and every object transition, a tap at every tick (the state matrix, EDGE-CASES.md)
+
+# lane/system-text
+system_font_lint_test       # the menu's system font: every stroke one pixel, no stray pixel, capitals -8..0 and x-height -6..0 exact, the table in sync with glyphs.txt; the owner's v59m footer fails it
+system_text_layout_test     # footer, hint strips, case strips and page strip drawn by the product's code in the system font: they fit, hang on row 181, one ink level; every language's Back
+footer_contrast_test        # the footer's single ink clears navFooterInk.h's 60 floor in every column, on every shipped skin's three bottom backgrounds
+# lane/irq-stack
+irq_stack_guard            # every interrupt handler's worst-case stack (VBlank: 1,840 bytes, the macro-mode clock) fits the IRQ stack the Makefile sets, with 256 to spare, and the main stack keeps its floor; builds the ARM9 image, finds each registered handler in it; lane/irq-context-work: no interrupt path reaches a blocking call (Calico mutex/thread/PXI send, newlib locks, static-init guards), the file layer or a BIOS call, and malloc stays under an interrupts-off heap lock, with declared cut points that fail when stale; 9 negative controls + analyzer self-test
+# lane/order-save-safe (the order file is replaced whole, never rewritten in place)
+nav_order_save_test         # a reorder drop / Reset: the power cut before and half way through every card write, and inside the boot's clean-up; each boot reads the old order file or the new one, nothing left beside it; 3 negative controls (the old in-place save first)
+nav_order_save_stall_test   # the replace brings back no 1.9 s freeze: real FatFs R0.14b, 32 GiB card, the log's next cluster after each save reads 1 FAT sector ("wb" control: 7170)
+
+# lane/lid-audit (the lid: nothing restarts, flickers or is lost across a close and open)
+lid_audio_hold_test        # music and clip ease out, hold their place, ease back in from the next sample: every sample once, no step bigger than the ease, the gap counted exactly, four days shut; 6 negative controls
+lid_preview_resume_test    # the preview resumes on its frame, in step with its clip (0.75 VB, 40 lids, no drift), on either clock, easing in or out, under a dialog, four days shut, at 32 and 16 kHz; 8 negative controls
+lid_hud_input_test         # pills go at black and never come back, a change made shut shows nothing, the bar is current when lit, L/R pressed shut do nothing, the awake clock does not jump; 5 negative controls
+lid_backlight_test         # the ARM7's lid handler clears/restores exactly the backlight bits (unit), and the menu build does NOT use it (the test DSi 2026-09-23: white lit panel); 3 negative controls
+lid_state_matrix_test      # the REAL customSleep in 22 menu states x 14 invariants; v59e31's menu fails 83 checks exactly where the audit says
+# lane/lid-diag (NAV_TRACE: lid, sleep and power-management records that no queue overflow can drop)
+lid_diag_ring_test         # the REAL lid ring, general queue and navLogService: a lid cycle under a 638-line overflow keeps every record in order; 3 unflushed cycles keep every close/black/open; a failed write keeps them; the ARM9 pm handler only counts; 5 negative controls
+# lane/renderer-perf
+run-render-identity         # every top-screen 3D picture (case, Details, folder, plaque, arrow; the POWER-tap look, the folder face) and its composite byte-identical to the base
+run-exact-divide            # the renderer's fast 64-bit division equals C++'s / on 121 million divisions; an uncorrected mutant fails
+run-render-budget           # every top-screen 3D pose's ARM9 cost (armsim CPU cycles, devkitARM build) within 10% of what the renderer lanes left (render_budget.txt says which); a tightened control must fail
+
+# lane/home-guest-runtime
+home_guest_heap_test        # the guest heap over lent memory: lowest region first, dlmalloc's correction always fits, refusals whole and counted, never across regions (ASan/UBSan, 4 mutants)
+home_guest_mem_test         # Home's own memcpy, memmove and memset (blocks of eight words) against a byte by byte copy: every alignment, size and overlap; 2 altered copies fail
+home_guest_fixed_test       # no guest-built line uses a fixed address in the game's world outside the HG_* forms (three-way #if, every SOURCES and INCLUDES folder classified); homeGuestFixed.h relocates every word to __hg_fixed on the host; guest_image_check.py's tracker, windows and allowances on synthetic input (32 negative controls)
+home_clip_layer_test       # after a Close a clip goes on the menu's layer: same numbers, nothing written while a game is held, rows read back
+home_guest_calico_test      # the two vendored Calico files are upstream 81b75e3 byte for byte outside their home-guest blocks, COPYING verbatim (7 negative controls)
+home_guest_clock_test       # Home's time() from the ARM7 service's clock sample (ABI 2.2 section 3b): 24/12-hour, leap days, the emulator's sample, impossible registers -> 0 (ASan/UBSan, 6 mutants)
+inifile_index_test          # CIniFile's lookup index and bulk load answer exactly as the line scan did: every repository .ini, 1500 random corner-case texts, random get/set/insert/erase sequences, saved bytes (ASan/UBSan, 7 mutants)
+font_map_test               # NFTR character tables read whole build the same tile->character map as the per-character reads (23 fonts, 3000 synthetic fonts with all map types, 3 mutants)
+navigation_shade_test       # the top-screen shade (per pixel and by rows) and footer measure by multiplication equal the division versions, exhaustively (5 mutants)
+theme_pack_test             # the prepared theme (Home's warm set): every texture comes back exactly from file or memory; damaged, cut, grown or other-key packs are never used; theme/colour-table writes drop it (5 mutants)
+texture_memory_test         # a theme prepared beside the menu: a picture out of memory is the one out of its file (252), damaged files (1,202) do no harm and never ask for more than a screen (5 mutants)
+language_readonly_test      # the language file read without inserting defaults gives every string of all 34 languages exactly as before (1 mutant)
+
+
+# lane/carry-polish
+nav_carry_motion_test       # the carry: the raised tile never shows a "?", a step answers on the next drawable frame with its sound, a turned page fills in; lift, step and touch-down glide with no jump (lane/carry-motion-1: no px jump > 16, no jolt > 6 px/frame, row parts and closes with the tile), the carry background's socket is never seen empty, the drop renumbers under a held row, the notice waits for the landing; 29 negative controls
+nav_carry_dwell_test        # reorder vs file operation by the dwell (lead's design 2026-09-25): a quick pass or a held arrow never opens a tile, a gap drop never makes a folder, B closes and keeps it closed, the Back tile and other pages never open, 0.5 s counted in VBlanks; the landing into a tile starts on the hovered row; 25 negative controls
+# lane/home-switch
+home_switch_consumer_test  # Home Switch, the menu side: the request is taken first and exactly once (no bit 5 = untouched; 14 damaged records; stale, missing, changed), the ABI pinned to nds-bootstrap's header, launched through the normal launch path with no key read before it; 7 negative controls
+
+# lane/lost-press
+nav_modal_buttons_test      # a press on Details / the open case is never lost to a long loop iteration: the modal's edge keys are sampled at VBlank (the Persona 5 "A does nothing", 2026-09-23); 3 negative controls
+browse_catcher_keys_test    # Browse: the key catcher owns A, B, X, Y and START (X/Y/START view-bound, B not); fileBrowse merges exactly navKeyCatcherKeys(); fails on the pre-fix sources
+power_reply_default_test    # the POWER-tap reply is ON by default in both Makefiles (off for the Home guest, =0 turns it off); evaluated with GNU make; fails on v59e35's Makefiles (the test DSi 2026-09-23: POWER did nothing)
+# lane/folder-entry-anim
+nav_enter_hold_test         # every folder Enter opens all the way and settles before it fades, tick for tick the same for an empty folder, a folder of folders and a folder of games, however fast the listing; B still ends it (the test DSi v59e36: "no animation at all" / "really brief"); 2 negative controls
+# lane/folder-subfolder-art
+nav_folder_subart_test      # a folder with no games shows its first sub-folder's picture as the row draws it (GBA/GB/NES... icons; a game without a picture skipped): row order, depth first, 3 levels, 8 sub-folders, 4 banner reads, bounded idle steps, cached and dropped when a walked folder changes; 8 negative controls (v59e36's blank cards, a06a33c06's stop at a non-DS game)
+# lane/carry-motion-2 (the carried thing answers on the top screen)
+nav_object_carry_test       # the carried case/folder/plaque stays on stage for the whole carry, rises and comes down with its tile, answers lift/step/place in its own way on the next tick, never jumps (4,000 random carries), comes back bit for bit, lets go for a transition; the real gameCase.cpp keeps its case through the lift's preview release; a carried folder's cards fan and restack one at a time; 17 negative controls
+# lane/hidden-recent
+nav_hidden_recent_test      # a hidden game leaves the Recent list (row 104): hidden dropped from visible(), order kept, unhide restores on the next snapshot, an unreadable entry (-1, hidden bit set) is hidden; the hidden predicate is asked once per stored entry and only at (re)build, at most the 20; the hide branch rebuilds the snapshot; 1 negative control
+status_alignment_test       # the status bar: one axis, fixed gaps, every row of the battery kept, no hole where nothing stands; negative control
+# lane/menu-fit-2
+menu_fit_budget_test        # build normal and the Home guest; enforce the lines of tools/cold-pages/memory-budget.json; every line rejects an image one byte over it, a large object in .data and a read-only table that is in the image twice
+details_store_test          # lane/memory-2: the opened case's buffers live in one heap block made on the tick that draws the tray's plastic (as the static buffers did), never on a press; the real gameCase.cpp under ASan/UBSan with it (13 scenarios, the case opens, a piece comes out) and with it refused (every scenario runs to its end, the case stays closed, a quick launch plays); a gameCaseTake() without the store check, and a store made only on the press, are caught
+
+# lane/fx-layer
+nav_fx_test  # actual OAM pixels vs authored P model, both facings, budgets, sounds, cancellation, palette
+
+nav_fx_platform_test  # real main OBJ glue, lifecycle and main-thread audio
+
+# lane/sheets-text
+sheet_text_test  # every production-referenced key in all 34 locale catalogs, runtime Default small/large plus DS compact NFTRs, real per-game columns and file-operation prompts; bounded pixels, preserved text, multiline bidi and negative controls
+sheet_arabic_marks_test  # focused actual-renderer proof for the two licensed Arabic marks, joining, zero advance, cache, scale and affected screens
+sheet_pair_clearance_test  # native Kazakh Run in / Default fits with a clear pixel between columns; former fixed four-pixel gap must lose text
+sheet_viewport_test  # full words at adaptive row heights; production cursor and paging glue, five mutations
+sheet_publication_test  # actual text publisher on the actual text layer (draw2d.cpp), interrupted copy and five must-fail mutations (late IRQ, page not shown, next-position scroll, unclipped sheet, skipped text)
+text_rows_test  # the text layer leaves out rows that are empty and stay so: 40,000 random steps beside the old way, 4,000 with an interrupt in between, seven must-fail mutations
+# lane/settings-lid (the Settings app’s lid sleep: the page fades to black, not white, whatever the theme)
+settings_lid_black_test   # the REAL Settings vBlankHandler/SetBrightness/ClearBrightness/customSleep reach black while shut and wake lit on every theme, a white fade in progress goes to black, and the backlights are never touched; a white-fade negative control fails "dark" on every non-saturn theme (ports the menu’s fdd8f4aaa + b654bb30b)
+nav_fx_beats_test
+# lane/settings-input (2026-09-25: Settings joins the shortcut registry)
+settings_input_test         # Settings' SELECT screen swap is a tap (release, clean, 30-frame limit, 2-frame grace) and the hotkey setter refuses clashing chords and names them; 4 negative controls reproduce today's shipped behaviour (swap on SELECT's press; any 2+ keys stored)
+# lane/settings-power (2026-09-25: Settings answers a POWER tap like the menu)
+settings_power_tap_test     # the Settings side of the POWER tap (HUD spec 4.8): a tap posts once and shows one "No game paused" line with the wrong sound (~2 s or next key), a hold is not intercepted, a lid-shut tap is ignored and forgotten; source guards keep only begin+tap replaced behind the flag (hold untouched; outside the flag only the one C6 volume-button install line, the menu's rule) and the flag ON by default in both settings Makefiles (GNU make); 7 negative controls incl. today's default handler that exits on begin
+# X9 selected cameras; Today is diagnostic fallback
+nav_camera_kind_test       # chosen default and shared fallback, projection basis, both ground sweeps, Home guest Back bytes
+
+# lane/settings-hud (2026-09-25: Settings shows the same pills as the menu)
+settings_hud_test           # the Settings level pill frame by frame against the CANDIDATE's REAL menu HUD layer and the REAL adapter side by side (DECISIONS row 118): OAM words equal every frame (enter/hold/exit, the 2 px end bump at BOTH ends for volume AND brightness, driven from the REAL ARM7 wire - the VOLEND count in the status word and SELECT, the adapter derives pill/level/sign itself; lane/settings-volend); brightness runs against the menu's own layer (its pill shows the candidate's sun); the two sprite banks identical pixel by pixel for volume and brightness; the shared art carries the candidate's sun rows verbatim and the menu's composeVolumeHud delegates to hudPill::compose (one pill, source guard); the lid (cut at black, nothing while shut, nothing stale after wake); negative controls: no count no bump (SELECT alone), a tick one frame late, brightness off the menu's fill*31/4 scale
+# lane/footer-b (footer direction B: the sheet brings its own control strip)
+footer_strip_test           # every bar state and every sheet row the menu prints: each hint a live registry row of its owner, read by the loop that prints it; bar drawn in both weights (axis, places, SELECT fixed, touch, translations fit); 6 negative controls
+select_sheet_test           # Glide/Spring SELECT: shared model, actual sampler/OBJ and icon-copy oracle, all-language whole-run layout on shipped Default font, timing counters; six rejecting mutations
+
+home_select_menu_test      # shared SELECT admission, read-only Home operations and rejecting controls
+
+home_readonly_test          # Home capability admission, seven real card writers, modal retention and concrete failing controls
+# lane/carry-polish-5
+case_outline_test           # the closed case (the real drawing, the lines of drawExterior() cut out) as it was drawn before 24 December, left for Home when memory is refused; keeps all four moulded edges unbroken at full size turned up to 21 degrees and from 70% of full size up to 10 degrees; its sides within a pixel of each other square on and mirrored at every size 10%-100% and turn to 38 degrees; not proven: the edges when smaller or more turned, where today's fixed-width bevel drops out of some pictures; 5 negative controls
+case_closed_edge_test       # the closed case as the menu draws it since 24 December (caseBody.h, caseStage.h): its plastic edge is whole round the cover and as wide as its measures say, over its own motion and turned to 42 degrees, near and far; nothing of an older picture is left; 6 negative controls
+nav_quiet_pixels_test       # quietFor(30) = "no pixel will change": from a quiet tick on, no pixel of the object changes for 30 ticks (idle sway off, 16 scenarios x 30 s: folders with 0-3 papers, things without an icon, plaque, arrow, looked at, carried, entered, replaced); quiet by tick 28 without papers, 48 with; 9 negative controls
+# lane/statusbar-pink (Pink v59e41, 2026-09-26: the Wi-Fi glyph "flickering in and out" with previews; a blank pill during a preview)
+
+nav_rename_layout_test      # shipping rename: all 34 locales, exact layout, Unicode glyph coverage, lossless refusal pages, cached and uncached real NFTR pixels
+
+# X16: native pixel grids on projected icon surfaces
+pixel_scaling_test         # folder face, three papers and app plaque: every adjacent pixel maps 1:1 at rest; four rejected non-integer controls
+manual_flight_test          # the booklet from the hand to its first page and back; 2 controls
+manual_keys_test            # the manual's two loops as they stand, a key at every refresh from the flight on, alone and two together, fast and slow card: every press answered once; the reader with its page below gets them in order; 10 controls
+manual_leaf_test            # the page that turns; 2 controls
+printer_marks_test          # the page is found by the printer's corner marks, and nothing is moved where there are none
+manual_page_test           # whole-page fit, area sampling, cache/full equivalence and uncropped proportional booklet covers; nearest/zoom controls rejected
+manual_paper_test           # the page on the lower screen: its cells, what is read first, Home's small room, a soft page where the sharp one will be; 9 controls
+pen_turns_case_test         # the pen turns the case, the card and the manual in Details: under the pen, even though the loop comes seldom, runs out and stops; the arrows win; 5 controls
+pen_window_test             # the pen on a cover's small map and on the free part of the page: under the pen, called there, over the edge, at rest, nothing to move when all is seen; 4 controls
+cover_paint_test            # a moved cover is the picture painted anew, dot for dot
+case_lid_waits_test         # the lid holds back, moving, until what lies in the case is read; never frozen, never for good
+cover_sides_test            # a side of a cover without a scan gets no page and no Flip, no scan at all no way in; 3 controls
+menu_names_whole_test       # the packed menu's table of names and places lies in one 32 KB piece of the card (a start 7 to 13 refreshes sooner); nothing else moves wrongly; 7 controls
+manual_pen_test             # the pen in the reader: a refresh without its place moves nothing; a tap at the side turns the page, a pull, a rest, the bar and the sheet do not, and one touch is never two pages; 10 controls
+# lane/g6-crash-records
+crash_record_test           # crash records: the text format, the seal (every single-bit change refused), a record surviving a simulated reset and written once, the 8-file rotation, the 3-boot attempt limit, the wiring (guru screen first, capture RAM-only, boot write after recovery); negative controls
+nav_tile_lift_test          # a still icon comes up off its tile once per landing, stands, comes down when left; quiet while anything else moves; one switch
+make_animated_icon_test     # the homebrew author's tool: sizes, checksums, pictures, steps; wrong inputs refused
+# feat/any-library
+nav_game_identity_test      # who a file is: original, changed copy (the original's things until its own), borrowed ID and homebrew (none); nine negative controls
+nav_icon_names_test         # one new picture in icons/ concerns one catalogue entry, never says "none" for one that is there; five negative controls
+nav_beside_test             # files for the menu beside a game: found, told apart, moved and renamed with it; four negative controls
+nav_facts_test              # the facts file: found by ID and by title, a damaged or short one answers nothing; four negative controls
+nav_homebrew_title_test     # a homebrew banner's name, author and words, in whatever order; five negative controls
+nav_beads_test              # the box drawn for a program without art: 16 boxes byte for byte as the models draw them, kept whole or not at all, drawn ahead; fourteen negative controls
+nav_first_folder_test       # a new card opens where its games are, and no empty tile stands in the row
+nav_folder_label_test       # the place above the title: "SD card › Games", never a device name; 2 controls
+font_tile_blocks_test       # a big font's letters read from the card as they are drawn: every letter as in the whole font, three negative controls
+home_volume_end_test        # Home answers a volume press at an end of the scale, once per press
+
+# a card that is full or gives no answer
+save_file_test              # saves are made and lengthened whole or not at all; a card that gives no answer is not "no save"; a spoiled save is kept as .old; 3 controls
+nav_file_ops_full_card_test # a full card, a read-only folder or a folder a Mac has opened never holds up the file operations or the menu's start; 5 controls
+
+# checks that were here but in no list, brought up to today's code (2026-12-24)
+home_startup_icon_test      # Home's start: every icon of the first row is asked for before the page opens, the whole queue in one pass, each picture with its owner; painted and on the real screens; 4 controls
+home_startup_row_test       # Home's start: the row that holds the cursor, library on or off, with the Back tile: five tiles in view with the cursor at the left end too; six controls
+home_page_readiness_test    # Home's page is shown only when all of it is there, painted and on the real screens; 6 controls
+home_entry_capture_test     # the paused game's picture is kept and shown exactly, or not at all; 3 controls
+home_motion_presenter_test  # Home opening and closing: a late pair waits, both screens together, the last picture stands a whole refresh; game above or below, one screen or two; 4 controls
+home_display_compose_test   # Home's software screens: 200 random set-ups, pixel for pixel as before/hgVideo.c; 1 control
+home_backdrop_memory_test   # the stage's backdrop, refused memory and asked again: pixels as before/stageBackdrop.inc; 4 controls
+home_boxart_pixels_test     # box art made without a second buffer: the same pixels; 2 controls
+home_case_store_test        # when the open case's memory is taken and given back; Home's case is the menu's, pixel for pixel, for 1300 ticks; 3 controls
+home_details_budget_test     # reads a finished build of Home (HOME_BUILD, or this tree's own): the row, Details at its longest text and an open manual leave the floor free; every request for memory in the page's files is named; the old tray goes back; no build: NOT RUN, exit 77; 4 controls
+home_case_preparation_test  # cover, sleeve and inside prepared one after another, never side by side; the same 1300 ticks; 3 controls
+home_overview_font_test     # Details' font with a small cache: every letter and width as with the whole font; 2 controls
+home_settings_page_test     # a game's settings: a save or a read that failed keeps the page and what was changed; 3 controls
+home_settings_runtime_test  # Home's card requests: an uncertain write blocks the way back until a settings read has cleared it; 3 controls
+home_guest_selection_test   # Home finds the paused game among its look-alikes
+home_scroll_pattern_test    # the scroll check's own pattern is read back exactly; 5 controls (a minute and a half)
+preview_bin_completion_test # a prepared preview picture is shown only when all of it was read; 3 controls
+preview_launch_memory_test  # starting a game and changing one's mind: the front page and stills survive refused memory
+launch_keys_up_test         # every restart waits until all buttons are up; the stopped menu's last screen is a named exception (A alone); 8 controls
+input_wiring_test           # every read of the pad goes through the one table; 39 controls
+input_arbitration_test      # who owns a press, over all screens; 38 controls
+input_registry_guard_test   # no button read outside the table beyond input_registry_allowlist.txt
+hud_timeline_test           # volume and brightness: 38 scenarios in C and C++; 22 controls
+nav_adpcm_test              # the 4-bit sounds
+nav_app_without_icon_test   # a program without a picture keeps the theme's material
+nav_ending_test             # the endings' poses and their size
+nav_file_claims_test        # which game a file belongs to: 53991 names, table and rule agree; 2 controls
+nav_file_ops_busy_hide_test # a folder that holds the paused game: moving and hiding agree, a refusal writes nothing
+nav_held_card_test          # the held game's card
+nav_hold_confirm_test       # hold to delete; 7 controls
+nav_library_refusals_test   # what the library says no to; 11 controls
+nav_page_glide_test         # the page keys' glide; 8 controls
+nav_step_reads_ahead_test   # a step reads the tiles it is about to show; 5 controls
+nav_things_test             # the things on the stage, both banks
+nav_turn_ahead_test         # the turn worked out ahead: 79987 turns
+launch_music_away_test     # a start chosen while a clip is heard: the music stays away, back only when called back or refused; the real mixer, one control
+cheats_that_fit_test       # too many cheats: the last choice is refused, a start is given what fits, never nothing; the loader's three rooms; the start says once what it left out; 5 controls
+cheat_file_cut_test         # a cheat file cut short at any length never keeps a game from starting and never names cheats that are not in it: searchCheatData of all five programs, cut at each of its lengths; 2 negative controls
+cheat_record_cut_test       # the last game's record in a cut cheat file is never read past its end: the readers of all five programs under the address sanitizer, cut at every length and with bytes spoilt; 1 negative control
+options_unread_start_test   # a game whose own options could not be read never starts on save 1 without a word: the menu's two starts, Home's Switch, the cheats in the middle, title's start by itself and the way back of a flashcard's save, on a card whose reads fail; 3 negative controls
+menu_missing_test           # the menu's own file is not on the card: title names it, says what to do and comes back from white, in every look; 2 negative controls
+desk_gate_test              # every check waits for the Mac's one place when it is started by hand there; 1 control
+saves_folder_test   # every installed program has its own save in the common folder, the old shared one is taken over whole, and a first save is said once, before the start is kept
+theme_line_test             # "Theme" in the SELECT list: which names, what is prepared when, what B and another line leave, the restart is said before it is done; 10 controls
+plain_cheats_test           # the plain cheats: found without the game's list in memory, on and off is one mark in the cheat file and nothing else, too many are refused, another or a cut list gives none; the table agrees with its source and holds nothing that must stay out; a list damaged elsewhere: nothing is written; 9 negative controls
+lift_hint_test      # "X Move" on a tile that has rested: only where X lifts, never over a line that matters more, in 34 languages, and never again once X has lifted; 7 negative controls
+start_note_test     # why a start came to nothing, said in the title box on that game: one at a time, gone with the next start, once more after the menu has restarted, a page only where there is no title box, known by its whole path, short enough in 34 languages; 10 negative controls
+one_language_test   # one line "Language" for the menu, the games and their names: six languages go along, any other leaves the games the console's own; 5 negative controls
+nav_undo_test               # undo and "Deleted": B takes a change (a deletion, a move, a drop, a new name) back before it leads anywhere and only until the next other key, nothing starts or is lifted in "Deleted", not from Home, another look, another start program or Recent either, for good only after a held A counted from the refresh that says so, Home has none of it; 16 negative controls
+nav_undo_back_test          # B takes a move back: only what went comes back (never a save that lay there before), an order that lies aside stays aside, a row nobody had laid has none again, a long one fits; the menu's own planner, order store and card adapter on host files; 4 negative controls
+tile_pages_test             # pages of wide tiles that open one out of another: keys, the way back to the same line, a page in another's place, lines that come and go, a message without lines, no memory
+page_folder_test             # a folder's page: which lines are there and what they say; hidden, empty, deleting switched off; the folder goes only after a question; with and without the keyboard
+page_game_test               # one game's page: which lines are there and what they say; the number of its save is written once, before the start, or not at all; a card that takes nothing; no memory for the message
+tile_ask_test               # a question and a message on the lower screen: the harmless tile in the frame, B and it go back to the same line, only A on the other one does it, no memory, a long name
+page_ask_test               # the menu's questions and messages on the lower screen: every row with a short, a very long and no name in its room, "Close Zelda?" and the last save, a page wherever today's dialog of a file change has a sentence, no memory
+page_options_test           # a game's options and its buttons as pages of wide tiles: which lines, what they say, what cannot be changed and why, a paused game, a program, a save the card does not take; 9 negative controls
+page_options_saves_test     # the same page leaves on the card, byte for byte, what today's page leaves: every kind of game and console, a file of its own and the common store; the kinds of failure; 5 negative controls
+tile_text_test              # a text to read on the lower screen, "What's new" and "Version history": lines break where session M's drawing breaks them, a word longer than the tile, bytes that are no letters, no text, 3 lines, 5 versions in one, 512 versions, a file damaged at every byte, one version and back to its line, no memory; a line a press, held, a page, the pen, both ends; 17 negative controls
+tile_text_page_test         # that text drawn: every refresh against a second plain drawing, at rest, a line, held, a page, the pen, both ends, and while a list and the text go past each other from any place; small tiles all given back, too few of them, no memory, the blank at any moment; 13 negative controls
+write_page_test             # the keyboard drawn: every refresh against a second plain drawing, the chosen key within two refreshes, words and message, in and out beside a list, every small tile counted, no memory; 9 planted faults
+write_name_test             # writing a name on the lower screen: every key by pad and pen and the way back, only letters the card takes, capitals and accents by themselves, taking back and never leaving by a held key, words from the games' own names and none taken unseen, the longest name against the card's planner, what comes out, 200,000 refreshes of anything; 6 negative controls
+page_your_dsi_test          # "Your DSi", its themes and languages: every line saves what Settings saves, byte for byte, by the real settings code; one theme and eighty, a name without a letter we have, no room, a card that takes nothing, a reset nothing is written over; 12 planted faults
+cheat_pages_test            # a game's cheats on the lower screen: the plain ones, the list with its groups, one group; what is on is what a start takes; only one of a group; no room, no write, no memory, damage; 13 negative controls
+notice_fits_test         # every line of a notice fits the 24 letters its row keeps; 2 planted ones
+settings_top_text_test   # a line break in one of Settings' explanations ends the line, the rest wraps by itself; the old way caught
+bar_marks_test           # the forty marks of the page bar in one-screen mode: dot for dot as before, in at most 10 sprites; 4 planted ones

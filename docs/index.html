@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porchlight: everything it does</title>
+<style>
+:root { color-scheme: light dark; --line: color-mix(in srgb, currentColor 18%, transparent) }
+body { font: 17px/1.5 system-ui, sans-serif; max-width: 60em; margin: 0 auto; padding: 2.5em 1.2em 4em }
+h1 { font-size: 2.1em; line-height: 1.15; margin: 0 0 .3em } h2 { font-size: 1.35em; line-height: 1.25; margin: 0 0 .4em }
+p { margin: .5em 0; max-width: 34em } kbd { font: inherit; font-weight: 600; border: 1px solid; border-radius: .3em; padding: 0 .35em; opacity: .85 }
+header, section { display: grid; grid-template-columns: 1fr 256px; gap: 1.5em 3em; align-items: center; padding: 2.2em 0; border-bottom: 1px solid var(--line) }
+section.two { grid-template-columns: 1fr 256px 256px; gap: 1.5em }
+img { display: block; width: 256px; height: 392px; image-rendering: pixelated; border-radius: 6px }
+.plain { display: block } small { opacity: .75 }
+@media (max-width: 50em) { header, section, section.two { grid-template-columns: 1fr } img { margin: 0 auto } .pair { display: flex; flex-wrap: wrap; gap: 1em; justify-content: center } }
+</style>
+<header>
+<div><h1>Porchlight</h1>
+<p>A menu for your Nintendo DSi. Pause a game, play another, and come back to where you were.</p>
+<p>It is free. You need a DSi that already starts TWiLight Menu++ from its SD card. This beta is not for the 3DS or 2DS.</p>
+<p><a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta1">Download 0.3 beta 1</a> · <a href="guide.html">Installation guide</a> · <a href="https://github.com/KOStudiosLLC/Porchlight">Source</a></p></div>
+<img src="start.png" alt="The start screen: a red porch lamp over hills at night">
+</header>
+<section class="two">
+<div><h2>Quick Swap</h2>
+<p>Tap <kbd>POWER</kbd> twice. Up to six paused games lie in front of you, each with its last picture. Choose one and press <kbd>A</kbd>.</p>
+<p>Press <kbd>X</kbd> to close one game. Hold <kbd>X</kbd> to keep closing games. Release to stop. Press <kbd>Y</kbd> once per close to undo before leaving Quick Swap.</p></div>
+<img src="quick-swap.png" alt="Quick Swap with six paused games">
+<img src="closing.png" alt="A game's picture being pulled in as it closes">
+</section>
+<section>
+<div><h2>Pause with one tap</h2>
+<p>Tap <kbd>POWER</kbd> once. The game shrinks into the menu and waits. Tap again to go on.</p></div>
+<img src="paused.png" alt="A paused game in the menu, ready to resume">
+</section>
+<section>
+<div><h2>Your recent games come first</h2>
+<p>Paused games show their last picture in Recent and in your folders. Press <kbd>Down</kbd> to browse and <kbd>Up</kbd> for Recent.</p></div>
+<img src="recent.png" alt="The recent games, the last one first">
+</section>
+<section class="two">
+<div><h2>Folders that sort themselves</h2>
+<p>Group your games by genre, from A to Z, all together, or in your own folders. Change it whenever you like. Your files stay where they are.</p>
+<p>A game in the wrong genre? Change it on the game's page.</p></div>
+<img src="group-by.png" alt="The Group by setting, on Genre">
+<img src="genre-folder.png" alt="Inside a genre folder with three games">
+</section>
+<section class="two">
+<div><h2>A page for every game</h2>
+<p>Press <kbd>Y</kbd> to look at the box from all sides, or to choose the language and how the game runs. Each game remembers its own choices.</p></div>
+<img src="details.png" alt="A game's page: Play, Box, Options">
+<img src="options.png" alt="A game's options: language, DSi mode, CPU speed">
+</section>
+<section class="plain">
+<h2>The small things</h2>
+<p><kbd>+</kbd> and <kbd>−</kbd> change the volume. With <kbd>SELECT</kbd> held, they change the brightness.</p>
+<p>Press <kbd>X</kbd> to pick a game up, then move it or delete it.</p>
+<p>The manual is in the menu: <kbd>SELECT</kbd>, then Manual.</p>
+</section>
+<section class="plain">
+<h2>Safe to try</h2>
+<p>Setup runs on Windows, Mac and Linux. It keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched.</p>
+</section>
+<section class="plain" style="border:0">
+<h2>Good to know</h2>
+<p>Not every game can be paused. Homebrew can be paused and resumed, but it closes when you start another game.</p>
+<p>Porchlight builds on TWiLight Menu++ and nds-bootstrap by Rocket Robz and the DS-Homebrew contributors, who did not make or check it. Claude and Codex helped to build and test it. The sound effects were made with ElevenLabs.</p>
+<p><small>The pictures come from an emulator and show sample games made for this page. Porchlight includes no games.</small></p>
+</section>
+</html>

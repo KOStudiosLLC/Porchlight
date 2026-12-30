@@ -1,0 +1,26 @@
+# Review reconstruction of the scoped edits; old metrics line reconstructed, not a recovered historical snapshot.
+--- tools/native/home_tool.py
++++ tools/native/home_tool.py
+@@ -46,7 +46,9 @@
+    if profile.get('home_visible_label','Paused') not in result['native_text']:raise RuntimeError('Home was not visible after measured entry')
+   else:
+    result['tables']['resume']=rows(profile['resume_intervals'])
+-   result['metrics']={'black_ms':ms('top black write','game brightness restored'),'main_restore_ms':ms('main VRAM restore start','main VRAM restore end'),'sub_restore_ms':ms('main VRAM restore end','sub VRAM restore end')}
++   metric_intervals=profile.get('resume_metric_intervals',{'black_ms':['top black write','game brightness restored'],'main_restore_ms':['main VRAM restore start','main VRAM restore end'],'sub_restore_ms':['main VRAM restore end','sub VRAM restore end']})
++   result['metrics']={key:ms(*ends) for key,ends in metric_intervals.items()}
++   result['black_write_hook_observed']='top black write' in by
+    result['operator_hold_ms']=350;result['limitations']='350 ms is host key hold, not fixed program delay; debugger pauses can consume hold time. VBlank/key-release subintervals depend on phase. VRAM timings include copy/check helper. See native capture for first live frame; exact guest first-live endpoint is not inferred from IGM return.'
+    # Save independently observed motion bound after detach, without counting debugger-held black captures.
+    from PIL import Image
+--- tools/native/resume_trace.py
++++ tools/native/resume_trace.py
+@@ -23,7 +23,8 @@
+    g.cmd('s');active[pc]=(name,k);g.bp(pc,k);g.send('c');continue
+   if name=='sample keys':
+    name='guest B sampled';sampled=True
+-   active[0x2f8a068]=('resume frame returned',4);g.bp(0x2f8a068,4)
++   return_kind=profile.get('extra_points',{}).get('0x2f8a068',['resume frame returned',4])[1]
++   active[0x2f8a068]=('resume frame returned',return_kind);g.bp(0x2f8a068,return_kind)
+   r,e=snap(name);print(name,e['ticks'],flush=True)
+   if name=='IGM entry':
+    ret=r[14]&~1;retkind=2 if r[14]&1 else 4;active[ret]=('IGM returned to cardengine',retkind);g.bp(ret,retkind);chord('up')

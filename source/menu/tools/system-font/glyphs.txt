@@ -1,0 +1,2536 @@
+# The menu's system font: the one face every control bar prints its words in.
+#
+# Drawn by hand for this project, one ink level, every stroke one pixel wide,
+# so it can be put on the screen exactly as drawn: no anti-aliasing to throw
+# away, nothing to threshold, nothing to guess. It is the text sibling of the
+# SELECT keycap and the button marks (navButtonMarks.h), which are drawn the
+# same way. Part of this project and under its licence (GPL-3.0). Latin with
+# the accents of the menu's European languages, Cyrillic and Greek.
+#
+# This is the REGULAR weight. glyphs-bold.txt is the bold, for a theme whose
+# own lettering is bold: the same characters on the same grid, its own
+# drawings and marks, and this file's aliases and compositions.
+#
+# This file is the source of truth. sysfont.py turns it into
+# romsel_dsimenutheme/arm9/source/graphics/navSystemFontData.h
+#   python3 tools/system-font/sysfont.py --write     regenerate the header
+#   python3 tools/system-font/sysfont.py --check     fail if the header is stale
+# and tools/host-tests/system_font_lint_test.py holds every glyph to the rules
+# written here.
+#
+# ROWS are counted from the BASELINE, the last row a capital sits on: 0 is the
+# baseline, negative is up. A glyph block is
+#     glyph <character> <row of its first line>
+# followed by its rows, '#' ink and '.' clear, tight on both sides (no blank
+# column at either edge; the lint checks). SPACING: one clear column between
+# two glyph boxes, and two between two straight stems (n|u, i|l, H|i) - a side
+# is a stem when its edge column runs at least five rows and reaches the
+# glyph's top or bottom, which sysfont.py works out; nothing is set by hand. So
+# "nu" does not crowd and "oo" does not drift apart. A space is 4.
+#
+# The metrics - the lint holds every glyph of each class to them:
+#   capitals and digits   9 rows, -8..0
+#   x-height              7 rows, -6..0       (a c e m n o r s u v w x z ...)
+#   ascenders             9 rows, -8..0       (b d f h k l: the capital height)
+#   descenders            2 rows, +1..+2      (g j p q y)
+#   accents on lower case rows -9..-8, one clear row above the x-height
+#   accents on capitals   rows -11..-10, one clear row above the capitals
+# The control bars put the capitals on rows 177..185, centred on the bar axis
+# 181, exactly where the SELECT keycap's nine rows are. Accents reach row 174
+# and descenders row 187: both inside the 20-row band 172..191.
+#
+# Widths: lower case 5 (m w 7; i l 1; j 2; f r t 4), capitals 6 (E F L T V X Y
+# Z J 5; I 3; M N W 7), digits 5, space 4. A symmetric capital that must carry
+# a single-pixel centre (T V X Y) is odd; the round ones are 6, so their marks
+# have a 2- or 4-pixel form that centres exactly.
+
+metric cap 9
+metric xheight 7
+metric ascender 9
+metric descender 2
+metric space 4
+metric tracking 1
+
+# ------------------------------------------------------------------ capitals
+
+glyph A -8
+.####.
+#....#
+#....#
+#....#
+######
+#....#
+#....#
+#....#
+#....#
+
+glyph B -8
+#####.
+#....#
+#....#
+#....#
+#####.
+#....#
+#....#
+#....#
+#####.
+
+glyph C -8
+.####.
+#....#
+#.....
+#.....
+#.....
+#.....
+#.....
+#....#
+.####.
+
+glyph D -8
+#####.
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#####.
+
+glyph E -8
+#####
+#....
+#....
+#....
+####.
+#....
+#....
+#....
+#####
+
+glyph F -8
+#####
+#....
+#....
+#....
+####.
+#....
+#....
+#....
+#....
+
+glyph G -8
+.####.
+#....#
+#.....
+#.....
+#..###
+#....#
+#....#
+#....#
+.####.
+
+glyph H -8
+#....#
+#....#
+#....#
+#....#
+######
+#....#
+#....#
+#....#
+#....#
+
+glyph I -8
+###
+.#.
+.#.
+.#.
+.#.
+.#.
+.#.
+.#.
+###
+
+glyph J -8
+....#
+....#
+....#
+....#
+....#
+....#
+....#
+#...#
+.###.
+
+glyph K -8
+#....#
+#...#.
+#..#..
+#.#...
+##....
+#.#...
+#..#..
+#...#.
+#....#
+
+glyph L -8
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+#####
+
+glyph M -8
+#.....#
+##...##
+#.#.#.#
+#..#..#
+#.....#
+#.....#
+#.....#
+#.....#
+#.....#
+
+glyph N -8
+#.....#
+##....#
+#.#...#
+#.#...#
+#..#..#
+#...#.#
+#...#.#
+#....##
+#.....#
+
+glyph O -8
+.####.
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+.####.
+
+glyph P -8
+#####.
+#....#
+#....#
+#....#
+#####.
+#.....
+#.....
+#.....
+#.....
+
+glyph Q -8
+.####.
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+.####.
+....##
+
+glyph R -8
+#####.
+#....#
+#....#
+#....#
+#####.
+#..#..
+#...#.
+#....#
+#....#
+
+glyph S -8
+.####.
+#....#
+#.....
+#.....
+.####.
+.....#
+.....#
+#....#
+.####.
+
+glyph T -8
+#####
+..#..
+..#..
+..#..
+..#..
+..#..
+..#..
+..#..
+..#..
+
+glyph U -8
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+.####.
+
+glyph V -8
+#...#
+#...#
+#...#
+#...#
+#...#
+.#.#.
+.#.#.
+.#.#.
+..#..
+
+glyph W -8
+#.....#
+#.....#
+#.....#
+#.....#
+#..#..#
+#..#..#
+#..#..#
+#.#.#.#
+.#...#.
+
+glyph X -8
+#...#
+#...#
+.#.#.
+.#.#.
+..#..
+.#.#.
+.#.#.
+#...#
+#...#
+
+glyph Y -8
+#...#
+#...#
+#...#
+.#.#.
+..#..
+..#..
+..#..
+..#..
+..#..
+
+glyph Z -8
+#####
+....#
+...#.
+...#.
+..#..
+.#...
+.#...
+#....
+#####
+
+# ---------------------------------------------------------------- lower case
+
+glyph a -6
+.###.
+#...#
+....#
+.####
+#...#
+#...#
+.####
+
+glyph b -8
+#....
+#....
+####.
+#...#
+#...#
+#...#
+#...#
+#...#
+####.
+
+glyph c -6
+.###.
+#...#
+#....
+#....
+#....
+#...#
+.###.
+
+glyph d -8
+....#
+....#
+.####
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+
+glyph e -6
+.###.
+#...#
+#...#
+#####
+#....
+#...#
+.###.
+
+glyph f -8
+..##
+.#..
+###.
+.#..
+.#..
+.#..
+.#..
+.#..
+.#..
+
+glyph g -6
+.####
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+....#
+####.
+
+glyph h -8
+#....
+#....
+####.
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+
+glyph i -8
+#
+.
+#
+#
+#
+#
+#
+#
+#
+
+glyph j -8
+.#
+..
+.#
+.#
+.#
+.#
+.#
+.#
+.#
+.#
+#.
+
+glyph k -8
+#....
+#....
+#...#
+#..#.
+#.#..
+##...
+#.#..
+#..#.
+#...#
+
+glyph l -8
+#
+#
+#
+#
+#
+#
+#
+#
+#
+
+glyph m -6
+###.##.
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+
+glyph n -6
+####.
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+
+glyph o -6
+.###.
+#...#
+#...#
+#...#
+#...#
+#...#
+.###.
+
+glyph p -6
+####.
+#...#
+#...#
+#...#
+#...#
+#...#
+####.
+#....
+#....
+
+glyph q -6
+.####
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+....#
+....#
+
+glyph r -6
+###.
+#..#
+#...
+#...
+#...
+#...
+#...
+
+glyph s -6
+.####
+#....
+#....
+.###.
+....#
+....#
+####.
+
+glyph t -8
+.#..
+.#..
+###.
+.#..
+.#..
+.#..
+.#..
+.#..
+..##
+
+glyph u -6
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+
+glyph v -6
+#...#
+#...#
+#...#
+.#.#.
+.#.#.
+.#.#.
+..#..
+
+glyph w -6
+#.....#
+#.....#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+.##.##.
+
+glyph x -6
+#...#
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+#...#
+
+glyph y -6
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+....#
+####.
+
+glyph z -6
+#####
+....#
+...#.
+..#..
+.#...
+#....
+#####
+
+# -------------------------------------------------------------------- digits
+
+glyph 0 -8
+.###.
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+.###.
+
+glyph 1 -8
+..#..
+.##..
+#.#..
+..#..
+..#..
+..#..
+..#..
+..#..
+#####
+
+glyph 2 -8
+.###.
+#...#
+....#
+....#
+...#.
+..#..
+.#...
+#....
+#####
+
+glyph 3 -8
+.###.
+#...#
+....#
+....#
+..##.
+....#
+....#
+#...#
+.###.
+
+glyph 4 -8
+...#.
+..##.
+.#.#.
+#..#.
+#..#.
+#####
+...#.
+...#.
+...#.
+
+glyph 5 -8
+#####
+#....
+#....
+####.
+....#
+....#
+....#
+#...#
+.###.
+
+glyph 6 -8
+.###.
+#...#
+#....
+#....
+####.
+#...#
+#...#
+#...#
+.###.
+
+glyph 7 -8
+#####
+....#
+....#
+...#.
+...#.
+..#..
+..#..
+..#..
+..#..
+
+glyph 8 -8
+.###.
+#...#
+#...#
+#...#
+.###.
+#...#
+#...#
+#...#
+.###.
+
+glyph 9 -8
+.###.
+#...#
+#...#
+#...#
+.####
+....#
+....#
+#...#
+.###.
+
+# --------------------------------------------------------------- punctuation
+
+glyph ! -8
+#
+#
+#
+#
+#
+#
+#
+.
+#
+
+glyph " -8
+#.#
+#.#
+
+glyph # -7
+.#.#.
+.#.#.
+#####
+.#.#.
+#####
+.#.#.
+.#.#.
+
+glyph $ -9
+..#..
+.####
+#.#..
+#.#..
+.###.
+..#.#
+..#.#
+####.
+..#..
+
+glyph % -8
+.#...#
+#.#..#
+.#..#.
+....#.
+...#..
+..#...
+.#..#.
+.#.#.#
+#...#.
+
+glyph & -8
+.##...
+#..#..
+#..#..
+.##...
+.#.#.#
+#...#.
+#...#.
+#..#.#
+.##...
+
+glyph ' -8
+#
+#
+
+glyph ( -8
+..#
+.#.
+#..
+#..
+#..
+#..
+#..
+#..
+#..
+.#.
+..#
+
+glyph ) -8
+#..
+.#.
+..#
+..#
+..#
+..#
+..#
+..#
+..#
+.#.
+#..
+
+glyph * -8
+..#..
+#.#.#
+.###.
+#.#.#
+..#..
+
+glyph + -5
+..#..
+..#..
+#####
+..#..
+..#..
+
+glyph , 0
+.#
+#.
+
+glyph - -3
+####
+
+glyph . 0
+#
+
+glyph / -8
+....#
+....#
+...#.
+...#.
+..#..
+.#...
+.#...
+#....
+#....
+
+glyph : -5
+#
+.
+.
+.
+.
+#
+
+glyph ; -5
+.#
+..
+..
+..
+..
+.#
+#.
+
+glyph < -6
+...#
+..#.
+.#..
+#...
+.#..
+..#.
+...#
+
+glyph = -4
+####
+....
+####
+
+glyph > -6
+#...
+.#..
+..#.
+...#
+..#.
+.#..
+#...
+
+glyph ? -8
+.###.
+#...#
+....#
+....#
+...#.
+..#..
+..#..
+.....
+..#..
+
+glyph @ -8
+.####.
+#....#
+#.##.#
+#.#..#
+#.#..#
+#.####
+#.....
+#....#
+.####.
+
+glyph [ -8
+##
+#.
+#.
+#.
+#.
+#.
+#.
+#.
+#.
+#.
+##
+
+glyph \ -8
+#....
+#....
+.#...
+.#...
+..#..
+...#.
+...#.
+....#
+....#
+
+glyph ] -8
+##
+.#
+.#
+.#
+.#
+.#
+.#
+.#
+.#
+.#
+##
+
+glyph ^ -8
+..#..
+.#.#.
+#...#
+
+glyph _ 2
+#####
+
+glyph ` -8
+#.
+.#
+
+glyph { -8
+..#
+.#.
+.#.
+.#.
+.#.
+#..
+.#.
+.#.
+.#.
+.#.
+..#
+
+glyph | -8
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+
+glyph } -8
+#..
+.#.
+.#.
+.#.
+.#.
+..#
+.#.
+.#.
+.#.
+.#.
+#..
+
+glyph ~ -5
+.#...
+#.#.#
+...#.
+
+# -------------------------------------------------- Latin-1 and punctuation
+
+# no-break space: the advance of a space, no ink
+glyph U+00A0 space
+
+glyph ¡ -6
+#
+.
+#
+#
+#
+#
+#
+#
+#
+
+glyph ¿ -6
+..#..
+.....
+..#..
+..#..
+.#...
+#....
+#....
+#...#
+.###.
+
+glyph £ -8
+..##.
+.#..#
+.#...
+.#...
+####.
+.#...
+.#...
+.#...
+#####
+
+glyph ¥ -8
+#...#
+#...#
+.#.#.
+..#..
+#####
+..#..
+#####
+..#..
+..#..
+
+glyph © -7
+.#####.
+#.....#
+#.###.#
+#.#...#
+#.###.#
+#.....#
+.#####.
+
+glyph ® -7
+.#####.
+#.....#
+#.##..#
+#.#.#.#
+#.##..#
+#.#.#.#
+.#####.
+
+glyph ° -8
+.#.
+#.#
+.#.
+
+# the ordinal indicators of Portuguese, Spanish and Galician ("Nº", "1ª")
+glyph ª -8
+.##
+#.#
+.##
+...
+###
+
+glyph º -8
+.#.
+#.#
+.#.
+...
+###
+
+glyph ± -6
+..#..
+..#..
+#####
+..#..
+..#..
+.....
+#####
+
+glyph × -5
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+
+glyph ÷ -5
+..#..
+.....
+#####
+.....
+..#..
+
+glyph « -5
+..#.#
+.#.#.
+#.#..
+.#.#.
+..#.#
+
+glyph » -5
+#.#..
+.#.#.
+..#.#
+.#.#.
+#.#..
+
+glyph · -3
+#
+
+glyph – -3
+#####
+
+glyph — -3
+########
+
+glyph ‘ -8
+#.
+.#
+
+glyph ’ -8
+.#
+#.
+
+glyph ‚ 0
+.#
+#.
+
+glyph “ -8
+#.#.
+.#.#
+
+glyph ” -8
+.#.#
+#.#.
+
+glyph „ 0
+.#.#
+#.#.
+
+glyph … 0
+#.#.#
+
+glyph ‹ -5
+..#
+.#.
+#..
+.#.
+..#
+
+glyph › -5
+#..
+.#.
+..#
+.#.
+#..
+
+glyph € -8
+..###.
+.#...#
+#.....
+####..
+#.....
+####..
+#.....
+.#...#
+..###.
+
+# ---------------------------------------- letters drawn whole, not composed
+
+# dotless i: the base every accented i is built on
+glyph ı -6
+#
+#
+#
+#
+#
+#
+#
+
+glyph ß -8
+.###.
+#...#
+#...#
+#..#.
+#.#..
+#..#.
+#...#
+#...#
+#.##.
+
+glyph æ -6
+.##.##.
+#..#..#
+...#..#
+.######
+#..#...
+#..#..#
+.##.##.
+
+glyph Æ -8
+.######
+#..#...
+#..#...
+#..#...
+######.
+#..#...
+#..#...
+#..#...
+#..####
+
+glyph œ -6
+.##.##.
+#..#..#
+#..#..#
+#..####
+#..#...
+#..#..#
+.##.##.
+
+glyph Œ -8
+.######
+#..#...
+#..#...
+#..#...
+#..###.
+#..#...
+#..#...
+#..#...
+.######
+
+glyph ø -6
+.###.
+#...#
+#..##
+#.#.#
+##..#
+#...#
+.###.
+
+glyph Ø -8
+.####.
+#....#
+#....#
+#...##
+#..#.#
+#.#..#
+##...#
+#....#
+.####.
+
+glyph ł -8
+.#.
+.#.
+.#.
+.##
+.#.
+##.
+.#.
+.#.
+.#.
+
+glyph Ł -8
+.#...
+.#...
+.#...
+.##..
+.#...
+##...
+.#...
+.#...
+.####
+
+# l and L with the Catalan middle dot
+glyph ŀ -8
+#..
+#..
+#..
+#..
+#.#
+#..
+#..
+#..
+#..
+
+glyph Ŀ -8
+#....
+#....
+#....
+#....
+#..#.
+#....
+#....
+#....
+#####
+
+# the Czech and Slovak soft marks on d and t are an apostrophe, not a caron
+glyph ď -8
+....#.#
+....#.#
+.####..
+#...#..
+#...#..
+#...#..
+#...#..
+#...#..
+.####..
+
+glyph ť -8
+.#..#
+.#..#
+###..
+.#...
+.#...
+.#...
+.#...
+.#...
+..##.
+
+# ------------------------------------------------------------------ Cyrillic
+#
+# Russian, Ukrainian, Belarusian, Bulgarian and Kazakh. A letter that is the
+# same shape as a Latin one is that glyph (alias below), so it cannot drift.
+
+glyph Б -8
+######
+#.....
+#.....
+#.....
+#####.
+#....#
+#....#
+#....#
+#####.
+
+glyph Г -8
+#####
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+
+glyph Д -8
+..####
+..#..#
+..#..#
+..#..#
+.#...#
+.#...#
+.#...#
+#....#
+######
+#....#
+
+glyph Ж -8
+#..#..#
+.#.#.#.
+.#.#.#.
+..###..
+...#...
+..###..
+.#.#.#.
+.#.#.#.
+#..#..#
+
+glyph И -8
+#.....#
+#....##
+#...#.#
+#...#.#
+#..#..#
+#.#...#
+#.#...#
+##....#
+#.....#
+
+glyph Л -8
+..####
+..#..#
+..#..#
+..#..#
+..#..#
+..#..#
+..#..#
+.#...#
+#....#
+
+glyph П -8
+######
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+#....#
+
+glyph У -8
+#...#
+#...#
+#...#
+#...#
+#...#
+.####
+....#
+....#
+.###.
+
+glyph Ф -8
+...#...
+.#####.
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+.#####.
+...#...
+...#...
+
+glyph Ц -8
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+######
+.....#
+
+glyph Ч -8
+#...#
+#...#
+#...#
+#...#
+.####
+....#
+....#
+....#
+....#
+
+glyph Ш -8
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#######
+
+glyph Щ -8
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+########
+.......#
+
+glyph Ъ -8
+##....
+.#....
+.#....
+.#....
+.####.
+.#...#
+.#...#
+.#...#
+.####.
+
+glyph Ы -8
+#.....#
+#.....#
+#.....#
+#.....#
+####..#
+#...#.#
+#...#.#
+#...#.#
+####..#
+
+glyph Ь -8
+#....
+#....
+#....
+#....
+####.
+#...#
+#...#
+#...#
+####.
+
+glyph Э -8
+.####.
+#....#
+.....#
+.....#
+..####
+.....#
+.....#
+#....#
+.####.
+
+glyph Ю -8
+#..###.
+#.#...#
+#.#...#
+#.#...#
+###...#
+#.#...#
+#.#...#
+#.#...#
+#..###.
+
+glyph Я -8
+.#####
+#....#
+#....#
+#....#
+.#####
+..#..#
+.#...#
+#....#
+#....#
+
+glyph Є -8
+.####.
+#....#
+#.....
+#.....
+####..
+#.....
+#.....
+#....#
+.####.
+
+glyph Ґ -9
+....#
+#####
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+#....
+
+glyph Ә -8
+.####.
+#....#
+.....#
+.....#
+######
+#....#
+#....#
+#....#
+.####.
+
+glyph Ғ -8
+.#####
+.#....
+.#....
+.#....
+###...
+.#....
+.#....
+.#....
+.#....
+
+glyph Қ -8
+#....#.
+#...#..
+#..#...
+#.#....
+##.....
+#.#....
+#..#...
+#...#..
+#....##
+......#
+
+glyph Ң -8
+#....#.
+#....#.
+#....#.
+#....#.
+######.
+#....#.
+#....#.
+#....#.
+#....##
+......#
+
+glyph Ө -8
+.####.
+#....#
+#....#
+#....#
+######
+#....#
+#....#
+#....#
+.####.
+
+glyph Ұ -8
+#...#
+#...#
+#...#
+.#.#.
+..#..
+#####
+..#..
+..#..
+..#..
+
+glyph Һ -8
+#.....
+#.....
+#.....
+#.....
+#####.
+#....#
+#....#
+#....#
+#....#
+
+glyph б -8
+.####
+#....
+#....
+####.
+#...#
+#...#
+#...#
+#...#
+.###.
+
+glyph в -6
+####.
+#...#
+#...#
+####.
+#...#
+#...#
+####.
+
+glyph г -6
+####
+#...
+#...
+#...
+#...
+#...
+#...
+
+glyph д -6
+..####
+..#..#
+..#..#
+.#...#
+.#...#
+#....#
+######
+#....#
+
+glyph ж -6
+#..#..#
+.#.#.#.
+..###..
+...#...
+..###..
+.#.#.#.
+#..#..#
+
+glyph з -6
+.###.
+#...#
+....#
+..##.
+....#
+#...#
+.###.
+
+glyph и -6
+#...#
+#...#
+#..##
+#.#.#
+##..#
+#...#
+#...#
+
+glyph к -6
+#...#
+#..#.
+#.#..
+##...
+#.#..
+#..#.
+#...#
+
+glyph л -6
+..###
+..#.#
+..#.#
+..#.#
+..#.#
+.#..#
+#...#
+
+glyph м -6
+#.....#
+##...##
+#.#.#.#
+#..#..#
+#.....#
+#.....#
+#.....#
+
+glyph н -6
+#...#
+#...#
+#...#
+#####
+#...#
+#...#
+#...#
+
+glyph п -6
+#####
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+
+glyph т -6
+#####
+..#..
+..#..
+..#..
+..#..
+..#..
+..#..
+
+glyph ф -8
+...#...
+...#...
+.#####.
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+.#####.
+...#...
+...#...
+
+glyph ц -6
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+######
+.....#
+
+glyph ч -6
+#...#
+#...#
+#...#
+.####
+....#
+....#
+....#
+
+glyph ш -6
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#######
+
+glyph щ -6
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+#..#..#.
+########
+.......#
+
+glyph ъ -6
+##....
+.#....
+.#....
+.####.
+.#...#
+.#...#
+.####.
+
+glyph ы -6
+#.....#
+#.....#
+#.....#
+####..#
+#...#.#
+#...#.#
+####..#
+
+glyph ь -6
+#....
+#....
+#....
+####.
+#...#
+#...#
+####.
+
+glyph э -6
+.###.
+#...#
+....#
+..###
+....#
+#...#
+.###.
+
+glyph ю -6
+#..###.
+#.#...#
+#.#...#
+###...#
+#.#...#
+#.#...#
+#..###.
+
+glyph я -6
+.####
+#...#
+#...#
+.####
+..#.#
+.#..#
+#...#
+
+glyph є -6
+.###.
+#...#
+#....
+####.
+#....
+#...#
+.###.
+
+glyph ґ -7
+...#
+####
+#...
+#...
+#...
+#...
+#...
+#...
+
+glyph ә -6
+.###.
+#...#
+....#
+#####
+#...#
+#...#
+.###.
+
+glyph ғ -6
+.####
+.#...
+.#...
+###..
+.#...
+.#...
+.#...
+
+glyph қ -6
+#...#.
+#..#..
+#.#...
+##....
+#.#...
+#..#..
+#...##
+.....#
+
+glyph ң -6
+#...#.
+#...#.
+#...#.
+#####.
+#...#.
+#...#.
+#...##
+.....#
+
+glyph ө -6
+.###.
+#...#
+#...#
+#####
+#...#
+#...#
+.###.
+
+glyph ү -6
+#...#
+#...#
+.#.#.
+.#.#.
+..#..
+..#..
+..#..
+..#..
+..#..
+
+glyph ұ -6
+#...#
+#...#
+.#.#.
+.#.#.
+..#..
+#####
+..#..
+..#..
+..#..
+
+# --------------------------------------------------------------------- Greek
+#
+# The Greek the menu's translation writes. As with Cyrillic, a letter that is
+# the Latin shape is that glyph (alias below); ω is the w and ι the dotless i.
+
+glyph Δ -8
+...#...
+...#...
+..#.#..
+..#.#..
+.#...#.
+.#...#.
+#.....#
+#.....#
+#######
+
+glyph Θ -8
+.####.
+#....#
+#....#
+#....#
+#.##.#
+#....#
+#....#
+#....#
+.####.
+
+glyph Λ -8
+..#..
+.#.#.
+.#.#.
+.#.#.
+#...#
+#...#
+#...#
+#...#
+#...#
+
+glyph Ξ -8
+#####
+.....
+.....
+.....
+.###.
+.....
+.....
+.....
+#####
+
+glyph Σ -8
+#####
+#....
+.#...
+..#..
+...#.
+..#..
+.#...
+#....
+#####
+
+glyph Ψ -8
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+.#.#.#.
+..###..
+...#...
+...#...
+...#...
+
+glyph Ω -8
+..###..
+.#...#.
+#.....#
+#.....#
+#.....#
+.#...#.
+..#.#..
+..#.#..
+###.###
+
+glyph α -6
+.###.#
+#...##
+#...#.
+#...#.
+#...#.
+#...##
+.###.#
+
+glyph β -8
+.###.
+#...#
+#...#
+####.
+#...#
+#...#
+#...#
+#...#
+####.
+#....
+#....
+
+glyph γ -6
+#...#
+#...#
+.#.#.
+.#.#.
+..#..
+..#..
+..#..
+.#.#.
+..#..
+
+glyph δ -8
+.####
+#....
+.#...
+.###.
+#...#
+#...#
+#...#
+#...#
+.###.
+
+glyph ε -6
+.###
+#...
+#...
+.##.
+#...
+#...
+.###
+
+glyph ζ -8
+#####
+...#.
+..#..
+.#...
+#....
+#....
+#....
+#....
+.###.
+....#
+...#.
+
+glyph η -6
+####.
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+....#
+....#
+
+glyph θ -8
+.###.
+#...#
+#...#
+#...#
+#####
+#...#
+#...#
+#...#
+.###.
+
+glyph λ -8
+#....
+.#...
+.#...
+..#..
+..#..
+.#.#.
+.#.#.
+#...#
+#...#
+
+glyph μ -6
+#...#
+#...#
+#...#
+#...#
+#...#
+#..##
+###.#
+#....
+#....
+
+glyph ξ -8
+#####
+.#...
+#....
+.###.
+#....
+#....
+#....
+#....
+.###.
+....#
+...#.
+
+glyph π -6
+######
+.#..#.
+.#..#.
+.#..#.
+.#..#.
+.#..#.
+.#..#.
+
+glyph ρ -6
+.###.
+#...#
+#...#
+#...#
+#...#
+#...#
+####.
+#....
+#....
+
+glyph σ -6
+.#####
+#...#.
+#...#.
+#...#.
+#...#.
+#...#.
+.###..
+
+glyph ς -6
+.###
+#...
+#...
+#...
+#...
+#...
+.##.
+...#
+..#.
+
+glyph τ -6
+#####
+..#..
+..#..
+..#..
+..#..
+..#..
+...##
+
+glyph υ -6
+#...#
+#...#
+#...#
+#...#
+#...#
+#...#
+.###.
+
+glyph χ -6
+#...#
+#...#
+.#.#.
+.#.#.
+..#..
+.#.#.
+.#.#.
+#...#
+#...#
+
+glyph ψ -8
+...#...
+...#...
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+#..#..#
+.#.#.#.
+..###..
+...#...
+...#...
+
+# ---------------------------------------------------------------- the marks
+#
+# mark <name> <above|below> then one or both of odd=<a> even=<a>: the shape
+# is used for bases of that width parity, and <a> says where it goes across -
+# 'c' centres it on the base, a number is the mark's own column that lands on
+# the base's centre column. Above: the mark's last row is one clear row over
+# the base's first. Below: the mark's first row is the row under the base.
+
+mark acute above odd=0 even=c
+.#
+#.
+
+mark grave above odd=1 even=c
+#.
+.#
+
+mark circumflex above odd=c
+.#.
+#.#
+
+mark circumflex above even=c
+.##.
+#..#
+
+mark caron above odd=c
+#.#
+.#.
+
+mark caron above even=c
+#..#
+.##.
+
+mark breve above odd=c
+#...#
+.###.
+
+mark breve above even=c
+#..#
+.##.
+
+mark tilde above odd=c
+.#..#
+#.##.
+
+mark tilde above even=c
+.#.#
+#.#.
+
+mark diaeresis above odd=c
+#.#
+
+mark diaeresis above even=c
+#..#
+
+mark dot above odd=c
+#
+
+mark ring above odd=c
+.#.
+#.#
+.#.
+
+mark ring above even=c
+.##.
+#..#
+.##.
+
+mark dblacute above odd=1 even=c
+.#.#
+#.#.
+
+mark cedilla below odd=1 even=1
+.#
+#.
+
+mark ogonek below odd=right even=right
+#.
+.#
+
+# The Greek tonos on a capital stands before the letter, at its top left, not
+# over it: 'left' puts it there, one clear column from the letter.
+mark tonos left odd=c even=c
+.#
+#.
+
+# The dialytika with a tonos between its dots (ΐ ΰ).
+mark dialytikatonos above odd=c
+...#.
+#.#.#
+
+# ------------------------------------------------------- composed letters
+#
+# compose <character> <base> <mark> [dx=<n>] [dy=<n>] [form=odd|even]: dx
+# puts the mark's first column on that column of the base; dy moves it down that
+# many rows; form picks a mark's odd or even shape whatever the base's width.
+# The ring on a capital sits on it, so the capital's accents stay within -11:
+# on the round-topped A that is the three-pixel ring, so its foot is a single
+# pixel on the A's top and no two-pixel blob is made where they meet.
+
+compose À A grave
+compose Á A acute
+compose Â A circumflex
+compose Ã A tilde
+compose Ä A diaeresis
+compose Å A ring form=odd dx=2 dy=1
+compose Ç C cedilla
+compose È E grave
+compose É E acute
+compose Ê E circumflex
+compose Ë E diaeresis
+compose Ì I grave
+compose Í I acute
+compose Î I circumflex
+compose Ï I diaeresis
+compose Ñ N tilde
+compose Ò O grave
+compose Ó O acute
+compose Ô O circumflex
+compose Õ O tilde
+compose Ö O diaeresis
+compose Ù U grave
+compose Ú U acute
+compose Û U circumflex
+compose Ü U diaeresis
+compose Ý Y acute
+compose à a grave
+compose á a acute
+compose â a circumflex
+compose ã a tilde
+compose ä a diaeresis
+compose å a ring
+compose ç c cedilla
+compose è e grave
+compose é e acute
+compose ê e circumflex
+compose ë e diaeresis
+compose ì ı grave
+compose í ı acute
+compose î ı circumflex
+compose ï ı diaeresis
+compose ñ n tilde
+compose ò o grave
+compose ó o acute
+compose ô o circumflex
+compose õ o tilde
+compose ö o diaeresis
+compose ù u grave
+compose ú u acute
+compose û u circumflex
+compose ü u diaeresis
+compose ý y acute
+compose ÿ y diaeresis
+compose Ă A breve
+compose ă a breve
+compose Ą A ogonek
+compose ą a ogonek
+compose Ć C acute
+compose ć c acute
+compose Č C caron
+compose č c caron
+compose Ď D caron
+compose Ě E caron
+compose ě e caron
+compose Ę E ogonek
+compose ę e ogonek
+compose Ğ G breve
+compose ğ g breve
+compose İ I dot
+compose Ń N acute
+compose ń n acute
+compose Ň N caron
+compose ň n caron
+compose Ő O dblacute
+compose ő o dblacute
+compose Ř R caron
+compose ř r caron dx=0
+compose Ś S acute
+compose ś s acute
+compose Š S caron
+compose š s caron
+compose Ş S cedilla
+compose ş s cedilla
+compose Ș S cedilla
+compose ș s cedilla
+compose Ť T caron
+compose Ţ T cedilla
+compose ţ t cedilla dx=1
+compose Ț T cedilla
+compose ț t cedilla dx=1
+compose Ů U ring dy=1
+compose ů u ring
+compose Ű U dblacute
+compose ű u dblacute
+compose Ÿ Y diaeresis
+compose Ź Z acute
+compose ź z acute
+compose Ż Z dot
+compose ż z dot
+compose Ž Z caron
+compose ž z caron
+
+# ---------------------------------------------------------------- aliases
+#
+# alias <character> <glyph>: the same pixels as that glyph - the Cyrillic and
+# Greek letters that are the Latin letter, and the Greek punctuation that is
+# the Latin one.
+
+alias А A
+alias В B
+alias Е E
+alias З 3
+alias І I
+alias К K
+alias М M
+alias Н H
+alias О O
+alias Р P
+alias С C
+alias Т T
+alias Х X
+alias Ү Y
+alias а a
+alias е e
+alias і i
+alias о o
+alias р p
+alias с c
+alias у y
+alias х x
+alias һ h
+alias Α A
+alias Β B
+alias Γ Г
+alias Ε E
+alias Ζ Z
+alias Η H
+alias Ι I
+alias Κ K
+alias Μ M
+alias Ν N
+alias Ο O
+alias Π П
+alias Ρ P
+alias Τ T
+alias Υ Y
+alias Φ Ф
+alias Χ X
+alias κ к
+alias ν v
+alias ο o
+alias φ ф
+alias ω w
+alias ι ı
+alias U+037E ;
+alias U+0387 ·
+
+compose Ё E diaeresis
+compose Й И breve
+compose Ї I diaeresis
+compose Ў У breve
+compose ё e diaeresis
+compose й и breve
+compose ї ı diaeresis
+compose ў y breve
+compose Ά A tonos
+compose Έ E tonos
+compose Ή H tonos
+compose Ί I tonos
+compose Ό O tonos
+compose Ύ Y tonos
+compose Ώ Ω tonos
+compose Ϊ I diaeresis
+compose Ϋ Y diaeresis
+compose ά α acute
+compose έ ε acute
+compose ή η acute
+compose ί ı acute
+compose ό o acute
+compose ύ υ acute
+compose ώ w acute
+compose ϊ ı diaeresis
+compose ϋ υ diaeresis
+compose ΐ ı dialytikatonos
+compose ΰ υ dialytikatonos

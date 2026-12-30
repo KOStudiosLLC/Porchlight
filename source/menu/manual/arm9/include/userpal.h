@@ -1,0 +1,1 @@
+#include "settings/manualPalette.h"

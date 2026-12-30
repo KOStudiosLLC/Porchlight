@@ -1,0 +1,14 @@
+{
+  "calico_source_commit": "81b75e314d57ed1784545e28554e567f26f572f1",
+  "source_origin": "https://github.com/devkitPro/calico",
+  "installed_package": "calico 1.2.0-1",
+  "archive_compiler": "devkitARM GCC 15.2.0, from archive DWARF producer",
+  "diagnostic_compiler": "devkitARM GCC 16.1.0, current pinned local compiler",
+  "calico_tree_sha256": "e8346b8d45d09373597f1b389718ee22d169e6a127ec94c174eb4cde48aaa65f",
+  "calico_ds7_sha256": "bf55f4a55d036d45e8e18908bc874b82094ef10fa57d60cae8512a96c741e25d",
+  "calico_ds9_sha256": "e58b442ae4ae57130666a08fef568cfa5496e8052336a359a7b8da288c34c27a",
+  "gcc_sha256": "0defac10407e5c0ec6cb18d52d904f86c701a588e9d5e7aa578fe05c91076e3f",
+  "cc1_sha256": "e009d3180b789097a2ae7e14d93196b9d2001d4fffa5dd7d9d48624569274199",
+  "baseline_arm7_loadable_sha256": "fbef2e460a8cfef5e93880d4dc437c0eba80bd3aa83adb0ab6cae637b960bfae",
+  "new_diagnostic_image": "NOT BUILT; explicit separate ARM7 source exception, not baseline acceptance"
+}

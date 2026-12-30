@@ -1,0 +1,9 @@
+#undef fopen
+#undef fclose
+#undef fileno
+#undef ftruncate
+#undef stat
+#undef remove
+#undef rename
+#undef FAT_getAttr
+#undef FAT_setAttr

@@ -1,0 +1,50 @@
+%rename link                old_link
+
+# Modern-toolchain port: this project's own custom *link/*startfile used
+# to chain onto the raw toolchain default link spec (old_link, since no
+# earlier -specs=ds_arm9.specs was ever passed for it to override) and
+# pulled in the OLD ds_arm9_crt0%O%s startup object plus a project-owned
+# ds_arm9_twlm.mem memory-region override layered under the OLD
+# ds_arm9.ld linker script.
+#
+# That combination cannot work against modern libnds/Calico: confirmed by
+# the actual link error this produces (undefined reference to
+# __libnds_mpu_setup/__dsimode/__secure_area__/initSystem/__libnds_exit,
+# all from ds_arm9_crt0.o) - the OLD crt0 object expects OLD libnds9.a
+# internals that modern Calico genuinely does not provide any more
+# (confirmed by reading Calico's own real ds9.specs, fetched from the
+# installed devkitPro: its own *startfile is just
+# "crti%O%s crtbegin%O%s --require-defined=main", no crt0 object at all -
+# modern Calico's ARM9 startup is linked differently, via -lcalico_ds9
+# itself, not this now-incompatible external object).
+#
+# Real fix, not stubbed: this file's *link/*startfile now match Calico's
+# own actual ds9.specs (confirmed by reading it directly at
+# /opt/devkitpro/calico/share/ds9.specs) - using Calico's own real,
+# self-contained ds9.ld (confirmed present at /opt/devkitpro/calico/lib/
+# ds9.ld; referenced here by absolute path since this custom specs file,
+# unlike devkitARM's own ds_rules, does not go through the %s
+# startfile-prefix search that would otherwise find a bare "ds9.ld").
+#
+# DISCLOSED CHANGE: ds9.ld is a sophisticated, fully self-contained
+# script (its own MEMORY/PHDRS blocks, LMA/VMA split for DSi TWL mode,
+# secure-area/bootstub sections) with no hook for an external memory-
+# layout override the way the old ds_arm9.mem convention had - this
+# project's own custom ewram/dtcm placement (ds_arm9_twlm.mem: ewram
+# origin 0x02004000 instead of stock 0x02000000, dtcm at 0x0b000000
+# instead of Calico's fixed 0x02ff0000) could not be preserved without
+# rewriting Calico's own linker script internals by hand against a
+# layout this session does not know the original rationale for -
+# explicitly NOT attempted, to avoid exactly the kind of unverifiable-
+# without-hardware linker-script risk already flagged elsewhere in this
+# port (see modern-toolchain/RESULT.md, universal/bootloader_menu's own
+# two remaining linker symbols). This candidate now builds against
+# Calico's own real, standard ARM9 memory layout instead - the same one
+# the physical probe and every other Calico-based binary in this packet
+# already use successfully - not a custom one.
+*link:
+%(old_link) -dT /opt/devkitpro/calico/lib/ds9.ld --gc-sections --nmagic --no-warn-rwx-segments --use-blx
+
+*startfile:
+crti%O%s crtbegin%O%s --require-defined=main
+

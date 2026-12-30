@@ -1,0 +1,46 @@
+{
+  "schema": 2,
+  "normal_resident_max_bytes": 2654208,
+  "normal_resident_why": "2026-12-26: 2,592 KiB, with the new lower screen (the lead's word). It brought 353 KB; the heaviest themes keep 683 KB in one piece, and the end of the DS-mode sections (normal_ds_mode_max_bytes) is the nearer border now. Before: 2026-12-25: raised once, with the start scene's version, from 2,112 KiB to 2,240 KiB (the lead's decision). What brought the bytes: Browse and Sort 86 KB (many small functions, no big piece), the start scene about 29 KB; before it the menu stood at 2,162,340 B, 349 B under the old line. This line is ours. What binds is the DS-mode line under the linker's check (318.6 KiB free before the start scene) and, first of all, menu_room below: the largest free piece at the tightest walk of the heaviest themes, never under 200 KB (least_piece_bytes), and 64 covers. Measured there on 25 December in the emulator: Yoshi 503 KB, Hollow Knight 509 KB. A version that comes near that floor is red, whatever this line says. The next raise only after somebody has won bytes back first (256 KB of unused reservation in the menu are on the list). 2026-12-24: raised from 1,966,080 (1,920 KiB) to 2,112 KiB, in the commit that moves bnriconTile (375 KB) out of the menu's fixed arrays into its working memory (source/keptRoom.h). What binds the normal image is still the DS-mode line under the linker's check, unchanged with its 32 KiB reserve, and it has more room than before the move: measured in finished builds, 64.1 KiB free with the new game case before it (cb7eaf0), 355.3 KiB after it (a2e8515: normal resident 2,103,924 B), link-4 279.6 KiB. The Home arena ceiling holds Home only; this line may not pass the normal DS-mode line. 2026-12-23: raised from 1,835,008 (1,792 KiB) to 1,920 KiB. The old figure was Home's arena line put on both images while Home still took its resident part from the normal one. Home is its own image (guesthw) with its own line, unchanged here, and is 331 KiB under it; the normal menu never lies in the arena. What binds the normal image is the DS-mode line under the linker's check, also unchanged. Measured on top of d36fd9c: normal resident 1,930,756 B, 128.1 KiB under the linker; link-4 51.9 KiB under it.",
+  "home_guest_resident_max_bytes": 1835008,
+  "home_arena_ceiling_bytes": 2097152,
+  "reserved_headroom_bytes": 262144,
+  "ds_mode_ceiling_bytes": 3665920,
+  "ds_mode_reserve_bytes": 32768,
+  "normal_ds_mode_max_bytes": 3633152,
+  "home_guest_total_max_bytes": 4194304,
+  "home_guest_total_ceiling_bytes": 4718592,
+  "menu_room": {
+    "least_piece_bytes": 204800,
+    "least_covers": 64,
+    "why": "A request that is refused in the middle of a page ends the menu or leaves something out, so the heaviest theme must keep room to spare. The largest single request of a visit is the inside of the case, 152 KB; 200 KB lets it through beside smaller ones. Below 64 covers the manual has nothing left to borrow. Figures: menu 697d1e4 in the emulator, 25 December 2026, themes Yoshi and Hollow Knight, tightest place = a case opened the second time; read in whole KB, rounded down. Measure them again when a theme or a page takes more.",
+    "measured_heap_start": 36730208,
+    "measured_reserve_bytes": 1703936,
+    "cover_bytes": 58880,
+    "whole_store_covers": 96,
+    "whole_store_bytes": 6147396,
+    "measured_store_bytes": 6409540,
+    "themes": {
+      "Yoshi": {
+        "free_before_store": 7544832,
+        "least_piece": 411648
+      },
+      "Hollow Knight": {
+        "free_before_store": 7540736,
+        "least_piece": 513024
+      }
+    }
+  },
+  "data_object_max_bytes": 4096,
+  "data_objects_allowed": {},
+  "data_objects_why": {},
+  "const_copy_min_bytes": 1024,
+  "const_copies_allowed": {},
+  "const_copies_why": {},
+  "const_copy_definition": "A read-only table of const_copy_min_bytes or more whose bytes are in the image at more than one address (data objects in allocated, non-writable sections; Calico links .rodata into .main). A table defined static const in a header gets a copy in every file that includes it: define it once in a .cpp and declare it extern in the header. 1 KiB catches art and lookup tables.",
+  "resident_definition": "Sum of nonempty ELF SHF_ALLOC sections except SHT_NOBITS. This includes loadable code, initialized data, and fixed boot sections; INFO cold pages do not count.",
+  "ds_mode_definition": "Main RAM from 0x02001000 (ORIGIN(main) in Calico's ds9.ld) to the end of the DS-mode sections: the later of the linker's own location counter at its 'DS-mode sections overflow DS ARM9 memory size (3.5 MB)' check (__heap_start_ntr) and the end of any allocated section or cold page placed in main RAM. Code, read-only and initialised data, BSS, cold pages (they are linked after the BSS in the normal image) and alignment all count; DSi-only .twl* sections do not. The ceiling is the linker's line, 0x02380000 - 0x02001000.",
+  "guest_total_definition": "Home guest resident + zero-filled (BSS) + cold pages: the arena image and what the image takes of the lent card cache. The binding Home lines stay the resident line above and the Home fit guard's BSS line and heap floor (home-fit-guard.py).",
+  "rationale": "Resident (round 1): the Stage 0 Home arena ceiling is 2,048 KiB; holding 256 KiB unused puts both the normal menu and its Home guest at or below 1,792 KiB. DS-mode (round 2, 2026-09-25): the static buffers count too; the normal image is held 32 KiB under the linker, so a failure never arrives together with an unlinkable tree. Home guest total: 1,792 KiB resident + 2,304 KiB BSS; each holds 256 KiB under its ceiling. New features take storage and heap by default (tools/cold-pages/LANE-RULE.md), so these lines are fail lines, not allowances.",
+  "data_definition": "An initialised-data object is a symbol of an allocated, writable section that is not zero-filled (.main.rw, .dtcm, .twl.rw). Any over data_object_max_bytes must be in data_objects_allowed, at most that size, with its reason in data_objects_why. Zero-filled objects (BSS) cost the DS-mode image and Home's lent memory; initialised ones cost the image, Home's arena and Home's copy at every entry as well."
+}

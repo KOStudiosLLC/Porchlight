@@ -1,0 +1,2 @@
+This nds-bootstrap starts the console's own menu from the memory card when NDS_PATH is sysmenu: (retail/common/include/home_title.h).
+The menu looks for this file before it relies on that.

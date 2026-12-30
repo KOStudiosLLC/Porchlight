@@ -1,0 +1,96 @@
+{
+  "source": "https://github.com/notofonts/arabic/releases/tag/NotoSansArabic-v2.013",
+  "license": "OFL-1.1",
+  "files": {
+    "NotoSansArabic-Regular.ttf": "bdff3e5659d67e67def05b33f749683b9376ae819d65d3dd62ac4640b3aaef48",
+    "OFL.txt": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
+    "NotoSansArabic-v2.013.zip": "1301aceaea84c501cf2e6dcfb3182e2328c8eae5725817fcb239672bda7154f1"
+  },
+  "faces": [
+    {
+      "face": "small",
+      "cellHeight": 16,
+      "extraAbove": 2,
+      "extraBelow": 5,
+      "marks": [
+        {
+          "mark": "U+0651",
+          "base": "U+FEFB",
+          "top": -2,
+          "left": 1,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "mark": "U+0651",
+          "base": "U+FEFC",
+          "top": -1,
+          "left": 1,
+          "w": 5,
+          "h": 4
+        },
+        {
+          "mark": "U+064D",
+          "base": "U+0631",
+          "top": 16,
+          "left": 0,
+          "w": 5,
+          "h": 5
+        },
+        {
+          "mark": "U+064D",
+          "base": "U+FEAE",
+          "top": 16,
+          "left": 0,
+          "w": 5,
+          "h": 5
+        }
+      ]
+    },
+    {
+      "face": "large",
+      "cellHeight": 17,
+      "extraAbove": 2,
+      "extraBelow": 6,
+      "marks": [
+        {
+          "mark": "U+0651",
+          "base": "U+FEFB",
+          "top": -2,
+          "left": 1,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "mark": "U+0651",
+          "base": "U+FEFC",
+          "top": -2,
+          "left": 1,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "mark": "U+064D",
+          "base": "U+0631",
+          "top": 18,
+          "left": 0,
+          "w": 5,
+          "h": 5
+        },
+        {
+          "mark": "U+064D",
+          "base": "U+FEAE",
+          "top": 18,
+          "left": 1,
+          "w": 5,
+          "h": 5
+        }
+      ]
+    },
+    {
+      "face": "compact",
+      "cellHeight": 11,
+      "marks": []
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+This nds-bootstrap starts a real card in the slot when NDS_PATH is slot1: (retail/common/include/slot1_file.h).
+The menu looks for this file before it relies on that.
