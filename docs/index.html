@@ -32,8 +32,10 @@ section h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem) } section img { width: 330p
 .films { display: grid; gap: 28px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 20px 0 24px; scroll-margin-top: 20px } .films figure { margin: 0 }
 .films video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: var(--night); box-shadow: 0 0 0 4px var(--line) } .films figcaption { margin-top: 14px; text-align: center; color: var(--cream) }
 .small { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; padding: 40px 0 } .small div { background: var(--night); border: 4px solid var(--line); padding: 22px 24px 26px } .small h3 { font-size: 1.25rem }
+.tip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 32px; padding: 8px 0 44px } .tip img { width: 60px; height: auto; image-rendering: pixelated } .tip div { max-width: 460px } .tip h2 { font-size: 1.4rem } .tip p { margin-top: .3em }
+.tip a { display: inline-block; font-weight: 800; text-decoration: none; padding: .62em 1.15em .8em; background: #3a5092; color: #f0f4ff; box-shadow: inset 0 4px 0 #5e80c8, inset 0 -6px 0 #242d5e, 0 0 0 4px var(--line) } .tip a:hover { filter: brightness(1.08) }
 footer { font-size: .92rem; border-top: 4px solid var(--line); padding-top: 28px }
-@media (max-width: 800px) { .films { grid-template-columns: minmax(0, 1fr) } section, section:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 0; text-align: center } section:nth-of-type(even) img { order: 0 } }
+@media (max-width: 800px) { .films { grid-template-columns: minmax(0, 1fr) } section, section:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 28px; padding: 40px 0; text-align: center } section:nth-of-type(even) img { order: 0 } .tip { flex-direction: column; text-align: center } }
 </style>
 <div class="porch"><img src="banner.webp" width="1280" height="492" alt="Porchlight: a red porch lamp clicks on at night, and a moth wakes up and flies around the light"></div>
 <main>
@@ -55,6 +57,7 @@ footer { font-size: .92rem; border-top: 4px solid var(--line); padding-top: 28px
 <div><h3>Safe to try</h3><p>Setup runs on Windows, Mac and Linux. It keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched.</p></div>
 <div><h3>Good to know</h3><p>This is a beta, so back up your card first. Not every game can be paused. Homebrew can be paused and resumed, but it closes when you start another game.</p></div>
 </div>
+<div class="tip"><img src="tip-jar.png" width="120" height="194" loading="lazy" alt=""><div><h2>Porchlight is free.</h2><p>If you like it, you can leave a tip. Totally optional.</p></div><a href="https://ko-fi.com/yolomar">Tip jar on Ko-fi</a></div>
 <footer><p>Porchlight builds on TWiLight Menu++ and nds-bootstrap by Rocket Robz and the DS-Homebrew contributors, who did not make or check it. Made by KO Studios. Claude and Codex helped to build and test it. The sound effects were made with ElevenLabs.</p>
 <p>The pictures are recorded in an emulator at real speed and show sample games made for this page. Porchlight includes no games. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.</p></footer>
 </main>
