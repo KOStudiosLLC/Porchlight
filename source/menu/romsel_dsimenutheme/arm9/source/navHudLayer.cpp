@@ -135,15 +135,25 @@ void hudLayerLidWake(int volumeLevel, bool bar) {
     hudLayerPost(e);
 }
 
+#ifndef HOME_GUEST
+static volatile bool predicting = false;
+bool hudLayerPredicts() { return predicting; }
+#endif
 bool hudLayerNext(int lane, HudLaneFrame &out) {
     if (lane < 0 || lane >= HUD_LANES) return false;
     const int irq = enterCriticalSection();
     const bool live = hudLayer.live;
     if (live) predicted = hudLayer.core;
+#ifndef HOME_GUEST
+    predicting = live;
+#endif
     leaveCriticalSection(irq);
     if (!live) return false;
     // The VBlank ticks every frame, so the next tick is the one after the last.
     out = hudLayerTickCore(&predicted, predicted.lastTick + 1)->lane[lane];
+#ifndef HOME_GUEST
+    predicting = false;
+#endif
     return true;
 }
 

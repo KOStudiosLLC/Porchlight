@@ -81,7 +81,7 @@ static const char *const kSunIcon[8] = {
 };
 
 /* The menu's own alphablend (graphics/color.cpp), RGB15 channels, alpha 0..255. */
-inline uint16_t blend(uint16_t fg, uint16_t bg, int alpha) {
+[[gnu::noinline]] inline uint16_t blend(uint16_t fg, uint16_t bg, int alpha) {   // (few dots of a picture need it, and Home has no room to have it five times)
     auto clamp255 = [](int v) { return v < 255 ? v : 255; };
     int out_r = (fg & 31) * alpha + (bg & 31) * (255 - alpha);
     int out_g = (((fg >> 5) & 31) * alpha + ((bg >> 5) & 31) * (255 - alpha));
@@ -96,16 +96,26 @@ inline uint16_t blendIf(bool alphaOn, uint16_t fg, uint16_t bg, int alpha) {
     return alphaOn ? blend(fg, bg, alpha) : fg;
 }
 
+/* The six colours a pill is made of. Worked out here and nowhere else: whoever draws it over a running game gets them ready (home_close.h HOME_LEVELS_KEY). */
+struct Look { uint16_t body, rim, trough, ink, fill, high; };
+[[gnu::noinline, gnu::cold]] inline Look look(uint16_t bg, uint16_t ink, uint16_t accent, bool alphaOn = true) {
+    return {uint16_t(bg | 0x8000), uint16_t(blendIf(alphaOn, ink, bg, 70) | 0x8000), uint16_t(blendIf(alphaOn, ink, bg, 36) | 0x8000), uint16_t(ink | 0x8000),
+            uint16_t(accent | 0x8000), uint16_t(blendIf(alphaOn, 0x7FFF, accent, 90) | 0x8000)};
+}
+/* A theme's colour as the level on this body: as it is where it stands out, or a little lighter on a dark body and darker on a light one, still the same hue. One that
+ * needs more than that would come out as a dull mixture (a red on Persona 5's red bar): then the level is of the ink, as the sign below it. */
+[[gnu::noinline, gnu::cold]] inline uint16_t fillOn(uint16_t accent, uint16_t body, uint16_t ink) {
+    const uint16_t far = hudIsDark(body) ? 0x7FFF : 0;
+    for (int w = 0; w <= 72; w += 24) { const uint16_t c = hudMix(accent & 0x7FFF, far, w); if (hudContrast(c, body) >= HUD_CONTRAST_FLOOR) return c; }
+    return ink & 0x7FFF;
+}
+
 /* Compose one frame of the pill into f (W x H uint16s). Identical inputs and
  * identical alphaOn give byte-identical output on every platform. */
-inline void compose(uint16_t *f, int fillQ8, bool mute, int kind, int ripple, int dir,
-                    uint16_t bg, uint16_t ink, uint16_t accent, bool alphaOn, int max) {
+inline void compose(uint16_t *f, int fillQ8, bool mute, int kind, int ripple, int dir, const Look &is, bool alphaOn, int max) {
+    const uint16_t body = is.body, rim = is.rim, trough = is.trough, ink = is.ink, accent = is.fill, fillHi = is.high;
     std::memset(f, 0, sizeof(uint16_t) * W * H);
     auto at = [&](int x, int y) -> uint16_t & { return f[y * W + x]; };
-    const uint16_t rim = blendIf(alphaOn, ink, bg, 70) | 0x8000;
-    const uint16_t trough = blendIf(alphaOn, ink, bg, 36) | 0x8000;
-    const uint16_t fillHi = blendIf(alphaOn, 0x7FFF, accent, 90) | 0x8000;
-    const uint16_t body = bg | 0x8000;
     // A rounded rectangle as a mask; the rim is the inside pixels with an outside 4-neighbour.
     auto inRound = [](int x, int y, int x0, int y0, int w, int h, int r) {
         if (x < x0 || x >= x0 + w || y < y0 || y >= y0 + h) return false;
@@ -151,6 +161,11 @@ inline void compose(uint16_t *f, int fillQ8, bool mute, int kind, int ripple, in
         else if (fromBottom == fullRows && frac) at(x, y) = blendIf(alphaOn, solid, trough, frac) | 0x8000;
         else at(x, y) = trough;
     }
+}
+/* The same from the three colours it is worked out of. */
+inline void compose(uint16_t *f, int fillQ8, bool mute, int kind, int ripple, int dir,
+                    uint16_t bg, uint16_t ink, uint16_t accent, bool alphaOn, int max) {
+    compose(f, fillQ8, mute, kind, ripple, dir, look(bg, ink, accent, alphaOn), alphaOn, max);
 }
 
 }  // namespace hudPill

@@ -367,6 +367,7 @@ int runNds(u32 cluster, u32 saveCluster, u32 donorTwlCluster, /* u32 gbaCluster,
 #ifdef HOME_HUD
 	loader->homeHudOffset = conf->homeHudOffset;
 	loader->homeHudBytes = conf->homeHudBytes;
+	for (int i = 0; i < 3; i++) loader->homeHudLook[i] = conf->homeHudLook[i];
 #endif
 #ifdef HOME_KEEPER
 	loader->homeKeeperOffset = conf->homeKeeperOffset;

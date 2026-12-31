@@ -17,6 +17,9 @@
 #include "cardengine_header_arm9.h"
 #include "home_supervisor.h"
 #include "home_protection.h"
+#ifdef HOME_HOP
+#include "home_hop.h"
+#endif
 #include "home_trace.h"
 #include "card.h"
 #include "value_bits.h"
@@ -112,6 +115,8 @@ bool homeGuestEarly(int leap) {
 	((void (*)(void))ce7->driveInitialize)();
 
 #ifdef HOME_HOP
+	/* The house stands beside the picture (waitscene/sign.h): nothing of this program is there when the game has come, so the visit takes the wish along. */
+	if (homeGoesOn && arm9_wanted) ((volatile HopFiles*)(HSV_LINK_BASE + HOP_FILES_AT))->go |= 2;
 	/* The game goes on out of its place in this visit (home_hop.h): the code for it comes to where the player lies, so the sound ends first, softly. */
 	if (homeGoesOn && homeVoice) {
 		((HomeGuestSd*)HSV_RES_SD)->req.reserved[0] = VOICE_HUSH;

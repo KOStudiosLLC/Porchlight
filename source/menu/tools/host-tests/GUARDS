@@ -176,6 +176,7 @@ nav_first_folder_test       # a new card opens where its games are, and no empty
 nav_folder_label_test       # the place above the title: "SD card › Games", never a device name; 2 controls
 font_tile_blocks_test       # a big font's letters read from the card as they are drawn: every letter as in the whole font, three negative controls
 home_volume_end_test        # Home answers a volume press at an end of the scale, once per press
+level_press_test            # the menu hears a volume or brightness press whenever the chip moves the level, and an end press once
 
 # a card that is full or gives no answer
 save_file_test              # saves are made and lengthened whole or not at all; a card that gives no answer is not "no save"; a spoiled save is kept as .old; 3 controls

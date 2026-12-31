@@ -17,7 +17,7 @@ typedef struct {
     volatile uint32_t live, gone, rang;  /* live: VOICE_LIVE, put in last, until the first program's ARM7 has taken it up; gone: that one has let go of it (magic is 0) and the place is free;
                                          * rang: the last picture in which the menu's launch sound was still on, by the scene's time (a line of WaitTold) */
     volatile uint32_t word, all, from;  /* a cache line of the ARM9's: BS_WORD, the beads, and the scene's time at the first word */
-    uint32_t pad9[5];
+    uint32_t look[3], pad9[2];          /* look: the level pill's colours (home_hud.h HudLook), from whoever brings it; 0: the plain ones */
     BeadSound state;                    /* the ARM7's */
     uint8_t pad7[28 - sizeof(BeadSound)];
     volatile uint32_t *home;            /* during Home's visit before the game: where Home writes its words (in the card mailbox, for it may write nowhere else that the ARM7 reads); else 0 */
@@ -30,4 +30,11 @@ static inline uint32_t voiceSum(const void *voice)
     return s;
 }
 #define VOICE_HUSH  BS_WORD(0, 0, BS_SAY_HUSH, 1)              /* an error screen comes, or the scene is taken off */
+/* THE LEVEL PILL over the beads (pill9.c) comes with it: behind PILL_MARK the code for the ARM9, which runs only at VOICE_AT; called once a picture by the
+ * scene. left: so many pictures until its picture stands for Home, before which the pill goes; word: the one for the sound, for its count. A press comes from the ARM7,
+ * which learns of it from the power chip and looks at the levels in the next pictures (pill7.h): in the last line of the room, as over a running game
+ * (home_hud.h). Whoever brings the piece leaves that line cleared. */
+#define PILL_MARK   0x314C4950u         /* "PIL1", at VOICE_FIXED */
+#define PILL_PRESS  (VOICE_AT + VOICE_ROOM - 32)
+static inline void pillStep(int left, uint32_t word) { ((void (*)(int, uint32_t))(VOICE_AT + VOICE_FIXED + 5))(left, word); }
 static inline void voiceStep(uint32_t voice) { ((void (*)(uint32_t))(voice + ((const Voice *)voice)->step))(voice); }

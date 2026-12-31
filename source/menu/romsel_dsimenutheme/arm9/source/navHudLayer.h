@@ -51,6 +51,9 @@ void hudLayerPost(HudEvent &e);
 // for a client that composes ahead of time (the volume pill's fill and ripple).
 // false while the layer is suspended.
 bool hudLayerNext(int lane, HudLaneFrame &out);
+#ifndef HOME_GUEST
+bool hudLayerPredicts();   // the main loop is in the middle of that
+#endif
 // A lane is showing or on its way (a pose above 0, or an item held).
 bool hudLayerLaneBusy(int lane);
 // The pose the last VBlank put on screen for a lane; 0 when nothing of it shows.

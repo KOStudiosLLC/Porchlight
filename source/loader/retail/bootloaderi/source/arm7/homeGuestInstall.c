@@ -31,6 +31,7 @@
 #include "dmaTwl.h"
 #ifdef HOME_HUD
 #include <nds/arm7/i2c.h>
+#include <nds/interrupts.h>
 #include "home_hud.h"
 #endif
 #if defined(HOME_HUD) || defined(HOME_KEEPER)
@@ -144,7 +145,7 @@ static void zero32(u32 start, u32 end) {
 #ifdef HOME_HUD
 /* The supervisor and in front of it the level pill (home_hud.h), out of the loader's own file in one go: they lie there as they
  * lie in the memory. The supervisor's bytes; 0: not all of it is there. */
-extern u32 homeHudOffset, homeHudBytes;
+extern u32 homeHudOffset, homeHudBytes, homeHudLook[3];
 HGA_STATIC_ASSERT(HSV_HUD_BASE + HSV_HUD_BYTES == HSV_BASE, "the pill ends where the supervisor begins");
 static u32 supervisorLoad(void) {
 	const vu32* w = (const vu32*)HSV_HUD_BASE;
@@ -165,6 +166,7 @@ static u32 supervisorLoad(void) {
 static void hudEntries(void) {
 	const volatile HsvHudImage* h = (const volatile HsvHudImage*)HSV_HUD_BASE;
 	zero32(h->bssStart, h->bssEnd);
+	for (u32 i = 0; i < 3; i++) ((vu32*)HSV_HUD_LOOK)[i] = homeHudLook[i];
 	((volatile HsvImageHeader*)HSV_BASE)->hud = h->hud;
 	((volatile HsvImageHeader*)HSV_BASE)->hud7 = h->hud7;
 	if (homeNoWatch) return;                                  /* HOME_TOP_PICTURE=0 */
@@ -564,8 +566,11 @@ void homeGuestInstall(void) {
 #ifdef HOME_HUD
 	{	/* the levels before the first press in the game (hud7.c) */
 		volatile HsvHud* hud = (volatile HsvHud*)(HSV_LINK_BASE + HSV_HUD_OFFSET);
+		const u32 ime = REG_IME;
+		REG_IME = 0;	/* the scene's interrupt reads the same chip after a press (main.arm7.c launchCalls) */
 		hud->volume = i2cReadRegister(0x4A, 0x40);
 		hud->light = i2cReadRegister(0x4A, 0x41);
+		REG_IME = ime;
 	}
 #endif
 	/* Publish last: ce7 looks only at this word. ARM7 writes are uncached and

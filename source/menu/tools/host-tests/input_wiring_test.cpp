@@ -115,7 +115,7 @@ static bool navTransitionTurnAhead(int) { return false; }
 static volatile bool navEarlyLeave = false;
 static bool showdialogbox = false;
 static unsigned keysBefore = ~0u, sampled = 0;
-struct TWLSettings { enum { EThemeDSi = 0 }; int theme = EThemeDSi; };
+struct TWLSettings { enum { EThemeDSi = 0 }; int theme = EThemeDSi, consoleModel = 0; };
 static TWLSettings &ms() { static TWLSettings t; return t; }
 static bool navLibraryRecent() { return false; }
 static unsigned readPad();
@@ -133,7 +133,7 @@ static void expect(bool ok, const char *tag, const std::string &what) {
 }
 
 // ---- one run of the browse loop -----------------------------------------------
-struct PadEvent { uint32_t frame; enum { Down, Up, MidDown, MidUp, Cond, Own, Resync, Launch, QueueOff, Bright, Volume, Power, Reader, VolEnd } type; uint32_t v; };
+struct PadEvent { uint32_t frame; enum { Down, Up, MidDown, MidUp, Cond, Own, Resync, Launch, QueueOff, Bright, Volume, Power, Reader, VolEnd, Button } type; uint32_t v; };
 struct Run {
     std::vector<std::pair<uint32_t, unsigned>> moves;     // (frame, D-pad bit) the loop took
     std::vector<std::pair<uint32_t, unsigned>> actions;   // (frame, NavArb action) the loop read
@@ -154,7 +154,7 @@ static void freshState() {
     keysBefore = ~0u; dpad = NavDpad(); active = false; reader = NavReaderButtons(); readerActive = false;
     carryButtons = NavKeyLatch(); modalButtons = NavKeyLatch(); catcher = NavKeyCatcher(); cancelActive = cancelRequested = cancelHeld = false;
     wiring = NavArbiterWiring();
-    brightnessReported = brightnessWatching = false; brightnessHandlerSet = false; lastBrightness = -1;
+    brightnessReported = brightnessWatching = levelButton = false; consoleConditions = 0; brightnessHandlerSet = false; lastBrightness = -1;
     powerTapPosted = false; volumeReadable = false; lastVolume = -1; lastVolumeEnds = -1; volumeEndPressed = false; hudKeysPrev = 0;
     consoleHead = consoleCount = consoleOverflow = 0; g_volume = 10; g_volumeEnds = 0; g_brightness = 3;
     g_fifo04Sent.clear(); g_fifo04Handler = nullptr; g_fifo04Queued = 0;
@@ -193,6 +193,7 @@ static Run play(uint32_t cond, const std::vector<PadEvent> &evs, uint32_t last, 
                 case PadEvent::Resync: curOwner = ~0u; navKeyCatcherResync(); break;
                 case PadEvent::Launch: curOwner = ~0u; navKeyCatcherEnd(); break;
                 case PadEvent::QueueOff: queueOff = e.v != 0; if (queueOff) navInputEnable(false); break;
+                case PadEvent::Button: ++g_fifo04Queued; if (g_fifo04Handler) g_fifo04Handler(BRIGHTNESS_REPORT_PRESSED, nullptr); break;
                 case PadEvent::Bright: if (e.v) g_brightness = e.v - 1; arm7ReportsBrightness(); break;
                 case PadEvent::VolEnd: g_volumeEnds = (g_volumeEnds + 1) & 15; break;
                 case PadEvent::Volume: g_volume = (int)e.v; break;
@@ -696,21 +697,41 @@ int main() {
         g_volumeEndNotes = g_brightnessTicks = 0;
         r = play(unlinked, {dn(10, KEY_SELECT), {12, PadEvent::Bright, 5}, {14, PadEvent::VolEnd, 0}, up(20, KEY_SELECT)}, 40);
         expect(g_volumeEndNotes == 0 && g_brightnessTicks == 2, "HUD", "SELECT + volume at brightness 4: its own tick, never the volume's note");
-        expect(signs(r, NavConsoleBrightness) == "40 4+ " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
+        expect(signs(r, NavConsoleBrightness) == "4+ 4+ " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
                "SELECT + volume at brightness 4: the brightness pill bumps up, no volume pill, no SELECT menu (got " + signs(r, NavConsoleBrightness) + ")");
         r = play(unlinked, {dn(10, KEY_SELECT), {12, PadEvent::Bright, 1}, {14, PadEvent::VolEnd, 0}, up(20, KEY_SELECT)}, 40);
-        expect(signs(r, NavConsoleBrightness) == "00 0- " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
+        expect(signs(r, NavConsoleBrightness) == "0- 0- " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
                "SELECT + volume at brightness 0: the brightness pill bumps down (got " + signs(r, NavConsoleBrightness) + ")");
-        // After a launch is committed an end press shows nothing either.
+        // A power chip that tells the press before it has moved the level: SELECT is let go in between. The brightness still shows, and no menu opens.
+        r = play(unlinked, {dn(10, KEY_SELECT), {12, PadEvent::Button, 0}, up(13, KEY_SELECT), {17, PadEvent::Bright, 3}}, 40);
+        expect(signs(r, NavConsoleBrightness) == "20 " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
+               "a level that moves after SELECT was let go: the brightness pill, no SELECT menu (got " + signs(r, NavConsoleBrightness) + ", actions [" + fmt(r.actions) + "])");
+        r = play(unlinked, {dn(10, KEY_SELECT), up(13, KEY_SELECT), {14, PadEvent::Button, 0}}, 40);
+        expect(r.actions.empty(), "HUD", "the press is told while SELECT's tap still waits: no SELECT menu");
+        r = play(unlinked, {{8, PadEvent::Button, 0}, dn(20, KEY_SELECT), up(24, KEY_SELECT)}, 40);
+        expect(!r.actions.empty(), "HUD", "a press before SELECT went down takes nothing from its tap");
+        // At an end it is certain only some pictures after the press (in Home up to 15): SELECT counts as it was at the press.
+        r = play(unlinked, {{5, PadEvent::Bright, 1}, dn(10, KEY_SELECT), {12, PadEvent::Button, 0}, up(13, KEY_SELECT), {24, PadEvent::VolEnd, 0}}, 40);
+        expect(signs(r, NavConsoleBrightness) == "0- 0- " && count(r, NavConsoleVolume) == 0 && r.actions.empty(), "HUD",
+               "SELECT + volume at brightness 0, SELECT let go before the end is certain: the brightness pill (got " + signs(r, NavConsoleBrightness) + ", volume " + signs(r, NavConsoleVolume) + ")");
+        r = play(unlinked, {dn(10, KEY_SELECT), {12, PadEvent::Button, 0}, up(13, KEY_SELECT), {16, PadEvent::Bright, 3}, {5, PadEvent::Volume, 31}, {30, PadEvent::Button, 0}, {42, PadEvent::VolEnd, 0}}, 60);
+        expect(signs(r, NavConsoleVolume).find("31") != std::string::npos && count(r, NavConsoleBrightness) == 1, "HUD",
+               "the next press without SELECT is the volume's again (got " + signs(r, NavConsoleVolume) + ")");
+        // A page that says nothing about the console: its SELECT + volume is brightness all the same, at an end too.
+        r = play(0, {dn(10, KEY_SELECT), {12, PadEvent::Bright, 1}, {14, PadEvent::VolEnd, 0}, up(20, KEY_SELECT)}, 40);
+        expect(signs(r, NavConsoleBrightness) == "0- 0- " && count(r, NavConsoleVolume) == 0, "HUD",
+               "a page without conditions of its own: brightness, never the volume pill (got " + signs(r, NavConsoleBrightness) + ")");
+        // A committed launch still answers the console's levels, an end press too, and nothing else.
         r = play(unlinked, {{5, PadEvent::Launch, 0}, {12, PadEvent::VolEnd, 0}}, 30);
-        expect(count(r, NavConsoleVolume) == 0, "HUD", "after a launch is committed: no bump");
+        expect(count(r, NavConsoleVolume) == 1, "HUD", "after a launch is committed: the bump");
         // A POWER tap (the future ARM7 report) in Browse: the menu's reply event.
         r = play(unlinked, {{12, PadEvent::Power, 0}}, 30);
         expect(count(r, NavConsolePowerTap) == 1, "HUD", "a POWER tap in Browse posts the POWER reply's event");
-        // After a launch is committed nothing of the menu's answers: no pill, no reply.
         r = play(unlinked, {{5, PadEvent::Launch, 0}, {12, PadEvent::Volume, 20}, {14, PadEvent::Power, 0}}, 30);
-        expect(count(r, NavConsoleVolume) == 0 && count(r, NavConsolePowerTap) == 0, "HUD",
-               "after a launch is committed: no volume pill, no POWER reply");
+        expect(count(r, NavConsoleVolume) == 1 && count(r, NavConsolePowerTap) == 0 && r.actions.empty(), "HUD",
+               "after a launch is committed: the volume pill, no POWER reply");
+        r = play(unlinked, {{5, PadEvent::Launch, 0}, dn(10, KEY_SELECT), {12, PadEvent::Bright, 1}, up(20, KEY_SELECT)}, 40);
+        expect(count(r, NavConsoleBrightness) == 1 && r.actions.empty(), "HUD", "after a launch is committed: the brightness pill, no SELECT menu");
         // Fresh presses, for dismissing a notice's text: one per frame with a new press.
         r = play(unlinked, {dn(10, KEY_A), up(12, KEY_A), dn(14, KEY_B | KEY_TOUCH), up(16, KEY_B | KEY_TOUCH)}, 30);
         expect(count(r, NavConsoleKey) == 2 && first(r, NavConsoleKey).value == KEY_A, "HUD", "each fresh press posts a key event");

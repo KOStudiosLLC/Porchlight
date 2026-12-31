@@ -1,3 +1,4 @@
+#include "manualPack.h"
 #include "gameCase.h"
 #include "keptRoom.h"
 #include "navArtwork.h"
@@ -549,7 +550,8 @@ bool boxDrawn() {
     // A quick start may come with no case on show, and one in plain paper (flag 8) goes by its ID until its art is there: then it
     // goes by the box that is drawn for this one, or is about to be.
     // Started right after a step its art has not been looked for yet: a program nothing is kept for by ID (homebrew) has no card but its drawn one, except with a picture beside it.
-    const bool early=labelAlone && !boxArtLoaded && !*navGameKey(CURPOS,Kept::Inside) && drawnWanted() && !navCoverBeside();
+    // Homebrew never has another: where that picture is its box's front (gameCaseMadeOfBeside), the box is a drawn one all the same.
+    const bool early=labelAlone && (!boxArtLoaded || isHomebrew[CURPOS]) && !*navGameKey(CURPOS,Kept::Inside) && drawnWanted() && !navCoverBeside();
     return selectedCase() && current.flags<8?GameCaseDrawn::is(current.id):GameCaseDrawn::ready(CURPOS)||gameCaseDrawnAwaited()||early;
 }
 void openFallbackLabel() {
@@ -582,7 +584,7 @@ void contentsStep() {
     };
     const auto head=[&](FILE *f) {
         return fread(h,1,32,f)==32 && !memcmp(h,"TWBI",4) && h[4]==1 && h[5]<=3 && !memcmp(h+8,NavGameIdentity::keptId(selectedId),4)
-            && h[12]==128 && h[13]==128 && (h[14]|unsigned(h[15])<<8)<=254;
+            && h[12]==128 && h[13]==128 && (h[14]|unsigned(h[15])<<8)<=ManualPack::MostPages;
     };
     if (strcmp(contentsId,selectedId)) {
         ++contentsRevision;trayCache.invalidate();
@@ -1793,7 +1795,7 @@ void aheadStep() {
 char bareKey[GameCaseDrawn::KeySize]; u32 bareVb = 0;          // the program without art that comes in plain paper (gameCaseBare), and its step: its drawn box runs over that
 bool bareComes() { return bareKey[0] && gameCaseEnabled() && !strcmp(bareKey, GameCaseDrawn::keyFor(CURPOS)); }   // (not while it may still have a clip: it was gone again in the next pass)
 // No step to a side (a folder was opened or left, an entry put down): a program, or a game found to have no art, comes in plain paper all the same, up over the hinge.
-// But when the menu has only just started, nobody has made the stage's ground yet, and paper would wait for it for ever: its icon's block stands, and stays until the box is drawn.
+// But when the menu has only just started, nobody has made the stage's ground yet, and paper would wait for it for ever: nothing stands there until the box is drawn (gameCaseBoxComes).
 u32 upFor = ~0u, upVb = 0; bool upGround = false;               // that step; when it was first asked for its paper (a folder takes its time to open); and was there a ground then
 bool upMay() { if (upFor != selectedVb) { upFor = selectedVb; upVb = vblankCount; upGround = tex().gameCaseBackdropReady(); } return upGround; }
 bool paperUp() { return !comesSide && (bareComes() || (gameCaseDrawnAwaited() && upMay())); }
@@ -3034,6 +3036,15 @@ bool gameCasePaperComes() {
     return false;
 #endif
 }
+#ifndef HOME_GUEST
+// Its box is being drawn, or will be: the stage stays free for it. The icon's block stood there first after every start, and the box took its place a second later
+// (only ever the box). The block is for what gets none: no room, or it could not be drawn (noBox). While its clip is looked for, nothing stands there either.
+static char noBox[GameCaseDrawn::KeySize] = {};
+bool gameCaseBoxComes() {
+    const char *const id = GameCaseDrawn::keyFor(CURPOS);
+    return *id && (gameCaseEnabled() || gamePreviewSuppressCover()) && drawnWanted() && !details && !quickLaunch && strcmp(noBox, id) && (gameCaseDrawnAwaited() || GameCaseDrawn::begun(id) || heapFreeBytes() >= BoxRoom);
+}
+#endif
 bool gameCaseDrawnAwaited() { return awaited[0] && !strcmp(awaited, GameCaseDrawn::keyFor(CURPOS)); }
 bool gameCaseDrawn() {
     awaited[0] = 0;
@@ -3118,7 +3129,7 @@ static void drawnStep() {
     if (cardRunBusy() || gamePreviewBusy() || gameSfxPriming() || navInputPending()) return;
 #if CASE_PAPER
     // A folder was opened on a program: until it is known that no clip comes, nothing stands there and nobody draws. Its box is begun then.
-    if (!awaited[0] && !comesSide && upFor == selectedVb && upGround && vblankCount - upVb < 40 && !wanted && !details && !unseen && !navTransitionActive() && !navTransitionHolding()) { GameCaseDrawn::draw(CURPOS, 12000); cardVb = vblankCount; return; }
+    if (!awaited[0] && !comesSide && upFor == selectedVb && vblankCount - upVb < 40 && !wanted && !details && !unseen && !navTransitionActive() && !navTransitionHolding()) { GameCaseDrawn::draw(CURPOS, 12000); cardVb = vblankCount; return; }
 #endif
     if (!awaited[0]) return;
     if (!gameCaseDrawnAwaited()) { awaited[0] = 0; return; }
@@ -3139,7 +3150,12 @@ static void drawnStep() {
     const auto now = GameCaseDrawn::draw(CURPOS, drawUs);
     cardVb = vblankCount;                                                          // (a bite may end in the next refresh: the row does not read the card in that one either)
     if (now == GameCaseDrawn::Draw::On) return;
-    if (now == GameCaseDrawn::Draw::No) awaited[0] = 0;
+    if (now == GameCaseDrawn::Draw::No) {
+#ifndef HOME_GUEST
+        if (strcmp(noBox, awaited)) { strcpy(noBox, awaited); boxArtLoaded = false; }   // nothing stands there yet: now its icon's block
+#endif
+        awaited[0] = 0;
+    }
     else if (gameCaseDrawn() && !swapHolds()) navObjectRelease();
 }
 

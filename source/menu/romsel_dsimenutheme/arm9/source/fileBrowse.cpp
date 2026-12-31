@@ -2168,9 +2168,9 @@ static void navObjectAnnounce(const char *name, bool flatArtShown) {
 	// A question taken back over a program: the paused picture stays until its box is whole, as over a game.
 	if (kind == NavObjectApp && !flatArtShown && gameCaseSwaps() && navHeldOnStage() && coverBeside().empty() && gameCaseDrawnWanted()) { blockWaits = true; navHeldSelect(); return; }
 #endif
-	// A program without art stands in a drawn box like a game's. Until that is drawn, its icon's block; a game's too.
+	// A program without art stands in a drawn box like a game's. Until that is drawn, plain paper or nothing (in Home its icon's block); a game's too.
 	const bool ownFlat = kind == NavObjectApp && isHomebrew[CURPOS] && !gameCaseMadeOfBeside() && GameCaseDrawn::ready(CURPOS) && GameCaseDrawn::brings(CURPOS) & 1;   // its own front, flat, is there at once (ownFront)
-	if (kind == NavObjectApp && coverBeside().empty() && (gameCaseBare() || gameCaseDrawnReady() || ownFlat)) {
+	if (kind == NavObjectApp && coverBeside().empty() && (gameCaseBare() || gameCaseDrawnReady() || ownFlat || HG_GUEST_VALUE(gameCaseBoxComes(), false))) {
 		navObjectRelease();
 		NavFolderContentsCoordinator::announce(false, 0, 0, 0, nullptr, nullptr, false, true, navActiveExtensionList);
 		return;
@@ -2182,7 +2182,7 @@ static void navObjectAnnounce(const char *name, bool flatArtShown) {
 	if (kind == NavObjectNone && !flatArtShown && gameCaseSwaps() && gameCaseDrawnAwaited()) { blockWaits = true; if (navHeldOnStage()) navHeldSelect(); else navObjectRelease(); return; }   // or the paused picture
 	if (kind == NavObjectNone && !flatArtShown && drawnNone) kind = NavObjectApp;
 #endif
-	if (kind == NavObjectNone && !flatArtShown && gameCaseDrawnAwaited() && !gameCasePaperComes()) kind = NavObjectApp;
+	if (kind == NavObjectNone && !flatArtShown && gameCaseDrawnAwaited() && !gameCasePaperComes() && !HG_GUEST_VALUE(gameCaseBoxComes(), false)) kind = NavObjectApp;
 	// In an empty folder the one tile is the way back. The top screen shows the folder one stands in, the same one that lies in
 	// the row above, so entering and leaving keep one thing in view.
 	const bool leaving = kind == NavObjectBack;
@@ -2405,7 +2405,7 @@ static void coverJobFinish(bool drawn) {
 #endif
 			navObjectRelease();
 		}
-		else if (gameCaseDrawnAwaited()) navObjectAnnounce(boxArtFilename, false);
+		else if (gameCaseDrawnAwaited() || HG_GUEST_VALUE(isHomebrew[CURPOS], false)) navObjectAnnounce(boxArtFilename, false);   // (no box after all: its icon's block)
 		if (ms().theme == TWLSettings::ETheme3DS && !rocketVideo_playVideo) {
 			rocketVideo_playVideo = true;
 		}
@@ -10460,7 +10460,7 @@ std::string browseForFile(const std::vector<std::string_view> extensionList) {
 					if (waits == HomeWaits::GoesOn) stays = homeWaitsPicture(whole, save);
 #if QUICK_SWAP_MENU
 					// It takes a place, and there is none left: the page of the paused games asks which one is to close, and the start comes back here. That one goes on waiting until this one has really run.
-					const bool dsi = isDSiWare[CURPOS] || (checkIfDSiMode(name) && (unitCode[CURPOS] || perGameSettings_dsiMode == 2));      // (the setting left alone says yes for a DS game as well)
+					const bool dsi = isDSiWare[CURPOS] || (checkIfDSiMode(name) && unitCode[CURPOS]);      // (a DS game set to DSi mode is an ordinary one with the fast clock, conf_sd.cpp of the loader)
 					if (waits == HomeWaits::No && !dsi && quickSwapFull(whole, navFileOpsTitle(CURPOS))) return false;
 					if (const int closes = quickSwapMenuFrees(whole)) {
 						if (closes < 0) { navKeyCatcherResync(); return false; }  // B while the selected picture was still being pulled in, and that is all it does: pressed after the page it waited in the row's queue as well, and left the folder

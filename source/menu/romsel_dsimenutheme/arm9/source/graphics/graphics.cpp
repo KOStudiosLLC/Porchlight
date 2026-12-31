@@ -1072,6 +1072,9 @@ void vBlankHandler() {
 	// Keep scanout commits first. Mixer filling uses elapsed hardware time
 	// and cannot wait behind the potentially long icon/texture work below.
 	themeAudioVBlank();
+#ifndef HOME_GUEST
+	tex().drawVolumeHudLate();   // the volume pill's picture, where the main loop makes no pass
+#endif
 
 	execQueue();		   // Execute any actions queued during last vblank.
     navSpanAdd(NavSpanIsrQueue, navTicks() - sectionAt); sectionAt = navTicks();

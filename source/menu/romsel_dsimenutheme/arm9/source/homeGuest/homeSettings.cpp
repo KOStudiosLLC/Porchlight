@@ -21,6 +21,7 @@
 #include "settings/userpal.h"
 #include "graphics/FontGraphic.h"
 #include "graphics/graphics.h"
+#include "graphics/ThemeTextures.h"
 #include "sound.h"
 #include "graphics/topSprites.h"
 #include "common/hudCore.h"
@@ -230,6 +231,7 @@ static void *pillPlace(bool swapped) {
 static void pillPicture(const u16 *picture) { for (bool low : {false, true}) tonccpy(pillPlace(low), picture, PillBytes); }
 static u16 pillPaper(int x, int y) { return visit->paper[1].palette[visit->paper[1].art[y * 256 + x]]; }
 static bool pillScreenBlack() { return black(); }
+static void pillColours(u16 &body, u16 &ink, u16 &fill) { u32 is[3]; if (tex().levelLook(is)) body = is[0], ink = is[1] >> 16, fill = is[2]; }
 #define SETTINGS_HUD_PAGE
 #include "settings/settingsHud.inc"
 #undef SETTINGS_HUD_PAGE

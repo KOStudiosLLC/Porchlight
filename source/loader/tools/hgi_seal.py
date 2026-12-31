@@ -57,7 +57,7 @@ def check_abi(path):
         off += sizes[t] * n
     want = {"session": 16, "present": 108, "keysAddress": 112, "report": 768, "fbAddress": 800}
     bad = {k: (table.get(k), v) for k, v in want.items() if table.get(k) != v}
-    if bad or off != 1020:
+    if bad or off != 1024:
         raise SystemExit("hgi_seal: FAIL: stand-in offsets drifted from homeGuestAbi.h: %s (size %d)" % (bad, off))
 
 

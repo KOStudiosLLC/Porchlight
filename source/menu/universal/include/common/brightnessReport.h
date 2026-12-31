@@ -4,6 +4,8 @@
 // previous sample. The 0..4 value is never fabricated from a volume delta.
 #define BRIGHTNESS_REPORT_VALID 0x100u
 #define BRIGHTNESS_REPORT_CHANGED 0x200u
+// Or, with no level: the volume button went down. What it moved comes when the chip has moved it.
+#define BRIGHTNESS_REPORT_PRESSED 0x400u
 static inline uint32_t brightnessReportWord(unsigned level,int changed) {
     return level<=4 ? BRIGHTNESS_REPORT_VALID | (changed?BRIGHTNESS_REPORT_CHANGED:0) | level : 0;
 }

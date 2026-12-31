@@ -1440,7 +1440,7 @@ bool homeGuestPowerInterrupt(unsigned cause) {
 #endif
 	}
 #ifdef HOME_HUD
-	if (cause & 0x49u) ((void (*)(int (*)(u8), unsigned))((const HsvImageHeader*)HSV_BASE)->hud7)(hgsPmRead, cause);   /* the volume button, or this one, for the game's sound (home_hud.h) */
+	((void (*)(int (*)(u8), unsigned))((const HsvImageHeader*)HSV_BASE)->hud7)(hgsPmRead, cause);   /* the volume button, or this one, for the game's sound (home_hud.h); a level that moves late */
 #elif defined(KPR_PART)
 	hsvSoundPress((volatile HsvHud*)(HSV_LINK_BASE + HSV_HUD_OFFSET), power >> 16 == 1, cause);
 #endif
@@ -1516,7 +1516,9 @@ void homeGuestPowerFrame(bool sessionOk, bool lidOpen, bool menuPossible) {
 	/* IF2 latches even when this title polls power from VBlank. Reading only
 	 * on a pending event avoids adding a full I2C transaction to every frame. */
 	volatile u32* if2 = (volatile u32*)0x0400021C;
-#ifndef KPR_PART
+#ifdef HOME_HUD
+	if ((*if2 & (1u << 6)) || P->powerCooldown || !(REG_KEYINPUT & 4)) {     /* SELECT is down: the brightness may move without a word of the chip's (home_hud.h hsvHudLight) */
+#elif !defined(KPR_PART)
 	if ((*if2 & (1u << 6)) || P->powerCooldown) {
 #else
 	if (*if2 & (1u << 6)) {
@@ -2287,11 +2289,13 @@ static __attribute__((target("arm"), noinline)) u32 lateSeal(const u32* image, u
 		: "+r"(image), "+r"(row), "+r"(fours), "+r"(sum) : : "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r12", "cc", "memory");
 	return sum;
 }
-/* Home after the game (home_hop.h HopLate): one piece more, eight once somebody waits for it. One the card does not give is asked for again at the next picture. */
+/* Home after the game (home_hop.h HopLate): one piece more; once somebody waits for it, one after the other as long as the next will be there by line HOP_LATE_LINES of
+ * the blank. One the card does not give is asked for again at the next picture. */
 static __attribute__((noinline, optimize("Os"))) void homeLate(bool hurry, bool readBusy, int* saveMutex) {
 	if (readBusy || !tryLockMutex(saveMutex)) return;
 	HsvGuard* g = (HsvGuard*)HSG_ADDRESS;
-	for (u32 n = hurry ? HOP_LATE_HURRY : 1, at; n && (at = LATE->at) != LATE->end; n--) {
+	for (u32 at; (at = LATE->at) != LATE->end;) {
+		const u32 from = hopLine();
 		u32 to = at + HOP_LATE_PIECE;
 		if (to > LATE->end) to = LATE->end;
 		if (my_sdmmc_sdcard_readsectors(LATE->first[at / HOP_LATE_RUN] + at % HOP_LATE_RUN / 512, (to - at + 511) / 512, (u8*)HGA_GUEST_BASE + at)) break;
@@ -2300,6 +2304,7 @@ static __attribute__((noinline, optimize("Os"))) void homeLate(bool hurry, bool 
 			g->sum[b] = LATE->sum = lateSeal((const u32*)(HGA_GUEST_BASE + at), g->parity[b % HSG_ROWS], hsgWordsOf(LATE->end, b) / 4, LATE->sum);
 		}
 		LATE->at = to;
+		if (!hurry || 2 * hopLine() - from > HOP_LATE_LINES) break;
 	}
 	const u32 at = LATE->pieceAt;	/* Home's pieces, once it is there itself; a cut file's sums will not do */
 	extern u32 hopPlayed, hopReadAt;

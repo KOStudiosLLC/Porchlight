@@ -15,6 +15,7 @@
 #include "navCatalogue.h"
 #include "navTrace.h"
 #include "common/firmFile.h"
+#include "common/systemdetails.h"
 #include "common/twlmenusettings.h"
 #include "graphics/FontGraphic.h"
 #ifdef HOME_GUEST
@@ -275,14 +276,18 @@ bool onCard(const char *key, const std::string &beside, u8 *own) {
 	*own = said.sides;
 	return !read || !memcmp(now, said.mark, 8);
 }
-// The picture beside a row's program. In a list nobody has read by name (Recent) the card is asked, once for each.
-std::string besideOf(int slot) {
-	static struct { u32 of; bool there; } asked[40];
-	const std::string at = navSlotBeside(slot, NavBeside::Cover);
-	if (at.empty() || !navSlotBesideUnread(slot)) return at;
-	const u32 of = crc(at) | 1;
-	if (asked[slot].of != of) asked[slot] = {of, access(at.c_str(), F_OK) == 0};
-	return asked[slot].there ? at : std::string();
+// The picture for a row's program: beside it, or in the covers' folder by its file name, as TWiLight Menu++ has it. The card is asked for that one (what
+// is not there costs nothing, navKeptNames.h) and, in a list nobody has read by name (Recent), for the first: once for each. No name is no question: to the
+// card's library an empty path is the folder one stands in, and that is there.
+__attribute__((optimize("Os"))) std::string besideOf(int slot) {
+	static struct { u32 of; u32 is; } asked[40];
+	std::string at = navSlotBeside(slot, NavBeside::Cover);
+	if (!at.empty() && !navSlotBesideUnread(slot)) return at;
+	char named[300]; NavGameIdentity::keptPath(named, sizeof(named), sys().isRunFromSD() ? "sd" : "fat", "boxart", navSlotFile(slot).c_str(), ".png");
+	const u32 of = crc(named, crc(at)) | 1;
+	if (asked[slot].of != of) asked[slot] = {of, !at.empty() && !access(at.c_str(), F_OK) ? 1u : !access(named, F_OK) ? 2u : 0u};
+	if (asked[slot].is != 1) at = asked[slot].is ? named : "";
+	return at;
 }
 // Only homebrew is asked for pictures of its own: every game with a code has its art by that.
 OwnBox::From fromOf(int slot) { return isHomebrew[slot] ? OwnBox::From{navSlotPath(slot), besideOf(slot), NavArtwork::original(slot)} : OwnBox::From{}; }
@@ -550,7 +555,7 @@ void learnt(const OwnBox::Reader *from) {
 }
 }
 const OwnBox::Booklet &booklet(const char *key) { static const OwnBox::Booklet none; return is(key) && !strcmp(key, bookletOf().key) ? bookletOf().is : none; }
-const OwnBox::Booklet &bookletFor(int slot) {
+__attribute__((optimize("Os"))) const OwnBox::Booklet &bookletFor(int slot) {
 	const char *const key = keyFor(slot);
 	if (*key && strcmp(key, bookletOf().key)) {
 		const OwnBox::From from = fromOf(slot);
@@ -561,7 +566,7 @@ const OwnBox::Booklet &bookletFor(int slot) {
 	return booklet(key);
 }
 unsigned pictures(int slot) { bookletFor(slot); return *keyFor(slot) ? bookletOf().sides : 0; }
-bool openCase(const std::string &title, const u8 *icon, const u16 *palette, const OwnBox::From &from, Whose whose) {
+__attribute__((optimize("Os"))) bool openCase(const std::string &title, const u8 *icon, const u16 *palette, const OwnBox::From &from, Whose whose) {
 	auto &opened = openedOf[int(whose)];
 	opened.reset(noMap ? nullptr : new (std::nothrow) Opened);
 	if (!opened) return false;

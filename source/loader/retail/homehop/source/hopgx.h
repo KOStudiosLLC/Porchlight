@@ -22,6 +22,7 @@ typedef struct {                                /* (small things first: shorter 
     uint8_t half, part;                         /* half: so many numbers of a sent list were still to come; part: one number of a corner had come */
     uint16_t spare;                             /* edge, toon and fog on whole words */
     uint16_t light[4];                          /* colours of the four lights (0 may be a 1) */
+    uint16_t win[4];                            /* the main screen's windows as 04000040 to 46 take them; 0: the game had it off */
     uint16_t edge[8], toon[32]; uint8_t fog[32];
     int32_t tex[8], proj[16], projSt[16], pos[16], vec[9];      /* tex: the two columns that count, row by row */
     int32_t slot[31][25];                       /* position 16, direction 9 */

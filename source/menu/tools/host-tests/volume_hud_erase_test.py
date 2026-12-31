@@ -131,6 +131,8 @@ u16 themealphablend(const u16 fg, const u16 bg, const u8 alpha) { if (!tc().useA
 void tonccpy(void *d, const void *s, size_t n) { memcpy(d, s, n); }
 uint16_t nav_footer_ink(int, uint16_t) { return 0x8421; }
 u32 navTicks() { return 0; }
+static u16 themeColour = 0x7c1f; unsigned navThemeReads = 1;   // the theme's colour for what is chosen; +1 with each theme (navSelectSheetView.cpp)
+unsigned short navThemeMark(unsigned short, unsigned short) { return themeColour; }
 volatile u32 navVolumeHudComposes = 0, navVolumeHudComposeMaxUs = 0, navVolumeHudTicks = 0;
 bool boxArtColorDeband = false;
 static u16 _topBorderBuffer[256 * 192], _bgSubBuffer[256 * 192], _bgMainBuffer[256 * 192];
@@ -148,13 +150,15 @@ struct ThemeTextures {
     // Each level's glyph sits at its own y, as statusIconVolumeY does for real ink.
     int statusIconVolumeY(int level) { return 3 + (level & 1); }
     int getVolumeLevel() { return int(sys().volumeStatus() / 6) > 5 ? 5 : int(sys().volumeStatus() / 6); }
-    void loadTopBorderBuffer() {}
+    bool topBorderBufferLoaded = false;
+    void loadTopBorderBuffer() { topBorderBufferLoaded = true; }
     u16 *beginBgSubModify() { return _bgSubBuffer; }
     void commitBgSubModify() { memcpy(screenSub, _bgSubBuffer, sizeof screenSub); }
     void beginBgMainModify() {}
     void commitBgMainModify() { memcpy(screenMain, _bgMainBuffer, sizeof screenMain); }
     void paintVolumeRect(int, int, int, bool);
-    void drawVolumeHud(); void drawVolumeHudMacro(); void drawVolumeHudInComposite(); void drawVolumeHudBg();
+    void drawVolumeHud(); void drawVolumeHudMacro(); void drawVolumeHudInComposite(); void drawVolumeHudBg(); void drawVolumeHudPicture(bool late); void drawVolumeHudLate();
+    bool levelLook(u32 three[3]) const;
     u16 bottomBackdropCorner() const; const u16 *replyStageBackground();
 };
 __HUD__
@@ -206,19 +210,21 @@ static int residue() {
     return bad;
 }
 static void settle() { for (int i = 0; i < 400; ++i) frame(true); }
-static int litFill(const uint16_t *f) {   // accent pixels = the fill (its highlight column excluded)
-    int n = 0; for (int i = 0; i < 32 * 64; ++i) if (f[i] == (barNamePalette[3] | 0x8000)) ++n; return n;
+// The colours it has to have: the bar's under the pill, the ink that reads on it, and the theme's own for the level, made to stand out there.
+static hudPill::Look expected() {
+    const u16 bar = _topBorderBuffer[10 * 256 + 128]; const u16 ink = nav_footer_ink(0, bar); return hudPill::look(bar, ink, hudPill::fillOn(themeColour, bar, ink));
+}
+static int litFill(const uint16_t *f) {   // the level's pixels (its highlight column excluded)
+    const u16 fill = expected().fill; int n = 0; for (int i = 0; i < 32 * 64; ++i) if (f[i] == fill) ++n; return n;
 }
 static const uint16_t *pillPicture() { return hostSpriteGfx + NAV_SPRITE_VOLUME_BYTE / 2; }
 // The picture the client draws for a level lane frame: its own compose, from the
 // frame's values - what must be in bank I on that frame.
 static bool pictureIs(const HudLaneFrame &f) {
     static uint16_t want[32 * 64];
-    const u16 bg = _topBorderBuffer[10 * 256 + 128], ink = nav_footer_ink(0, bg) | BIT(15);
-    const u16 accent = barNamePaletteValid ? (barNamePalette[3] | BIT(15)) : ink;
     const int ripple = f.stepAge <= 10 ? f.stepAge + 2 : 0;
     const bool brightness=f.key==HUD_LEVEL_BRIGHTNESS;
-    composeVolumeHud(want, brightness?f.fill*31/4:f.fill, !brightness&&f.value==0, ripple, f.stepDir<0?-1:1, bg, ink, accent,brightness);
+    hudPill::compose(want, brightness?f.fill*31/4:f.fill, !brightness&&f.value==0, brightness?HUD_LEVEL_BRIGHTNESS:HUD_LEVEL_VOLUME, ripple, f.stepDir<0?-1:1, expected(), true, HUD_VOLUME_MAX);
     return memcmp(want, pillPicture(), sizeof want) == 0;
 }
 static HostSprite pill() { return hostSprite(NAV_SPRITE_VOLUME_OAM); }
@@ -274,6 +280,13 @@ static void spriteChecks() {
     g_sys.raw = 0; for (int i = 0; i < 40; ++i) frame(true);
     const int empty = litFill(pillPicture());
     check("fill: full at 31, empty at 0 (the picture in bank I)", full > 150 && empty == 0, "fill does not follow the level");
+    // another theme: the resting picture is made anew in its colours, before any press
+    g_sys.raw = 31; for (int i = 0; i < 200; ++i) frame(true);
+    HudLaneFrame still{}; still.key = HUD_LEVEL_VOLUME; still.fill = 31 * 256; still.value = 31; still.stepAge = 99; still.stepDir = 1;
+    const bool one = pictureIs(still); themeColour = 0x03e0; ++navThemeReads; for (int i = 0; i < 5; ++i) frame(true);
+    u32 three[3] = {}; const hudPill::Look now = expected();
+    check("another theme: the display has its colours at once, and hands on the same six", one && pictureIs(still) && T.levelLook(three) && !memcmp(three, &now, 12), "still the last theme's");
+    themeColour = 0x7c1f; ++navThemeReads; for (int i = 0; i < 5; ++i) frame(true);
     // never a pixel of the bar or background
     int touched = 0; for (int i = 0; i < 256 * 192; ++i) if (screenSub[i] != _topBorderBuffer[i] || _bgSubBuffer[i] != _topBorderBuffer[i]) ++touched;
     check("never writes the top screen's bar or background", touched == 0, "wrote the top screen's pixels");
@@ -292,6 +305,14 @@ static void spriteChecks() {
     frame(true); frame(true);
     check("a first picture after the pill has settled shows at once", blank && pill().shown && pill().x == -1,
           "the pill showed without a picture, or waited for the core to move");
+    // the main loop reads the card, or a committed launch has ended it: from the third picture on the VBlank handler draws, behind the layer's step (graphics.cpp); never without the background, never into a pass
+    boot(true, false); for (int i = 0; i < 5; ++i) frame(true);
+    bool late = true; const unsigned before = navVolumeHudComposes; g_sys.raw = 13;
+    for (int k = 0; k < 30; ++k) { frame(false); T.drawVolumeHudLate(); if (k < 2) late = late && navVolumeHudComposes == before; if (k > 3) late = late && pill().shown && pictureIs(core.out.lane[HUD_LANE_LEVEL]); }
+    const unsigned drawn = navVolumeHudComposes; T.topBorderBufferLoaded = false; g_sys.raw = 20; frame(false); T.drawVolumeHudLate(); T.topBorderBufferLoaded = true;
+    volumeHudInPass = true; frame(false); T.drawVolumeHudLate(); volumeHudInPass = false; predicting = true; frame(false); T.drawVolumeHudLate(); predicting = false;
+    late = late && navVolumeHudComposes == drawn; frame(false); T.drawVolumeHudLate(); late = late && navVolumeHudComposes == drawn + 1;
+    check("the main loop stands still: the pill's bar goes on, drawn by the VBlank handler, never into a pass of its own", late, "no picture, a late one, or one it must not draw");
     // a press while the layer is suspended (the launch quiesce) shows nothing; resumed, it works again
     const int hidesBefore = hostLegacySpriteHides, fxBefore = hostFxSuspends;
     REG_DISPCNT &= ~DISPLAY_SPR_ACTIVE;
@@ -406,6 +427,7 @@ with tempfile.TemporaryDirectory() as td:
              program(hud=mutate(HUD, "if (!dsiFeatures() || sys().i2cBricked()) return;\n\t\tconst int raw = sys().volumeStatus();",
                                 "if (!dsiFeatures() || sys().i2cBricked() || !hudLayerLaneBusy(HUD_LANE_LEVEL)) return;\n\t\tconst int raw = sys().volumeStatus();",
                                 "no resting picture"))),
+            ("another theme goes unseen", program(hud=mutate(HUD, " && navThemeReads == lastReads) return;", ") return;", "theme"))),
             ("the pill one pixel off its body", program(layer=mutate(layer, "put(L, HudLayerVolumeOam, HudPlace::volume(level, L.volumePicture));",
                 "put(L, HudLayerVolumeOam, [&] { HudPlace::Oam o = HudPlace::volume(level, L.volumePicture); "
                 "o.a1 = uint16_t((o.a1 & ~0x1FFu) | ((o.a1 + 1) & 0x1FFu)); return o; }());", "placement"))),

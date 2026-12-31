@@ -96,6 +96,7 @@ typedef struct loadCrt0 {
 	u32 hopCodeCluster;   /* what lets games wait (home_hop.h HOP_CODE_FILE), 0 = none, or this game has no place */
 #ifdef HOME_HUD
 	u32 homeHudOffset, homeHudBytes; /* the level pill (home_hud.h) in ndsBootstrapCluster's file, 0 = none */
+	u32 homeHudLook[3];              /* its colours (HudLook) */
 #endif
 #ifdef HOME_KEEPER
 	u32 homeKeeperOffset, homeKeeperBytes; /* the keeper (home_keeper.h) in the same file, 0 = none */

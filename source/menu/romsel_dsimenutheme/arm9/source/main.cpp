@@ -546,6 +546,12 @@ void SetWidescreen(const char *filename) {
 // A start that never showed the menu has none, and leaves what the last one wrote.
 static void groundForTheWayBack(CIniFile &ini) {
 	if (homeSwitchMenuHidden()) return;
+	u32 look[3];
+	if (!ms().macroMode && tex().levelLook(look)) {
+		char text[25];
+		snprintf(text, sizeof(text), "%08X%08X%08X", (unsigned)look[0], (unsigned)look[1], (unsigned)look[2]);
+		ini.SetString("NDS-BOOTSTRAP", HOME_LEVELS_KEY, text);
+	}
 	const HomeCloseSettings set = {(int)ms().theme, ms().showMainMenu, ms().autostartSlot1, ms().limitedMode, ms().languageSet, ms().regionSet};
 	u16 two[2];
 	const bool known = homeCloseSettingsAllow(&set) && !ms().macroMode && tex().ground(two);

@@ -1,5 +1,5 @@
-Porchlight 0.3 beta 3
-=====================
+Porchlight Beta 4
+=================
 Published by KO Studios
 
 A home menu for a Nintendo DSi system that already starts TWiLight Menu++

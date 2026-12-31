@@ -9,6 +9,7 @@ void waitSceneStart(void);
 void waitSceneGame(FILE* ndsFile, const char* patchOffsetCachePath, bool dsiMode, bool home);	// which game it is: how long will it take? home: Home is expected to get ready before it
 void waitSceneFiles(void);	// this program's own files can be read now: a scene that the menu asked for and did not start itself begins here
 void waitSceneNext(const void* its);	// before that: what the menu would have left lies in a file (home_next.h)
+void waitSceneLook(const u32 look[3]);	// the level pill's colours over it (home_hud.h HudLook), where the scene begins in this program
 void waitSceneIcon(const void* header, const void* banner);	// a real card's, before there is a file of it (slot1/slot1Take.c)
 void waitSceneHomebrew(u32 bytes);	// the same for a homebrew program, whose programs take so many bytes
 bool waitScenePaper(const char* game, u16 two[2]);	// the plain colours of a game's scene, upper and lower; false: it has none

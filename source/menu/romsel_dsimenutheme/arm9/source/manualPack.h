@@ -2,7 +2,7 @@
 // A page of a manual, TWMT version 3, and the unpacker of its tiles. No memory of its own, no hardware (made by tools/manual-assets/pack.cpp, checked by tools/host-tests/manual_packed_test.py). THIS is where the format is written down.
 // Four sizes of the page (0 as it is, 1 half, 2 a quarter, 3 an eighth), each in tiles of 64 x 64 dots, row by row. Sizes 3 and 2, in which a page is first seen, lie there as they are:
 // unpacking them would take longer than reading them. Sizes 1 and 0 are packed, every tile by itself.
-//   0 "TWMT"  4 version 3  5 page  6 flags  8 game code  12 width  14 height  16 length of the file  20 where the packed part begins  24 packed tiles  28 zeros up to 512
+//   0 "TWMT"  4 version 3  5 page, its lowest 8 bits (the file's name has it whole)  6 flags  8 game code  12 width  14 height  16 length of the file  20 where the packed part begins  24 packed tiles  28 zeros up to 512
 //     flags: bit 0, this page is our English version of a booklet in another language; nothing acts on it yet. The other bits 0; a reader does not refuse them.
 // 512 the tiles of size 3, then those of size 2: 8,192 bytes each, a dot 16 bits, 0x8000 | blue << 10 | green << 5 | red
 // The packed part:
@@ -19,6 +19,7 @@
 #define PACK_ARM
 #endif
 namespace ManualPack {
+constexpr int MostPages = 500;                     // of a booklet on the card (Setup's manuals.py says the same): the reader keeps 20 bytes for each
 constexpr int First = 512, Bits = 10, Tile = 64, Bytes = Tile * Tile * 2, Places = 528, Most = 4096, MostTiles = 256 + 64, MostPart = Places + (MostTiles + 1) * 4;
 constexpr uint8_t Zig[64] = {0,1,8,16,9,2,3,10,17,24,32,25,18,11,4,5,12,19,26,33,40,48,41,34,27,20,13,6,7,14,21,28,35,42,49,56,57,50,43,36,29,22,15,23,30,37,44,51,58,59,52,45,38,31,39,46,53,60,61,54,47,55,62,63};
 // 1, cos(k pi/16) sqrt 2 ...: the part of the turn back that is done with the coarseness, in 4096ths

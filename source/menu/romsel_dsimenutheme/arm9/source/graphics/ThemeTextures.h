@@ -32,6 +32,7 @@ public:
 	u16 mainColour() const;                 // after loadDSiTheme(), before anything is drawn: themeColour.h; 0: no memory
 	static bool mainColourAdd(struct ThemeColour &c, const Texture &picture);
 	bool ground(u16 two[2]) const;
+	bool levelLook(u32 three[3]) const;   // the level display's colours (hudPillArt.h Look), once a picture of it was made
 	static void topLayer();
 	u16 packedGround[2] = {0, 0};   // of backgrounds that are not kept as plain colours (.grf): taken when they are unpacked anyway; and of the top one, which is dropped once it lies in _topBorderBuffer
 
@@ -408,6 +409,7 @@ public:
 	// Per-frame: the volume pill's picture (the HUD layer, navHudLayer.h, places it
 	// and its VBlank side is hudVolumeVBlank()); macro mode: the bar indicator.
 	void drawVolumeHud();
+	void drawVolumeHudLate();  // the pill's picture out of the VBlank handler, while the main loop makes no pass
 	// For the POWER-tap reply (navPowerReply.cpp; MENU_POWER_TAP_REPLY builds
 	// only): the bottom background's top-left pixel is Home's backdrop.
 	u16 bottomBackdropCorner() const;
@@ -783,6 +785,7 @@ private:
 
 private:
 	void paintVolumeRect(int level, int y, int reveal, bool mainScreen);   // the one writer of the volume rect (macro bar indicator)
+	void drawVolumeHudPicture(bool late);
 	void drawVolumeHudBg();    // macro mode's bar indicator tick
 	int _cachedBatteryLevel;
 	bool _profileNameLoaded;

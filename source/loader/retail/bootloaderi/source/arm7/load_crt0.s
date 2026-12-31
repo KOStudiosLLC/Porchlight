@@ -312,10 +312,13 @@ hopCodeCluster:
 #ifdef HOME_HUD
 	.global homeHudOffset
 	.global homeHudBytes
+	.global homeHudLook
 homeHudOffset:
 	.word 0
 homeHudBytes:
 	.word 0
+homeHudLook:
+	.word 0, 0, 0
 #endif
 #if HOME_KEEPER
 	.global homeKeeperOffset

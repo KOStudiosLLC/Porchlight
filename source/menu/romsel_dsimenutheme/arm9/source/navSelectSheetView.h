@@ -51,6 +51,8 @@ unsigned short navSheetPaper();    // the colour most of the theme's sheet has
 unsigned short navSheetChoice(unsigned short &fill);   // the line round a chosen field on a page, and its fill: the SELECT sheet's own colours
 void navSheetChoiceShow();         // both into the lower screen's palette, for a page that is a picture of its own
 unsigned short navThemeMark(unsigned short on);   // THE ONE RULE (NavSelectSheet::markOf): the theme's colour for what is chosen, as it is in the theme; `on`: the paper it has to stand out from
+unsigned short navThemeMark(unsigned short on, unsigned short ink);   // `ink`: the words' own there, for a theme that has no colour to give
+extern unsigned navThemeReads;     // +1 whenever another theme's colours are there
 bool navSheetGoesOn();             // the picture of the theme's sheet reaches the foot of the screen itself: no plain paper there
 bool navSheetWoven();              // its paper is a pattern: a thin line on it needs more ink
 int navSheetArtEnd();              // the last row of what the theme draws at the top of it, 0: nothing a page's title would meet
@@ -74,5 +76,7 @@ inline bool navSheetWoven() { return false; }
 inline unsigned short navSheetChoice(unsigned short &fill) { fill = 0x7bdf; return 0x511a; }
 inline void navSheetChoiceShow() {}
 inline unsigned short navThemeMark(unsigned short) { return 0x511a; }
+inline unsigned short navThemeMark(unsigned short, unsigned short ink) { return ink; }
+constexpr unsigned navThemeReads = 0;
 inline int navSheetArtEnd() { return 0; }
 #endif

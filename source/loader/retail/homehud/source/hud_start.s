@@ -6,7 +6,7 @@
 	.global hudHeader
 hudHeader:
 	.word 0x4C495048                 @ 'HPIL' HSV_HUD_MAGIC
-	.word 5                          @ HSV_HUD_VERSION
+	.word 6                          @ HSV_HUD_VERSION
 	.word __hud_image_end - hudHeader
 	.word __hud_bss_start
 	.word __hud_bss_end
@@ -28,7 +28,7 @@ hudHeader:
 hsvHudEntry:
 	mov   r12, sp
 	mov   r0, sp
-	ldr   sp, =hsvHudStack + 1536
+	ldr   sp, =hsvHudStack + 768
 	stmfd sp!, {r12, lr}
 	bl    hsvHud
 	ldmfd sp!, {r12, lr}

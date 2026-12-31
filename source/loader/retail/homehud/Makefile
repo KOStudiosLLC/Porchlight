@@ -44,7 +44,9 @@ $(OUTPUT).elf : $(OFILES)
 	@echo linking $(notdir $@)
 	@$(LD) $(LDFLAGS) $(OFILES) $(LIBS) -o $@
 sv_paint.o: CFLAGS := $(subst -O2,-Os,$(CFLAGS))
+hud.o: CFLAGS := $(CFLAGS) -fno-tree-pre -fno-ipa-cp
+hud.o sv_watch.o: CFLAGS := $(CFLAGS) -fno-move-loop-invariants      # with that 1100 bytes, and there are not many left (home_hud.h HSV_HUD_BYTES)
 # the one file here that the ARM7 runs
-hud7.o: CFLAGS := $(subst -march=armv5te -mtune=arm946e-s,-march=armv4t -mtune=arm7tdmi,$(CFLAGS))
+hud7.o: CFLAGS := $(subst -marm,-mthumb,$(subst -O2,-Os,$(subst -march=armv5te -mtune=arm946e-s,-march=armv4t -mtune=arm7tdmi,$(CFLAGS))))
 -include $(DEPSDIR)/*.d
 endif

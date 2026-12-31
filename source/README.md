@@ -1,8 +1,8 @@
-# Porchlight 0.3 beta 3
+# Porchlight Beta 4
 
 Published by KO Studios
 
-This folder is the complete source of Porchlight 0.3-beta3, a home menu for the Nintendo DSi, and of its installer.
+This folder is the complete source of Porchlight Beta-4, a home menu for the Nintendo DSi, and of its installer.
 
 | Folder | What | Stands on |
 |---|---|---|
@@ -29,6 +29,9 @@ To assemble Setup with Python 3.9 or newer, start in this folder and run
 `python3 desktop/release/make_program.py NEW_FOLDER KIT_FOLDER OFFICIAL_FOLDER . --maker maker`
 Use the kit built above and the unpacked official release. Setup checks the kit and copies the guide and licence texts.
 The three recorders come from `maker/recorder/build.sh`, once for each system. Without `--maker maker` they are not needed, and Setup records no previews.
+For the zip that people copy to the card by hand, unpack the Python download and run
+`python3 desktop/release/make_card_zip.py PYTHON_DOWNLOAD OFFICIAL_FOLDER NEW.zip`
+
 To bundle Python on a supported computer, see `desktop/release/pack_program.py`. It takes PyInstaller, NumPy, Pillow, lz4 and pypdfium2 from the folder you name.
 
 ## Version history

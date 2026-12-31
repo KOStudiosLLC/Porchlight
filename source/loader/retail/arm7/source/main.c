@@ -90,11 +90,19 @@ void myFIFOValue32Handler(u32 value, void* userdata) {
 	fifoSendValue32(FIFO_USER_02, *(u16*)value);
 }
 
+#if WAIT_VOICE && WAIT_SCENE != 1
+#include "../../beadsound/pill7.h"
+#endif
+
 #ifdef HOME_GUEST
-/* POWER while this program loads: the chip's cause goes to the ARM9, which keeps the wish and shows it (waitScene.c). */
+/* POWER while this program loads: the chip's cause goes to the ARM9, which keeps the wish and shows it (waitScene.c). The volume button: the
+ * level pill over the scene (pill7.h). */
 static void powerPressed(void) {
 	const u8 cause = i2cReadRegister(I2C_PM, I2CREGPM_PWRIF);
 	if (cause != 0xFF && (cause & 3)) fifoSendValue32(FIFO_USER_04, cause & 3);
+#if WAIT_VOICE && WAIT_SCENE != 1
+	if (cause != 0xFF && (cause & 0x40) && ((Voice*)VOICE_AT)->magic == VOICE_MAGIC) pillPress();
+#endif
 }
 
 /* The ARM9 is about to write the wish down for the bootloader: from here on the chip keeps what is pressed (launchPressed there). */
@@ -122,8 +130,8 @@ static void restart(u32 value, void* userdata) {
 
 #if WAIT_VOICE && WAIT_SCENE != 1
 /* The sound of the scene (beadsound/voice.h), once a picture: the menu's, which is on already, or one that the ARM9 puts there. */
-#include "../../beadsound/voice.h"
 static bool voice = false;
+static int chipRead(uint8_t reg) { return i2cReadRegister(I2C_PM, reg); }
 static void voiceBlank(void) {
 	Voice* const v = (Voice*)VOICE_AT;
 	if (v->magic != VOICE_MAGIC) {
@@ -141,6 +149,7 @@ static void voiceBlank(void) {
 		if (!(REG_SOUNDCNT >> 15)) REG_SOUNDCNT = 0x807F; // the menu's launch sound may still ring
 	}
 	voiceStep(VOICE_AT);
+	if (REG_AUXIE & IRQ_I2C) pillLook(chipRead, v->word); // (else the main program is at the chip itself)
 }
 #endif
 

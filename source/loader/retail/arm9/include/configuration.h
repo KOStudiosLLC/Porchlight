@@ -114,6 +114,7 @@ typedef struct configuration {
 	u32 homeTraceCluster, homeTraceNext;
 #ifdef HOME_HUD
 	u32 homeHudOffset, homeHudBytes; /* nitro:/homehud.bin, 0 = none */
+	u32 homeHudLook[3];              /* HOME_LEVELS_KEY (home_close.h) */
 #endif
 #ifdef HOME_KEEPER
 	u32 homeKeeperOffset, homeKeeperBytes; /* nitro:/homekeeper.bin, 0 = none */

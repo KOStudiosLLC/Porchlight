@@ -470,15 +470,17 @@ static void hop(void)
 #include "stands.h"
 #if WAIT_VOICE && !defined WAIT_HOST
 #include "../../beadsound/voice.h"
-/* What the sound goes by, once a picture, into its own line of the main memory. */
-ITCM static __attribute__((noinline)) void speak(int real)
+ITCM static void sent(const volatile void *line) { __asm__ volatile("mcr p15, 0, %0, c7, c10, 1\n mcr p15, 0, %1, c7, c10, 4" : : "r"(line), "r"(0)); }
+/* What the sound goes by, once a picture, into its own line of the main memory; and the level pill (voice.h), whose sprites are the first four. */
+static __attribute__((noinline)) void speak(int real)
 {
     Voice *const v = (Voice *)waitPlayer->say; const int due = WHEN(W.n - 1) + FLIGHT - W.t;
     if (!v) return;
     const int white = W.leapAt >= 0 ? most(W.leapAt + W.leapFor - W.t, 1) : W.waited && !W.stands ? least(most(W.goal - W.t, 1), 254) : BS_UNKNOWN;     /* all lie: so long until the white */
     if (!v->word) { v->all = W.n; v->from = W.t; }
     v->word = BS_WORD(W.landed, W.landed == W.n ? white : W.called == W.n && !W.gone ? least(most((int8_t)due, 0) * 16 / W.pace, 254) : BS_UNKNOWN, waitPlayer->over ? BS_SAY_HUSH : BS_NONE, ((v->word >> 22) + real) & 1023);
-    __asm__ volatile("mcr p15, 0, %0, c7, c10, 1\n mcr p15, 0, %1, c7, c10, 4" : : "r"(&v->word), "r"(0));
+    sent(&v->word);
+    pillStep(W.stands && W.gone ? W.handAt - W.t : 99, v->word);
 }
 #define SPEAK(real) speak(real)
 #else
@@ -486,7 +488,7 @@ ITCM static __attribute__((noinline)) void speak(int real)
 #endif
 ITCM __attribute__((used)) static void frame(void)
 {
-    Flying low[AIR]; int lows = 0, next = 0, i, d, p = W.partOf;
+    Flying low[AIR]; int lows = 0, next = waitPlayer->say ? 4 : 0, i, d, p = W.partOf;       /* (sprites 0 to 3: the level pill's, as long as the piece with it is there: it can go in the middle, and nobody else would take the pill off) */
 #ifdef WAIT_SHOW
     const uint32_t line = REG16(0x04000006); static uint32_t took;
 #define LAP(k) (lap[k] = (REG16(0x04000006) + 263 - line) % 263)       /* lines since the picture's work began */
@@ -585,6 +587,7 @@ ITCM __attribute__((used)) static void frame(void)
 
     if (W.stands == 2 && W.gone && W.t >= W.handAt) {
         lowerScreen(low, 0);                                   /* empty first: the last bead's last row would stand there, and show further down when the layer comes on again */
+        SPEAK(0);                                              /* the level pill off, if pictures were missed; to the sound a word of the same count is none */
         standsNow();
         W.stands = 0; W.after = 0; W.goal = W.t + most(W.leapt - (W.t - W.waited), 11);      /* what it waited comes off the leap: no start is longer for it */
         handBack(); lows = 0;

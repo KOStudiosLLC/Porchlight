@@ -1018,13 +1018,13 @@ COVER_STAYS unsigned gameManualPages(const std::string &id) {
             FILE *const f = fopen(path, "rb"); if (!f) continue;
             const bool whole = fread(h, 1, sizeof(h), f) == sizeof(h); fclose(f);
             const unsigned pages = h[14] | unsigned(h[15]) << 8;
-            if (whole && !memcmp(h, "TWBI", 4) && h[4] == 1 && h[5] <= 3 && !memcmp(h + 8, NavGameIdentity::keptId(key), 4) && h[12] == 128 && h[13] == 128 && (h[5] & 1) && pages <= 254) return pages;
+            if (whole && !memcmp(h, "TWBI", 4) && h[4] == 1 && h[5] <= 3 && !memcmp(h + 8, NavGameIdentity::keptId(key), 4) && h[12] == 128 && h[13] == 128 && (h[5] & 1) && pages <= ManualPack::MostPages) return pages;
         }
         if (key == bare) break;
     }
     return 0;
 }
-void gameManualInspect(const std::string &id,unsigned pages,GameManualWords words){if(pages>0&&pages<=254)inspect(id,false,pages,words);}
+void gameManualInspect(const std::string &id,unsigned pages,GameManualWords words){if(pages>0&&pages<=ManualPack::MostPages)inspect(id,false,pages,words);}
 
 #ifndef HOME_GUEST
 // The manual's page turn needs two pictures of the screen (98,304 bytes each). They are taken only where

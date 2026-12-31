@@ -218,6 +218,11 @@ static void onLine(HsvState *S)
  * game loaded was put off again and again, two pictures without sound each time.) */
 static bool cardsOld(uint32_t c) { return ((c >> 27) & 7u) == 5u; }
 static bool cardsNew(uint32_t d) { return ((d >> 24) & 31u) == 4u; }
+/* One that waits for what never comes (some programs leave a channel armed for good) does not end by itself either: the pause was put off for ever, and the
+ * program lost one picture in three to the waiting. After some waits for it in vain it is taken for a repeating one: stopped, and armed again behind the visit.
+ * Only those waits count: a press is put off for the other side's reasons, too (a7.retries), and what is really under way then has its whole time. */
+#define ARMED_TRIES 4u
+static uint32_t armedWaits;
 static bool transfersEnd(void)
 {
     uint16_t last = REG16(R_VCOUNT);
@@ -939,11 +944,13 @@ uint32_t kprEnter(void)
     const unsigned seven = arm7Paused(seq);
     if (seven == A7_SILENT) return HSV_RET_DECLINED;
     S->lastSeq = seq;
-    if (seven == A7_BUSY || !screensOn() || !transfersEnd()) {
+    if (!L->a7.retries) armedWaits = 0;
+    if (seven == A7_BUSY || !screensOn() || (!transfersEnd() && ++armedWaits <= ARMED_TRIES)) {
         if (seven != A7_BUSY) clocksStood(S);
         answer(seq, HSV_ANS_DEFERRED);
         return HSV_RET_HANDLED;
     }
+    armedWaits = 0;
     hsvCp15Read(S->cp15Game);
     openMemory(S->cp15Game);
     if (!(S->cp15Game[0] & (1u << 13))) control9(S->cp15Game[0] | (1u << 13));

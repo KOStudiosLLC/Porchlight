@@ -16,7 +16,7 @@ typedef struct {
     uint32_t sum;                       /* put in by whoever brings it: over all that never changes: from VOICE_FIXED to the end */
     volatile uint32_t live, gone, pad;  /* live: VOICE_LIVE, put in last, until the first program's ARM7 has taken it up; gone: that one has let go of it (magic is 0) and the place is free */
     volatile uint32_t word, all, from;  /* a cache line of the ARM9's: BS_WORD, the beads, and the scene's time at the first word */
-    uint32_t pad9[5];
+    uint32_t look[3], pad9[2];          /* look: the level pill's colours (home_close.h HOME_LEVELS_KEY), from whoever brings it; 0: the plain ones */
     BeadSound state;                    /* the ARM7's */
     uint8_t pad7[28 - sizeof(BeadSound)];
     volatile uint32_t *home;            /* during Home's visit before the game: where Home writes its words (in the card mailbox, for it may write nowhere else that the ARM7 reads); else 0 */

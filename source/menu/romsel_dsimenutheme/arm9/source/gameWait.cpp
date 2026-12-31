@@ -15,6 +15,7 @@
 #include "homePaper.h"
 #include "graphics/launchCard.h"
 #include "graphics/launchStill.h"
+#include "graphics/ThemeTextures.h"
 #include "iconTitle.h"
 #include "myDSiMode.h"
 #include "waitscene.h"
@@ -194,6 +195,7 @@ void gameWaitFetch(const char *loader, bool home) {
 	if (!roomHas || !speaks) return;
 	if (home && voiceHas > sizeof(*voice) && voice->magic == VOICE_MAGIC && voice->bytes == voiceHas && !(voiceHas & 31)) {
 		voice->sum = voiceSum(voice);
+		tex().levelLook(voice->look);           // the level display over the beads has the theme's colours, too
 		voice->live = VOICE_LIVE;
 		DC_FlushRange(voice, voiceHas);
 		voiced = true;

@@ -263,6 +263,8 @@ public:
     // The modifier is held, or let go and its tap is still waiting out TapGrace:
     // a brightness report may still take it back.
     bool modifierActive(uint32_t key) const { return modKey_ == key || tapKey_ == key; }
+    // The volume button went down; what it moves is told later (levels_), and SELECT may be up again by then. A modifier that is held, or was just now, was held for it.
+    void levelPressed() { if (modKey_) modUsed_ = true; tapKey_ = 0; pressSelect_ = (prev_ & KSelect) != 0; }
     // The part of claimed() that a modifier made: the keys held when it went
     // down and every key pressed under it, each until it is let go.
     uint32_t modifierClaimed() const { return modClaimed_; }
@@ -410,7 +412,7 @@ private:
     uint32_t chordAt_ = 0;
     bool chordDone_ = false;
     uint32_t modKey_ = 0, modAt_ = 0;
-    bool modUsed_ = false;
+    bool modUsed_ = false, pressSelect_ = false;
     uint32_t tapKey_ = 0, tapAt_ = 0;       // a released modifier's tap, waiting out TapGrace
     uint32_t holdKey_ = 0, holdAt_ = 0;
     bool holdDone_ = false;
@@ -546,7 +548,7 @@ private:
     void levels_(uint32_t level, uint32_t phys) {
         int pick = -1;
         if (level & EBrightness) pick = eventFor_(EBrightness, 0);           // the backlight moved
-        if (pick < 0 && (phys & KSelect)) pick = eventFor_(level, KSelect);  // the console's own chord
+        if (pick < 0 && ((phys & KSelect) || pressSelect_)) pick = eventFor_(level, KSelect);  // the console's own chord
         if (pick < 0) pick = eventFor_(level & (EVolUp | EVolDown), 0);      // the volume moved
         emit_(pick, level, SrcHardware);
         if (modKey_) modUsed_ = true;       // a volume press while a modifier is held uses it

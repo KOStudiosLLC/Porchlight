@@ -158,7 +158,8 @@ typedef struct HopFiles { uint32_t saveCluster, saveBytes, romCluster, romBytes,
     budget,                                   /* uint32_t *: how often a transfer of the card driver may look before it gives up, 0: for ever */
     straight,                                 /* the bootloader: nothing of the game itself is in memory: it comes out of its place, or the console starts anew */
     code,                                     /* the bootloader: the first sector of HOP_CODE_FILE, 0: nothing waits */
-    go;                                       /* the bootloader: the game that is about to start waits in a place: it goes on there, in the visit before its first instruction (or the hidden one) */
+    go;                                       /* the bootloader: the game that is about to start waits in a place: it goes on there, in the visit before its first instruction (or the hidden one).
+                                               * 2 more: the start's picture shows the house (waitscene/sign.h), Home is wanted */
     uint32_t since, keys;                              /* pictures played since its last own save write; HOP_KEY_* */
     uint32_t held;                                     /* void (*)(uint32_t come): switches the console off if POWER is held (ce7 hopAsksOff) */
 } HopFiles;
@@ -172,7 +173,10 @@ typedef struct HopFiles { uint32_t saveCluster, saveBytes, romCluster, romBytes,
 #define HOP_LATE_SMALL   0x1000u                /* of Home's pieces: the game may be at its own start */
 #define HOP_LATE_QUIET   20u                    /* they come when it has read nothing for so many pictures, not in between while it loads */
 #define HOP_LATE_LONG    1200u                  /* ... and one that never stops reading gets one in sixteen pictures from then on */
-#define HOP_LATE_HURRY   8u                     /* pieces in a picture once somebody waits for it */
+#define HOP_LATE_LINES   120u                   /* once somebody waits for it: as many as are there by this line after the blank began, 7.6 ms. The game's second processor takes no
+                                                 * interrupt meanwhile, and its library leaves an alarm out that comes round twice in that time. A stream's alarm counts the halves of its loop:
+                                                 * with one left out the game works on the wrong half for good, through every swap (Mario Kart DS after eight pieces in a picture; a half of
+                                                 * its loop is 15.6 ms, in Fire Emblem and Princess Peach 7.8) */
 #define HOP_LATE_RUN     0x8000u                /* so much of the file lies in one piece at least, or Home is read whole before the game */
 typedef struct HopLate { uint32_t at, end, sum, first[64], pieceAt, pieceEnd, piece[8]; } HopLate;   /* bytes there; the image's; the running sum; where each HOP_LATE_RUN of the file begins (sectors); the same of Home's pieces (homeGuestAbi.h 2a2), which come behind it at every start, when the game does not read: nobody waits for them */
 enum { HOP_OWN_CACHE = 0, HOP_OWN_RESET, HOP_OWN_DUMP, HOP_OWN_SHOTS, HOP_OWN_PAGE };
@@ -219,6 +223,7 @@ typedef struct HopBox {
     volatile uint32_t keeps, kept[HOP_KEPT_WORDS];     /* first: HOME STAYS over the hop (homeGuestAbi.h, HGA_SD_HOP_GO): its record and where it lives, out of the leaving game's supervisor into the coming one's */
     volatile uint32_t shut;                   /* second: HOP_GO_SHUT */
     volatile uint32_t store[5];               /* first: the card store as the visit found it: its three tables, how many slots are the game's, how long one is (HsvCe9Link); [3] 0: nothing is to be taken from it */
+    volatile uint32_t asked;                  /* first, HOP_MAY_GO: POWER was pressed while the game was on its way (HopFiles.go, or in this visit): Home comes when it is there */
 } HopBox;
 
 #define HOP_CPU_WORDS 33u

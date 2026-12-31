@@ -242,6 +242,7 @@ static void menuStatus(void)
 	HomeGuestStatus st;
 	if (!hgStatusRead(&st))
 		return;
+	if (s_volume.begun >= 2 && st.volumePresses != s_volume.seen) navConsoleButton();   // SELECT is held for it
 	const u32 ends = hgaVolumeEnds(&s_volume, &st);   // at every vertical blank, new sample or not
 	if (st.seq == s_statusSeq || !(st.valid & HGA_STATUS_PM))
 		return;

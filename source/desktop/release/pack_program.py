@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory() as t:
         cmd += ['--add-binary', '%s%smaker/programs' % (src / 'maker/programs' / RECORDER, os.pathsep), '--exclude-module', 'PIL._avif']      # nobody's picture here is an AVIF: 4 MB less
         cmd += ['--paths', str(src / 'maker'), '--hidden-import', 'dsclip', '--hidden-import', 'PIL.PngImagePlugin']        # read for what they import: they run as files, which PyInstaller does not look into
     elif not MANUALS: cmd += ['--exclude-module', 'numpy'] + ['--exclude-module', 'PIL'] * (not art)
-    if MANUALS: cmd += [x for n in ('manuals', 'covers', 'PIL.ImageDraw', 'PIL.ImageFont', 'PIL.ImageOps', 'PIL.PngImagePlugin', 'PIL.JpegImagePlugin') for x in ('--hidden-import', n)] + ['--collect-all', 'pypdfium2', '--collect-all', 'pypdfium2_raw']      # a PDF's pages
+    if MANUALS: cmd += [x for n in ('manuals', 'labels', 'covers', 'PIL.ImageDraw', 'PIL.ImageFont', 'PIL.ImageOps', 'PIL.PngImagePlugin', 'PIL.JpegImagePlugin') for x in ('--hidden-import', n)] + ['--collect-all', 'pypdfium2', '--collect-all', 'pypdfium2_raw']      # a PDF's pages
     if not art: cmd += ['--exclude-module', '_ssl', '--exclude-module', '_hashlib']          # nothing there goes to the web: no OpenSSL
     r = subprocess.run(cmd + [str(src / 'setup.py')], env=dict(os.environ, PYTHONPATH=str(tools), PYINSTALLER_CONFIG_DIR=t + '/config'))
     if r.returncode: sys.exit('PyInstaller ended with %d' % r.returncode)

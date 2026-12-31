@@ -217,15 +217,20 @@ static void timersOut(void)
 
 static int powerChip(uint32_t reg, uint32_t value) { return ((int (*)(int, int))power)((int)reg, (int)value); }
 static uint32_t voice[5];                                      /* the next start's launch voice (HGA_SD_HOP_VOICE): control, source, timer, words; [4]: 1: the restart waits for it, 2: it rings already */
-/* the sound chip answers only while its power is on: on with the master off, looked at, and off again */
-static void soundTake(HopRecord *r)
+/* The sound chip answers only while its power is on: on, looked at, and off again. THE GAME'S CAPTURES RUN ON in that moment, and what they have together (16 bytes each) goes to
+ * its memory: so only while that is there, for a game that another one takes the place of when that is chosen (answerTo), and not again until its captures are stopped (chipsGive). */
+static void soundTake(void)
 {
+    HopRecord *const r = REC;
+    uint32_t chip = 0x04000500u;
+    __asm__ ("" : "+r" (chip));                                /* (one address, all others from there) */
+    if (voice[4] & 2u) return;                                 /* noted at the click: from then on the chip is Home's, and stays so in this visit, also where the start then failed and another game is chosen */
     const uint16_t held = R16(0x04000304u);
     r->powcnt7 = held;
     R16(0x04000304u) = held | 1u;
-    r->soundcnt = R16(0x04000500u); r->soundbias = R16(0x04000504u); r->capcnt = R16(0x04000508u);
-    r->capdad[0] = R32(0x04000510u); r->capdad[1] = R32(0x04000518u);
-    for (unsigned c = 0; c < 16; ++c) r->channel[c] = R32(0x04000400u + 16u * c);
+    r->soundcnt = R16(chip); r->soundbias = R16(chip + 4u); r->capcnt = R16(chip + 8u);
+    r->capdad[0] = R32(chip + 0x10u); r->capdad[1] = R32(chip + 0x18u);
+    for (unsigned c = 0; c < 16; ++c) r->channel[c] = R32(chip - 0x100u + 16u * c);
     R16(0x04000304u) = held;
     r->sndex = R16(0x04004700u);
 }
@@ -236,7 +241,7 @@ static void chipsTake(HopRecord *r)
     r->ipcsync7 = R16(0x04000180u); r->ipcfifo7 = R16(0x04000184u); r->spicnt7 = R16(0x040001C0u); r->exmem7 = R16(0x04000204u);
     r->ie7 = R32(0x04000210u); r->ime7 = R32(0x04000208u); r->if7 = R32(0x04000214u); r->ie72 = R32(0x04000218u); r->if72 = R32(0x0400021Cu);
     for (r->in7 = 0; r->in7 < 16u && !(R16(0x04000184u) & 0x0100u); ++r->in7) r->queue7[r->in7] = R32(0x04100000u);
-    if (!(voice[4] & 2u)) soundTake(r);                        /* (else it was noted at the click) */
+    if (!BOX->going) soundTake();                              /* (else it was noted at the choice) */
     const bool busy = r->spicnt7 & 0x0880u;                    /* the game stands in the middle of a word on that bus: nobody's now */
     for (unsigned i = 0; i < 3; ++i) r->power[i] = busy ? ~0u : (uint32_t)powerChip(0x80u | (i ? i + 1u : 0u), 0) & 0xFFu;
 }
@@ -355,7 +360,7 @@ static uint32_t streams(const HopRecord *r, uint32_t left)     /* the captures i
         }
         go(r, group[g], RUN(group[g]), 3u, at);
         R16(0x04000508u) = (uint16_t)on;
-        at = clock() + cost[g] + 8u;
+        at = clock() + cost[g] + 28u;                          /* (28: the first clock is put back 10 to 58 clocks into a sample of 128, the second 48 later: in the same one, or its side runs a sample ahead) */
         go(r, group[g], own, 2u, at);
         at += SLACK;
     }
@@ -390,9 +395,10 @@ static void chipsGive(const HopRecord *r)
     }
     R16(0x040001C0u) = r->spicnt7; R16(0x04000204u) = r->exmem7;
     R32(0x04000218u) = r->ie72;
+    R16(0x04000508u) = 0;                                      /* the captures of the game that was here: before the power, and should the chip not hear it then, right after it */
     R16(0x04000304u) = r->powcnt7 | 1u;                        /* every voice off; the program starts its running notes itself */
-    R16(0x04000500u) = 0;
     R16(0x04000508u) = 0;
+    R16(0x04000500u) = 0;
     for (unsigned c = 0; c < 16; ++c) R32(0x04000400u + 16u * c) = 0;
     R16(0x04000504u) = (uint16_t)r->soundbias;
     uint32_t loops = 0;
@@ -708,7 +714,7 @@ static uint32_t answerTo(uint32_t op, uint32_t k, uint32_t to)
     if (op == HGA_SD_HOP_VOICE) {
         voice[0] = 0; if (!to) return 0;
         if (b->mode != HOP_MODE_LEAVE || !lentTo(to, 32u)) return HOP_NO_NOW;
-        if (k & 2u) soundTake(REC);                            /* Home rings it itself, now: what the held game's chip says is noted before that */
+        if (k & 2u) soundTake();                               /* Home rings it itself, now: what the held game's chip says is noted before that */
         voice[4] = k; for (uint32_t i = 4; i--;) voice[i] = R32(to + 4u * i);
         return 0;
     }
@@ -752,7 +758,7 @@ static uint32_t answerTo(uint32_t op, uint32_t k, uint32_t to)
     sure = no ? 0u : at; sureAt = writes();
     if (op == HGA_SD_HOP_ASK) { if (!no && to && lentTo(to, 512u)) words((uint32_t *)to, (const uint32_t *)pathBuffer, 128u); return no; }
     b->no = no;
-    if (!no) { if (!shut) (void)printOn(~0u); b->shut = shut; b->place = at; b->mode = HOP_MODE_SWAP; b->going = 1u; }
+    if (!no) { if (!shut) (void)printOn(~0u); soundTake(); b->shut = shut; b->place = at; b->mode = HOP_MODE_SWAP; b->going = 1u; }
     return no;
 }
 /* Room for one piece that is read ahead (home_hop.h): its number, 0: there is no more. early: one that will have come before the hop's own buffers are used. */

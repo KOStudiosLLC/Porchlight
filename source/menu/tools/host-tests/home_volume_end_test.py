@@ -8,8 +8,9 @@ SRC = '''#include <assert.h>
 #include <stddef.h>
 #include "homeGuestInput.h"
 static HomeGuestVolume v; static HomeGuestStatus s;
-/* One look: a vertical blank without a new sample (the press may be told in it), and one with a new sample. */
-static unsigned look(unsigned presses) { s.volumePresses = presses; return hgaVolumeEnds(&v, &s); }
+/* Looks: vertical blanks without a new sample (the press may be told in the first), and one with a new sample. */
+static unsigned look1(unsigned presses) { s.volumePresses = presses; return hgaVolumeEnds(&v, &s); }
+static unsigned look(unsigned presses) { for (unsigned i = 0; i < HGA_LEVEL_WAIT; i++) look1(presses); return look1(presses); }
 static unsigned sample(unsigned vol, unsigned bright) { s.seq += 2; s.samples++; s.volume = vol; s.brightness = bright; return hgaVolumeEnds(&v, &s); }
 static unsigned at(unsigned presses, unsigned vol, unsigned bright) { look(presses); return sample(vol, bright); }
 int main(void) {
@@ -24,7 +25,7 @@ int main(void) {
   assert(sample(29, 2) == 2);                         /* the next one says it had moved */
   s.volumePresses = 448; assert(sample(29, 2) == 2);  /* press and sample since the last look: which came first is not known */
   assert(look(448) == 2 && sample(28, 2) == 2);       /* it was the sample: the press moved the level after all */
-  s.volumePresses = 512; assert(sample(28, 2) == 2 && sample(28, 2) == 3);                   /* the same, and it was an end */
+  s.volumePresses = 512; assert(sample(28, 2) == 2 && look(512) == 2 && sample(28, 2) == 3);                   /* the same, and it was an end */
   assert(at(576, 28, 3) == 3 && at(640, 28, 4) == 3 && at(704, 28, 4) == 4);                 /* SELECT: the backlight and its end */
   look(768); s.rtcSamples++; assert(sample(28, 4) == 4 && sample(27, 4) == 4);                         /* a sample with the clock may have old levels */
   look(832); s.rtcSkipped++; assert(sample(27, 4) == 4 && sample(27, 4) == 5);                         /* an end told one sample later */
@@ -32,7 +33,9 @@ int main(void) {
   assert(v.ends == 2);                                /* modulo 16, as the menu's word has it */
   v.begun = 0; assert(look(1664) == 2 && at(1728, 12, 1) == 2 && at(1792, 12, 1) == 2);      /* the next visit: the count stays */
   assert(at(1856, 13, 1) == 2 && at(1920, 13, 1) == 3);                                      /* moved, then an end */
-  for (unsigned i = 0; i < 40; i++) assert(at(1920, i & 31, 4) == 3);                        /* an older loader never counts */
+  look1(1984); look1(1984); assert(sample(13, 3) == 3 && look(1984) == 3 && sample(13, 2) == 3);     /* told before the chip has moved it */
+  look1(2048); look1(2048); assert(sample(13, 2) == 3 && look(2048) == 3 && sample(13, 2) == 4);     /* the same, and it was an end */
+  for (unsigned i = 0; i < 40; i++) assert(at(2048, i & 31, 4) == 4);                        /* an older loader never counts */
   return 0;
 }'''
 with tempfile.TemporaryDirectory() as d:

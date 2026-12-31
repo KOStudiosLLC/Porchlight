@@ -14,7 +14,8 @@ from pathlib import Path
 SOURCE = Path(__file__).resolve().parents[2] / "romsel_dsimenutheme/arm9/source/gameCase.cpp"
 CONTROLS = (("nothing known early", "||early;", ";"),
             ("a game with an ID too", "!*navGameKey(CURPOS,Kept::Inside) && ", ""),
-            ("also after its art was looked for", "!boxArtLoaded && ", ""),
+            ("also after its art was looked for", "(!boxArtLoaded || isHomebrew[CURPOS]) && ", ""),
+            ("homebrew only until its art was looked for", " || isHomebrew[CURPOS]", ""),
             ("Details too", "early=labelAlone && ", "early="),
             ("although nothing is drawn at all", " && drawnWanted()", ""),
             ("with a picture beside it too", " && !navCoverBeside();", ";"))
@@ -22,7 +23,7 @@ MAIN = r'''
 #include <cstdio>
 #include <cstring>
 enum class Kept { Inside, Case };
-static int CURPOS = 0; static bool labelAlone, boxArtLoaded, wanted_, isReady, isAwaited, isSelected, isBeside, insideDrawn, fallbackAttempted, fallbackLoading;
+static int CURPOS = 0; static bool isHomebrew[41]; static bool labelAlone, boxArtLoaded, wanted_, isReady, isAwaited, isSelected, isBeside, insideDrawn, fallbackAttempted, fallbackLoading;
 static int contentsFlags, fallbackRead, manualPages; static size_t contentsRead; static FILE *contentsFile, *bookletFile; static const char *insideKey = "";
 static struct { char id[8]; int flags; } current;
 static bool selectedCase() { return isSelected; }
@@ -35,13 +36,15 @@ namespace GameCaseDrawn { static const char *keyFor(int) { return "~a"; } static
 static FILE *open_() { return stdin; }
 #define fopen(a, b) open_()
 @FUNCTION@
-struct Want { const char *what; bool alone, loaded, drawn, ready, awaited, selected; const char *id; int flags; const char *key; bool own, beside; };
+struct Want { const char *what; bool alone, loaded, drawn, ready, awaited, selected; const char *id; int flags; const char *key; bool own, beside, home; };
 int main() {
     const Want all[] = {
         {"a program, started right after the step", true, false, true, false, false, false, "", 0, "", true},
         {"the same while its plain paper comes in", true, false, true, false, false, true, "~a", 15, "", true},
         {"a program whose box is awaited", true, true, true, false, true, false, "", 0, "", true},
         {"a program with a cover of its own, found", true, true, true, false, false, false, "", 0, "", false},
+        {"homebrew whose art was looked for already", true, true, true, false, false, false, "", 0, "", true, false, true},
+        {"homebrew with a picture beside it, looked for already", true, true, true, false, false, false, "", 0, "", false, true, true},
         {"a program with a picture beside it, right after the step", true, false, true, false, false, false, "", 0, "", false, true},
         {"a game with an ID, right after the step", true, false, true, false, false, false, "", 0, "ABCD", false},
         {"a game whose real case stands", true, true, true, false, false, true, "ABCD", 7, "ABCD", false},
@@ -49,7 +52,7 @@ int main() {
         {"nothing is ever drawn with these settings", true, false, false, false, false, false, "", 0, "", false}};
     int bad = 0;
     for (const Want &w : all) {
-        labelAlone = w.alone; boxArtLoaded = w.loaded; wanted_ = w.drawn; isReady = w.ready; isAwaited = w.awaited; isSelected = w.selected; isBeside = w.beside; strcpy(current.id, w.id); current.flags = w.flags; insideKey = w.key;
+        labelAlone = w.alone; boxArtLoaded = w.loaded; wanted_ = w.drawn; isReady = w.ready; isAwaited = w.awaited; isSelected = w.selected; isBeside = w.beside; isHomebrew[CURPOS] = w.home; strcpy(current.id, w.id); current.flags = w.flags; insideKey = w.key;
         contentsFlags = 0; fallbackAttempted = insideDrawn = unknownCard = false; openFallbackLabel();
         if (insideDrawn != w.own || unknownCard == w.own) { printf("%s: %s\n", w.what, insideDrawn ? "its own label" : "the unknown card"); ++bad; }
     }

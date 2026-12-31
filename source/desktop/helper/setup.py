@@ -4,7 +4,7 @@
     setup.py                                  asks everything
     setup.py CARD [put | games | off]         goes straight there; "games --help" shows what the part for the games can do
 """
-import os, sys
+import os, re, sys
 from pathlib import Path
 HERE = Path(getattr(sys, '_MEIPASS', '') or Path(__file__).resolve().parent)
 for x in (HERE, HERE.parent / 'library', HERE.parents[1] / 'installer' if len(HERE.parents) > 1 else HERE): sys.path.append(str(x))     # one folder in a release; the workshop's three
@@ -12,6 +12,7 @@ import card as disk, helper, kit
 from card import Fail
 from helper import Stop, choose, yes
 NAME = 'Porchlight'
+def called(v): return re.sub(r'^(?:0\.3-)?beta-?(\d+)$', r'Beta \1', v, flags=re.I)      # the first three were 0.3-beta1 to 0.3-beta3
 
 def kit_folder():
     """The folder "kit" of the download: beside this program, or beside its folder."""
@@ -60,8 +61,8 @@ def put(card):
     r = kit.look(card, at, folder)
     for x in r['notes']: print('  ' + x)
     if r['problems']: raise Fail('\n'.join(r['problems']))
-    if not r['needed']: print('\n%s %s is on this card and complete. There is nothing to do.' % (NAME, r['version'])); return
-    print('\n%s %s goes on the card. Your games, saves and settings stay as they are, and every file that is replaced is kept, so you can take it off again.\nIt takes a few minutes; leave the card in until it says "Done".' % (NAME, k['version']))
+    if not r['needed']: print('\n%s %s is on this card and complete. There is nothing to do.' % (NAME, called(r['version']))); return
+    print('\n%s %s goes on the card. Your games, saves and settings stay as they are, and every file that is replaced is kept, so you can take it off again.\nIt takes a few minutes; leave the card in until it says "Done".' % (NAME, called(k['version'])))
     if not confirm_change(card, 'Go on?', k): return
     kit.install(card, at, lines(), folder); made = helper.Made(card / helper.MENU); helper.fronts(card, helper.read(card, made.menu, made)[0]); print('\n\n%s is on the card. Eject it, put it in your DSi and start it as you always do.' % NAME)
 
@@ -82,7 +83,7 @@ def on(card, what, *more):
         raise Fail('The card is gone. Put it back in and run this again; it goes on where it stopped.' if gone else str(e)) from None
 
 def said(r):
-    return {'empty': 'This card has no TWiLight Menu++ yet.', 'twilight': 'This card has TWiLight Menu++, without %s.' % NAME, 'ours': '%s %s is on this card.' % (NAME, r['version']),
+    return {'empty': 'This card has no TWiLight Menu++ yet.', 'twilight': 'This card has TWiLight Menu++, without %s.' % NAME, 'ours': '%s %s is on this card.' % (NAME, called(r['version'])),
             'half': '%s is on this card, but not all of it: %s' % (NAME, 'putting it on was interrupted, or some of its files were replaced.')}[r['state']]
 def main():
     words = sys.argv[1:]

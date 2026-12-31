@@ -181,7 +181,18 @@ end 260
 64 irq brightness 1 max=4 press=-1
 66 irq brightness 0 max=4 press=-1
 80 irq brightness 0 max=4 press=-1
-""", expect=dict(entries={"L": 1}, exits={"L": [170]}, nudges={("L", "dy"): bump(10, -1, 30, 34, 80, up=1)})),
+""", expect=dict(entries={"L": 1}, exits={"L": [170]}, nudges={("L", "dy"): {**bump(10, -1, 30, 34), **bump(66, 1, 80)}})),
+    "S3d": dict(doc="the console tells nobody of SELECT + volume at the end: the press that gets there bumps, once; the pill leaves as the volume's does", script="""
+end 200
+0 irq brightness 2 max=4 quiet=1
+10 irq brightness 3 max=4 press=1
+30 irq brightness 4 max=4 press=1
+""", expect=dict(entries={"L": 1}, exits={"L": [120]}, nudges={("L", "dy"): {**{f: 0 for f in range(8, 29)}, **bump(30, -1), **{f: 0 for f in range(40, 130)}}})),
+    "S3e": dict(doc="the volume has no such bump: a press that gets to its end moves the level alone", script="""
+end 160
+0 irq volume 30 quiet=1
+10 irq volume 31 press=1
+""", expect=dict(entries={"L": 1}, exits={"L": [100]}, nudges={("L", "dy"): {f: 0 for f in range(8, 110)}})),
     "S4": dict(doc="P1 POWER reply and P2 in the same frame, then P3s (fallback text route)", script="""
 route notice
 end 420
@@ -874,7 +885,7 @@ def check_timelines(trace, meta, exp):
 # where each scenario's own expectations are charged
 EXP_PROP = {"S3c": "P13", "S4": "P8", "S4b": "P8", "S4c": "P8", "S4d": "P8", "S4e": "P8", "S4g": "P8", "S4f": "P9", "S6": "P6", "S6b": "P6", "S6c": "P6", "S6d": "P6",
             "S7": "P2", "S8": "P11", "S9": "P12", "S9b": "P12", "S13": "R1", "S13a": "R2", "S14": "R1", "S15": "P2", "S16": "P9",
-            "S17": "P4", "S18": "P6", "S3": "P13", "S3b": "P13"}
+            "S17": "P4", "S18": "P6", "S3": "P13", "S3b": "P13", "S3d": "P13", "S3e": "P13"}
 
 HOME_FIELDS = ["pose", "x", "y", "w", "h", "dx", "dy", "key", "val", "fill", "age", "kage", "sage", "rep", "mfrom", "mto", "mbeg", "phase", "prio"]
 HOME_GLOBAL = ["bar", "dim", "lid", "await", "launch", "td", "taps", "ov", "dp2"]
@@ -1187,11 +1198,13 @@ CONTROLS = [
     ("N19", "a key dismisses a notice its own press just re-armed", "P8", [(
         "        if (hud_diff(c, L->armed) < HUD_MIN_SHOWN) continue;", "        if (hud_diff(c, L->shownAt) < HUD_MIN_SHOWN) continue;")]),
     ("N20", "no bump when a press cannot move the level", "P13", [(
-        "    if (!changed) hud_lane_bump(L, -e->sign, c);", "    if (0) hud_lane_bump(L, -e->sign, c);")]),
+        "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, -e->sign, c);", "    if (k && e->sign && changed && (!value || value == max)) hud_lane_bump(L, -e->sign, c);")]),
+    ("N23", "no bump when the brightness gets to its end", "P13", [(
+        "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, -e->sign, c);", "    if (!changed) hud_lane_bump(L, -e->sign, c);")]),
     ("N21", "the end bump played as the two-way no nudge", "P13", [(
-        "    if (!changed) hud_lane_bump(L, -e->sign, c);", "    if (!changed) hud_lane_nudge(L, -e->sign, c);")]),
+        "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, -e->sign, c);", "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_nudge(L, -e->sign, c);")]),
     ("N22", "the end bump pointed away from the press", "P13", [(
-        "    if (!changed) hud_lane_bump(L, -e->sign, c);", "    if (!changed) hud_lane_bump(L, e->sign, c);")]),
+        "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, -e->sign, c);", "    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, e->sign, c);")]),
     ("N17", "the wrong sound not spaced", "P9", [(
         "        if (h->refusalValid && hud_diff(at, h->refusalAt) < HUD_SOUND_GAP) return;",
         "        if (h->refusalValid && hud_diff(at, h->refusalAt) < 0) return;")]),

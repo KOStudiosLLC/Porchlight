@@ -1,18 +1,31 @@
-# 0.3-beta3 2026-12-30
-Porchlight 0.3 beta 3 by KO Studios
+# Beta-4 2026-12-31
+Porchlight Beta 4 by KO Studios
+Sound no longer breaks up in some games when you come back to them.
+Some homebrew that only got slower when you pressed POWER can be paused now.
+DS games set to DSi mode can be paused.
+In DS games, volume and brightness show when you change them, in your theme's colours and without flickering.
+A game you leave by turning the DSi off shows a photo of the moment.
+Homebrew uses the covers in your boxart folder, too.
+Quick Swap no longer changes the next game's memory when the game you leave records its own sound.
+POWER while a paused game loads brings you Home.
+Setup makes cartridge labels from your own pictures.
+A manual can have up to 500 pages.
+Setup on a Mac no longer damages pages of the manuals it makes.
+# Beta-3 2026-12-30
+Porchlight Beta 3 by KO Studios
 Hold POWER to turn the DSi off, and the game you're playing is still there when you come back.
 Home no longer comes up without photos, box art or sound when the SD card is slow for a moment.
 A paused game shows the moment you paused it at.
 When you move up or down, the next row has the right icons at once.
 Some games start faster the first time.
-# 0.3-beta2 2026-12-30
-Porchlight 0.3 beta 2 by KO Studios
+# Beta-2 2026-12-30
+Porchlight Beta 2 by KO Studios
 Setup can add previews with sound and manuals to your games. It makes them on your computer from your own games, PDFs or photos.
 A game without box art has its own box from the first moment. Setup gets your own box art ready, so it shows at once.
 A theme you choose has its own text and pictures at once.
 Genre and A to Z folders now show their first games while you rest on them.
-# 0.3-beta1 2026-12-28
-Porchlight 0.3 beta 1 by KO Studios
+# Beta-1 2026-12-28
+Porchlight Beta 1 by KO Studios
 Group games by genre or letter without moving files.
 Tap POWER once to suspend or resume a supported game. Tap twice for Quick Swap.
 Hold X in Quick Swap to close games in order. Release to stop. Press Y to undo before leaving.

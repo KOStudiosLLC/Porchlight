@@ -464,8 +464,10 @@ typedef struct HomeGuestBoot {
     uint32_t pageSum;        /* with HGA_BOOT_PAGE: the sum the page on the screen was kept with */
     uint16_t pageKeys[32];   /* with HGA_BOOT_PAGE: what was pressed since the tap (HGA_PAGE_KEYS) */
     uint32_t lower;          /* with HGA_DISP_PAINTS: HomeGuestLower */
+    uint32_t levels;         /* the guest's to set: the address, in its write window, of three words: the colours the level display has in its theme (home_close.h
+                                HOME_LEVELS_KEY). When it is left the supervisor gives them to the display over the game. 0: they stay */
 } HomeGuestBoot;
-HGA_STATIC_ASSERT(sizeof(HomeGuestBoot) == 1020, "HomeGuestBoot layout");
+HGA_STATIC_ASSERT(sizeof(HomeGuestBoot) == 1024, "HomeGuestBoot layout");
 
 /* 3c. Memory on demand (2.8). A program that owns all of main memory has its pages moved out of lent[] before the guest
  * runs. For a guest with HGA_GUEST_F_LENDS not all of them: its span (header.lentHiBytes, and 32 bytes behind it), and

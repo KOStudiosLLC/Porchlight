@@ -223,6 +223,7 @@ def rig_parts(mut=None):
     p['vol_seed'] = _need(tt, 'hudEvLevel(&e, HUD_EV_VOLUME, raw, HUD_VOLUME_MAX, 0)->flags = HUD_EVF_QUIET;', 'drawVolumeHud()')
     p['bar_core'] = between(tt, '    static unsigned generation=~0u;\n    if(generation!=hudLayerGeneration())', 'hudLayerPost(*hudEvState(&e,HUD_EV_BAR,0));}')
     p['nav_console'] = (between(nav, '// ==== BEGIN console events', '// ==== END console events ====')
+                        + '\n' + function(nav, 'static void brightnessHandler() {')
                         + '\n' + function(nav, 'void navConsoleEventsEnable(bool volumeChip) {')
                         + '\n' + function(nav, 'bool navConsoleEventTake(NavConsoleEvent &out) {'))
     _need(nav, 'postConsoleEvents(raw);', 'navInputVBlank()')
@@ -295,7 +296,7 @@ enum { PM_BACKLIGHT_BOTTOM = 4, PM_BACKLIGHT_TOP = 8, IRQ_VBLANK = 1, IRQ_VCOUNT
 static int enterCriticalSection() { return 0; }
 static void leaveCriticalSection(int) {}
 struct TWLSettings { enum { EThemeDSi = 0, ETheme3DS = 1, EThemeSaturn = 4, EThemeHBL = 5 }; };
-struct Settings { bool macroMode = false, sleepMode = true, showPhoto = true; int theme = 0, lidSleep = 1; } settingsObj;
+struct Settings { bool macroMode = false, sleepMode = true, showPhoto = true; int theme = 0, lidSleep = 1, consoleModel = 2; } settingsObj;
 Settings &ms() { return settingsObj; }
 struct Config { bool dark = false; bool darkLoading() { return dark; } bool renderPhoto() { return true; } } configObj;
 Config &tc() { return configObj; }
@@ -378,6 +379,7 @@ struct SysObj { unsigned raw = 20; unsigned volumeStatus() { return raw; } int v
 SysObj &sys() { return sysObj; }
 bool dsiFeatures() { return true; }
 enum { FIFO_USER_04 = 4 };
+static void fifoSetValue32Handler(int, void (*)(u32, void *), void *) {}
 static u32 fifoGetValue32(int) { return 0; }
 // navInput.cpp's console events, the real block: the volume level seen changing
 // at VBlank, the arbiter deciding (no pill with the lid shut), the queue the HUD

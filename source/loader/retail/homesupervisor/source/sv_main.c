@@ -37,7 +37,7 @@ extern void hopAhead(bool hidden, bool early, const HsvCe9Link *ce9), hopStill(v
 extern bool hopLater(void);
 static bool hopLeft;                           /* this visit's game lies in its place, its chips are taken, and its Switch follows */
 extern uint32_t hopLook(void);
-extern bool hopGoes(void), hopKeep(void);
+extern bool hopGoes(void), hopKeep(uint32_t rows);
 #define HOP_OFF (((volatile HsvLink *)UNCACHED(HSV_LINK_BASE))->a7p.powerOff)      /* POWER is held: the game to its place, then off (ce7, homeGuestService.c) */
 #define HOP_T , target("thumb")                /* once a visit and in no hurry: two thirds of the room */
 #define HOP_SMALL __attribute__((noinline, optimize("Os"), target("thumb")))
@@ -4157,15 +4157,20 @@ HW_ONCE uint32_t hsvHwForce(void)        /* (once a refresh; nothing in it is in
 }
 
 /* The guest's report block, if it lies in memory the guest could write. */
+HOP_SMALL static const void *guestWords(const HsvState *S, uint32_t a, uint32_t bytes)
+{
+    if (!(a & 3u))
+        for (uint32_t i = 0; i < S->winCount; ++i)
+            if (a >= S->win[i].start && a + bytes <= S->win[i].end) return (const void *)a;
+    return NULL;
+}
 HOP_SMALL static const HomeGuestHwReport *hwReport(HsvState *S, const HomeGuestBoot *boot)
 {
     const uint32_t a = boot->report.reserved[0];
     if (!a) return NULL;
-    if (!(a & 3u))
-        for (uint32_t i = 0; i < S->winCount; ++i)
-            if (a >= S->win[i].start && a + sizeof(HomeGuestHwReport) <= S->win[i].end) return (const HomeGuestHwReport *)a;
-    HWW->flags |= HW_F_REPORT_BAD;
-    return NULL;
+    const HomeGuestHwReport *const r = guestWords(S, a, sizeof(HomeGuestHwReport));
+    if (!r) HWW->flags |= HW_F_REPORT_BAD;
+    return r;
 }
 
 /* Right after the guest has stopped, however it stopped, and before the card
@@ -4195,6 +4200,8 @@ HW_ONCE static void hwCollect(HsvState *S, const HomeGuestBoot *boot)
     W->dispcntGuest[1] = REG32(HW_ENGINE(1));
     const HomeGuestHwReport *r = hwReport(S, boot);
     W->said = boot->report.reserved[1];
+    const uint32_t *const look = guestWords(S, boot->levels, 12u);      /* the theme may be another one since the game started */
+    if (look && HOME_LEVELS_AT[-2] == HOME_LEVELS_MARK && HOME_LEVELS_AT[-1] == HOME_LEVELS_VERSION) for (unsigned i = 0; i < 3u; ++i) HOME_LEVELS_AT[i] = look[i];
 #if HOP_TURN_TEST                              /* for a Home that does not yet say from where it was left, and by which tap: the first */
     if (S->exitCode == HGA_EXIT_ASIDE && ((const volatile HsvLink *)UNCACHED(HSV_LINK_BASE))->keys.powerTaps) W->said |= HGA_HW_REPORT_HOME | (W->said >> 16 ? 0u : 1u << 16);
 #endif
@@ -4533,7 +4540,7 @@ static void keptPoll(void *ps) { hwPoll(ps); }
 _Static_assert(offsetof(HsvState, keptWin) + sizeof(Range) * 2u - offsetof(HsvState, asideCopy) == 4u * HOP_KEPT_WORDS && KEPT_ASIDE == 1, "what goes over a hop with a kept Home");
 /* A TRIAL (sv_hop.c, home_hop.h): true when a game has come from the card in here: S and all the rest are that game's, in the visit in
  * which it was written, and its way back to the game follows. The card store holds nothing of it; a Home that has put itself aside is this game's now. */
-HOP_SMALL static bool hopHere(HsvState *S, const HsvCe9Link *ce9, uint32_t code)
+HOP_SMALL static uint32_t hopHere(HsvState *S, const HsvCe9Link *ce9, uint32_t code)
 {
     const HopCode *hop = (const HopCode *)HOP_CODE_AT;
     uint32_t mode;
@@ -4541,27 +4548,30 @@ HOP_SMALL static bool hopHere(HsvState *S, const HsvCe9Link *ce9, uint32_t code)
     if (SV_SOFT || !ce9->cacheSlots || !hopLook() || !(mode = hop->wants(code))) {
         if (goes) REG16(R_MBRIGHT_A) = REG16(R_MBRIGHT_B) = HGA_HW_BRIGHT_BLACK;        /* (hwCollect left them) */
         hopEnd();
-        return false;
+        return 0;
     }
     const uint32_t *kept = S->keptState == KEPT_ASIDE ? S->asideCopy : NULL;
     S->keptState = KEPT_NONE;
     S->photoBack = 0;
     mathSave(S);
+    /* (its 4 MB have come by now, two seconds; this page is the other game's soon) */
+    if (hopComes()) ((volatile HopBox *)UNCACHED(HOP_BOX_AT))->asked |= ((const volatile HsvLink *)UNCACHED(HSV_LINK_BASE))->keys.powerTaps;
     const uint32_t how = hop->go(mode, S->dtcmVisit, kept);           /* (2: `mode` is what it was when that game left) */
-    if (!how) { hopEnd(); mathRestore(S); hopLeft = mode == HOP_MODE_LEAVE; return false; }
+    if (!how) { hopEnd(); mathRestore(S); hopLeft = mode == HOP_MODE_LEAVE; return 0; }
     hsvDtcmAt(S->dtcmVisit);
     hsvMpuLoadTable(svMpu);
     S->keptState = hop->come(S->dtcmVisit, &S->mbA, ce9, (uint32_t (*)[4])S->dma, S->asideCopy);
     /* Its own display status: until here the word stands as the game that left had it. One left in a moment without the blank's interrupt (the maker's
      * library switches it off for some lines while it changes a handler) gave that to the next, which then never saw another picture begin: it stood still, its music went on (seen on a DSi, 29 Dec 2026). */
     REG16(R_DISPSTAT) = (uint16_t)S->dispstat;
+    const uint32_t asked = ((const volatile HopBox *)UNCACHED(HOP_BOX_AT))->asked;
     hopEnd();
     mathRestore(S);
     volatile HsvTimerPhase9 *H = htp9Rec();                    /* its timers as numbers (HsvTimers9): ce9 starts them, the old way */
     H->state = HSV_TP9_NONE;
     H->mode = HSV_TP_MODE_LEGACY;
     ((volatile HsvTimers9 *)(HSV_LINK_BASE + HSV_TIMERS9_OFFSET))->frozen = 1;      /* also those it left with on their exact phase: else its clock and its alarm stand for ever */
-    return how == 2u || mode != HOP_MODE_LEAVE;
+    return how != 2u && mode == HOP_MODE_LEAVE ? 0u : asked ? 2u : 1u;
 }
 #endif
 #if HOME_HOP
@@ -4821,7 +4831,8 @@ again:
     ps->hwForce = 0;
 #if HOME_HOP
     /* POWER is held. Once another game has been chosen the change goes on, for the running one is on its way to the card: the hop switches off (ce7 hopAsksOff). */
-    const bool ends = HOP_OFF != 0 && !hopGoes(), waits = ends && !S->hidden && !hopComes() && !closedGame && S->sessionMutex && S->saveAge >= 60u && hopKeep();
+    const bool ends = HOP_OFF != 0 && !hopGoes(), waits = ends && !S->hidden && !hopComes() && !closedGame && S->sessionMutex && S->saveAge >= 60u &&
+                       hopKeep(keep && S->photoBank != HW_PHOTO_NONE && hwInWindow(S, keep->rows - 0x8000u, 0x8000u + HGA_FRAME_BYTES) ? keep->rows : 0u);
     hopStill();
 #endif
 #if HOME_HARDWARE
@@ -5040,7 +5051,7 @@ again:
 #endif
 #if HOME_HOP
     /* A held POWER: no other game comes any more. (came: all of this is there again when this one comes back.) */
-    const bool came = (waits || !ends) && hopHere(S, ce9, waits ? HGA_EXIT_SWITCH : plan.code);
+    const uint32_t came = waits || !ends ? hopHere(S, ce9, waits ? HGA_EXIT_SWITCH : plan.code) : 0u;      /* 2: and POWER was pressed on its way here: Home is to come */
     if (ends && !came) { HOP_OFF = 2; setPhase9(HSV_A9_KEPT); for (;;) {} }           /* the second processor switches the console off */
     if (came) { plan.code = HGA_EXIT_RESUME; plan.refuse = 0; S->exitCode = HGA_EXIT_RESUME; }
 #endif
@@ -5123,7 +5134,7 @@ again:
      * lets the second processor leave, and the phase carries this word out with it. */
 #if HOME_HOP
     /* and after one that was seen: from where it was left, by which tap (HGA_HW_REPORT_*) */
-    hsvLink()->a9.pad[2] = S->hidden ? 2u + (ps->hwAsked != 0) : hw && (HWW->said & (HGA_HW_REPORT_HOME | HGA_HW_REPORT_CHOICE)) ? HWW->said & ~3u : 0u;
+    hsvLink()->a9.pad[2] = came == 2u ? 3u : S->hidden ? 2u + (ps->hwAsked != 0) : hw && (HWW->said & (HGA_HW_REPORT_HOME | HGA_HW_REPORT_CHOICE)) ? HWW->said & ~3u : 0u;
 #else
     hsvLink()->a9.pad[2] = S->hidden ? 2u + (ps->hwAsked != 0) : 0u;
 #endif

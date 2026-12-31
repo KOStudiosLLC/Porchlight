@@ -26,6 +26,7 @@ STUBS = {'nds/ndstypes.h': '#pragma once\n#include <cstdint>\ntypedef uint8_t u8
     'iconTitle.h': '#pragma once\n#include <string>\nstd::string navFileOpsTitle(int); namespace NavHomebrewTitle { struct Said; } NavHomebrewTitle::Said navHomebrewSaid(int);\n',
     'coldPages.h': '#pragma once\n#define COLD_GATE\nenum ColdPage { ColdPageOwnBox }; inline bool coldPageEnsure(ColdPage) { return true; }\n',
     'navCatalogue.h': '#pragma once\nvoid navLogNote(const char *);\n', 'navTrace.h': '#pragma once\n#include <nds/ndstypes.h>\nbool navTrace(); u32 navTicks(); inline u32 navTicksToUs(u32 t) { return t * 1000; }\n', 'common/twlmenusettings.h': '#pragma once\nstruct Settings { bool secondaryDevice = false; }; inline Settings &ms() { static Settings s; return s; }\n',
+    'common/systemdetails.h': '#pragma once\nstruct System { bool isRunFromSD() { return true; } }; inline System &sys() { static System s; return s; }\n',
     'graphics/FontGraphic.h': '''#pragma once
 #include <nds/ndstypes.h>
 #include <codecvt>
@@ -40,7 +41,7 @@ struct FontGraphic {
 	static std::u16string utf8to16(std::string_view t) { return std::wstring_convert<std::codecvt_utf8_utf16<char16_t>, char16_t>().from_bytes(t.data(), t.data() + t.size()); }
 };
 '''}
-FLAGS = ['-std=c++17', '-g', '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-unused-function', '-Wno-deprecated-declarations']
+FLAGS = ['-std=c++17', '-g', '-O1', '-fsanitize=address,undefined', '-fno-sanitize-recover=all', '-Wall', '-Wextra', '-Werror', '-Wno-unused-parameter', '-Wno-unused-function', '-Wno-deprecated-declarations', '-Wno-unknown-attributes', '-Daccess=cardAccess']
 CONTROLS = [('white-corners-stay', 'gameCaseDrawn.cpp', '	IconCorners::clear(icon);', '	'), ('initials-not-loaded', 'gameCaseDrawn.cpp', 'title + initials(title)', 'title'), ('holes-stay-open', 'gameCaseDrawn.cpp', ' else fillHoles(icon);', ''), ('beads-forget-the-paper', 'navBeads.h', 'light >>= 3', 'light >>= 2'), ('first-paper-always', 'navBeads.h', 'title % 4', '0'), ('the-back-in-full-colour', 'gameCaseDrawn.cpp', '\t\t\toneColour(icon, own, picture.icon);\n', ''),
     ('one-deep-tone-for-all', 'navBeadPrint.h', 'while (k < 8 &&', 'while (k < 1 &&'), ('a-line-too-long', 'navBeadFront.h', 'fit(title, 224, Largest, 20, 18)', 'fit(title, 236, Largest, 20, 18)'), ('room-for-small-letters-only', 'navBeadPrint.h', 'LargestW = LetterW * Largest / Em + 6', 'LargestW = LetterW'), ('spine-letters-too-small', 'navBeadPrint.h', 'fit(title, 206, 24, 0, 18)', 'fit(title, 206, 24, 0, 12)'),
     ('no-shadow-under-the-title', 'navBeadFront.h', 'if (shade[x])', 'if (false)'), ('the-icon-at-the-upper-edge', 'navBeadFront.h', 'Top = 4;', 'Top = 0;'),
@@ -60,6 +61,7 @@ CONTROLS = [('white-corners-stay', 'gameCaseDrawn.cpp', '	IconCorners::clear(ico
     ('the-flat-front-cut-off', 'gameCaseDrawn.cpp', '(2 * y + 1) * 128 * 256 / FlatHeight - 256', '(2 * y + 1) * 256 - 256'), ('a-drawn-front-as-a-cover', 'gameCaseDrawn.cpp', '	if (!(row(slot, key).sides & 1)) return Draw::No;\n', ''),
     ('drawn-whole-before-it-says-no', 'gameCaseDrawn.cpp', '		if (begun(key) && !job->brings()) return Draw::No;\n', ''),
     ('nothing-to-look-at-until-it-is-drawn', 'gameCaseDrawn.cpp', 'bookletFor(slot); return *keyFor(slot) ? bookletOf().sides : 0;', 'return brings(slot);'),
+    ('the-boxart-folder-not-asked', 'gameCaseDrawn.cpp', '!access(named, F_OK) ? 2u : 0u', '0u'), ('the-boxart-folder-first', 'gameCaseDrawn.cpp', '!at.empty() && !access(at.c_str(), F_OK) ? 1u : !access(named, F_OK) ? 2u : 0u', '!access(named, F_OK) ? 2u : !at.empty() && !access(at.c_str(), F_OK) ? 1u : 0u'), ('no-name-asked-for', 'gameCaseDrawn.cpp', '!at.empty() && !access(', '!access('),
     ('a-locked-card-for-ever', 'gameCaseDrawn.cpp', 'unlink(part); learn(finished.key, Has::Art);   //', 'unlink(part);   //')]
 # Programs that bring pictures of their own: every one a plain colour, so that each texel says where it came from.
 flat = lambda w, h, *c: png(w, h, lambda x, y: c); RED, GREEN, BLUE, GOLD = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)

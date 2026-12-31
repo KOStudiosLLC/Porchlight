@@ -322,11 +322,13 @@ unsigned navInputCrashTestHeld() { return readPad() & 0x3FFu; }
 // for brightness never opens the SELECT menu (law L10). Asked for only while
 // SELECT is held or its tap is still waiting, as the old SELECT loop did, and
 // again after every report (each request gets one).
-static volatile bool brightnessReported = false, brightnessWatching = false;
+static volatile bool brightnessReported = false, brightnessWatching = false, levelButton = false;
 static bool brightnessHandlerSet = false;
+static uint32_t consoleConditions = 0;                 // what is true of the console, whatever page there is
 static volatile int lastBrightness = -1;
 static void brightnessReport(u32 value, void *) {   // IRQ context
     (void)fifoGetValue32(FIFO_USER_04);               // nothing polls this channel: keep its queue empty
+    if (value & BRIGHTNESS_REPORT_PRESSED) levelButton = true;
     const int level = brightnessReportLevel(value);
     if (level >= 0) { lastBrightness = level; if (value & BRIGHTNESS_REPORT_CHANGED) brightnessReported = true; }
 }
@@ -346,6 +348,7 @@ static NavConsoleEvent consoleQueue[8];
 static unsigned consoleHead = 0, consoleCount = 0, consoleOverflow = 0;
 static uint32_t takeConsoleEvents() {                 // IRQs masked
     uint32_t events = 0;
+    if (levelButton) { levelButton = false; wiring.arb.levelPressed(); }
     if (brightnessReported) { brightnessReported = false; events |= NavArb::EBrightness; }
     if (powerTapPosted) { powerTapPosted = false; events |= NavArb::EPowerTap; }
     if (volumeReadable) {
@@ -386,7 +389,7 @@ static void postConsoleEvents(uint32_t keys) {     // IRQs masked
             if (volumeEndPressed) navThingsVolumeEnd();
         } else if (it.action == NavArb::ActBrightnessPill) {
             e.kind = NavConsoleBrightness; e.aux = 4; e.value = lastBrightness >= 0 ? uint16_t(lastBrightness) : NavConsoleUnknown;
-            if (volumeEndPressed) e.sign = endSign(lastBrightness, 4);
+            e.sign = endSign(lastBrightness, 4);      // the press that gets there too: the console tells of none after it (hudCore.h)
             navThingsBrightness();
         } else if (it.action == NavArb::ActPowerReply) {
             e.kind = NavConsolePowerTap;
@@ -405,6 +408,7 @@ void navConsoleBrightness(int level, bool changed) {      // the service's sampl
     lastBrightness = level;
     if (changed) brightnessReported = true;
 }
+void navConsoleButton() { levelButton = true; }
 void navConsoleVolumeStands(int level) { lastVolume = level; navThingsVolumeStands(); }
 int navConsoleStands() {
     const int level = volumeReadable ? sys().volumeStatus() : -1;
@@ -554,7 +558,7 @@ unsigned navDialogTake() {
 }
 void navArbiterConditions(uint32_t cond) {
     const int irq = enterCriticalSection();
-    wiring.conditions(cond, vblankCount);
+    wiring.conditions(cond | consoleConditions, vblankCount);
     leaveCriticalSection(irq);
 }
 unsigned navArbiterTake() {
@@ -571,7 +575,13 @@ unsigned navArbiterRing() {
     leaveCriticalSection(irq);
     return ring;
 }
-void navConsoleEventsEnable(bool volumeChip) { volumeReadable = volumeChip; }
+static void brightnessHandler() {
+    if (!brightnessHandlerSet) { fifoSetValue32Handler(FIFO_USER_04, brightnessReport, nullptr); brightnessHandlerSet = true; }
+}
+void navConsoleEventsEnable(bool volumeChip) {
+    volumeReadable = volumeChip;
+    if (volumeChip && ms().consoleModel < 2) { consoleConditions = NavArb::FDsiBrightness; brightnessHandler(); }     // its level moves without SELECT being watched too
+}
 void navConsolePostPowerTap() { powerTapPosted = true; }
 bool navConsoleEventTake(NavConsoleEvent &out) {
     const int irq = enterCriticalSection();
@@ -589,7 +599,7 @@ unsigned navArbiterJudge() {
 }
 void navArbiterBrightnessService(bool dsiBrightness) {
     if (!dsiBrightness) return;
-    if (!brightnessHandlerSet) { fifoSetValue32Handler(FIFO_USER_04, brightnessReport, nullptr); brightnessHandlerSet = true; }
+    brightnessHandler();
     const int irq = enterCriticalSection();
     const bool want = wiring.arb.modifierActive(NavArb::KSelect);
     const bool watching = brightnessWatching;

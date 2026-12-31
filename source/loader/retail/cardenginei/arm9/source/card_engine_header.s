@@ -668,12 +668,19 @@ homeVector:
 #if HOME_HUD
 	ldrlo	pc, homeVectorGame              @ HSV_A7_IDLE
 	beq	1f
-	stmfd	sp!, {r0}                       @ HSV_A7_HUD: the level pill is up and waits for these interrupts only (home_hud.h)
-	mov	r0, #0x04000000
-	ldr	r0, [r0, #0x214]                @ IF
-	tst	r0, r12
-	ldmfd	sp!, {r0}
-	ldreq	pc, homeVectorGame
+	stmfd	sp!, {r0, r1}                   @ HSV_A7_HUD: the level pill is up and waits for these interrupts only (home_hud.h)
+	mov	r1, #0x04000000
+	ldr	r0, [r1, #0x214]                @ IF
+	ands	r0, r0, r12
+	ldreq	r0, [r1, #4]                    @ DISPSTAT, VCOUNT: or its line is here, from one before to 14 behind. If it comes while
+	moveq	r0, r0, ror #16                 @ another interrupt is on its way to the game's handler, that one takes it for the game's,
+	subeq	r0, r0, r0, lsr #24             @ and nobody would hear of it (games that take one after the other lost it every now and then)
+	addeq	r0, r0, #1
+	moveq	r0, r0, lsl #16
+	movne	r0, #0
+	cmp	r0, #0x100000
+	ldmfd	sp!, {r0, r1}
+	ldrhs	pc, homeVectorGame
 1:
 #else
 	ldrne	pc, homeVectorGame
@@ -684,7 +691,7 @@ homeVector:
 	ldmfd	sp!, {r0-r3, lr}
 	ldr	pc, homeVectorGame              @ the interrupt itself is the game's, as it was
 #if HOME_HUD
-	.if	. - homeVector != 0x44          @ HSV_STUB_BYTES
+	.if	. - homeVector != 0x60          @ HSV_STUB_BYTES
 	.error	"home_hud.h HSV_STUB_BYTES"
 	.endif
 #endif

@@ -372,9 +372,13 @@ int homeGuestIpcPre9(const u32* bios) {
 	}
 #endif
 #ifdef HOME_HUD
+	/* Asked first: a request that comes while the pill is being put in waits for the next interrupt, or Home would open with it still in the game. */
+	const bool requested = homeGuestRequested(), shown = HG_VCOUNT < 192;      /* (it takes a few lines: one that begins on the last of the picture ends in the blank) */
 	((void (*)(void))((const HsvImageHeader*)HSV_BASE)->hud)();   /* the level pill over the game (home_hud.h) */
-#endif
+	if (!requested) {
+#else
 	if (!homeGuestRequested()) {
+#endif
 		return 0;
 	}
 	volatile HsvLink* L = (volatile HsvLink*)HSV_LINK_BASE;
@@ -401,7 +405,11 @@ int homeGuestIpcPre9(const u32* bios) {
 		}
 	} else
 #endif
+#ifdef HOME_HUD
+	if (shown || HG_VCOUNT < 192) {
+#else
 	if (HG_VCOUNT < 192) {
+#endif
 		/* the pause point the supervisor knows best is a VBlank; a game that
 		 * takes no interrupt there still gets its Home */
 		homeGuestLineDrop(&L->a7x);                    /* ARM7-written */

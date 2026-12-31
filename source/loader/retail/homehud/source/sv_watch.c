@@ -524,12 +524,21 @@ ONCE void hsvWatchSent(volatile uint32_t *r, uint32_t ctl)
 }
 
 /* The words that can be read back: are they what the notes say? If not, somebody wrote them unseen. seed: note them as they are */
+#if !defined(KPR_PART) && !defined(HSV_KEPT)
+#define HUD_GAME 1
+extern uint32_t hudGame(uint32_t at, uint32_t v);                 /* hud.c */
+#endif
 ONCE static bool differs(HsvWatch *w, bool seed)
 {
     if (!(REG16(0x04000304u) & 0x200u)) return false;            /* switched off: reads as 0 */
     static const struct { uint16_t o, mask; } back[8] = { {0x08, 0xFFFF}, {0x0A, 0xFFFF}, {0x0C, 0xFFFF}, {0x0E, 0xFFFF}, {0x48, 0x3F3F}, {0x4A, 0x3F3F}, {0x50, 0x3FFF}, {0x52, 0x1F1F} };
     for (uint32_t k = 0; k < 8u; ++k) {
-        const uint32_t o = back[k].o, mask = back[k].mask, v = REG16(0x04001000u + o);
+        const uint32_t o = back[k].o, mask = back[k].mask;
+#ifdef HUD_GAME
+        const uint32_t v = hudGame(0x04001000u + o, REG16(0x04001000u + o));      /* (the level pill may have its own there) */
+#else
+        const uint32_t v = REG16(0x04001000u + o);
+#endif
         if (w->hot && LINES->hot[o / 2u]) continue;              /* written at each line's end past the notes (sv_lines.h) */
         if (seed) { w->value[o] = (uint8_t)v; w->value[o + 1u] = (uint8_t)(v >> 8); w->known[o] = w->known[o + 1u] = 1; }
         else if ((w->known[o] & w->known[o + 1u] & 1u) && (((uint32_t)(w->value[o] | w->value[o + 1u] << 8) ^ v) & mask)) return true;

@@ -155,10 +155,11 @@ static unsigned usedColours(const Texture *t,unsigned least){
     return used;
 }
 static unsigned frameUsed=0,ownUsed=0;static bool coloursRead=false;   // read once a theme, when they are first asked for
-unsigned short navThemeMark(unsigned short on){
+unsigned short navThemeMark(unsigned short on){return navThemeMark(on,BG_PALETTE[15]);}
+unsigned short navThemeMark(unsigned short on,unsigned short ink){
     const Texture *frame=tex().selectBorderTexture(),*own=tex().selectPaperTexture();
     if(!coloursRead){frameUsed=usedColours(frame,32);ownUsed=usedColours(own,100);coloursRead=true;}
-    return markOf(frame?frame->palette():nullptr,frameUsed,own?own->palette():nullptr,ownUsed,on,BG_PALETTE[15]);
+    return markOf(frame?frame->palette():nullptr,frameUsed,own?own->palette():nullptr,ownUsed,on,ink);
 }
 // On a sheet: the line round what is chosen, and what it is filled with (`part` of twenty on the paper).
 static u16 choiceOf(u16 paper,u16 &filling,int &part){
@@ -415,7 +416,8 @@ static int paperArtEnd() {
     for(int y=8;y<40 && quiet<8;++y){ if(drawn(y)){last=y;quiet=0;} else if(y>=16)++quiet; }
     return quiet>=8 && last<32 ? last : 0;
 }
-void navSheetPaperRead(){coloursRead=false;sheetPaper=paperColour()&0x7fff;sheetArtEnd=paperArtEnd();}
+unsigned navThemeReads=0;
+void navSheetPaperRead(){coloursRead=false;++navThemeReads;sheetPaper=paperColour()&0x7fff;sheetArtEnd=paperArtEnd();}
 unsigned short navSheetPaper(){return sheetPaper;}
 bool navSheetGoesOn(){return tex().sheetGoesOn();}
 bool navSheetWoven(){return tex().sheetWoven();}

@@ -158,6 +158,8 @@ bool dsiFeatures() { return true; }
 volatile u32 vblankCount = 0;
 uint16_t nav_footer_ink(int, uint16_t) { return 0x8421; }   // the volume test's stub
 bool launchStillOn() { return false; }      // no waiting game is going on
+// What the menu has made its own display of (ThemeTextures::levelLook): on Home's page the pill is of the same (settingsHud.inc pillColours); none here, so both have the paper's.
+struct Tex { bool levelLook(u32 *) const { return false; } }; inline Tex &tex() { static Tex t; return t; }
 '''
 
 # Settings' side of the hardware: the main engine (banks B and D, MODE_5 top).
@@ -236,9 +238,9 @@ bool navConsoleEventTake(NavConsoleEvent &out) {
 }
 // One shared frame: the level source, both VBlanks (the menu's takes the queue
 // and ticks; Settings' posts and ticks), the menu's compose, Settings' compose.
-// qBright: a brightness report this frame (the menu's console event carries no
-// sign for a change - navInput only signs end-presses, and hud_level_event
-// only reads a sign when the level did NOT change).
+// qBright: a brightness report this frame (the menu's console event carries a
+// sign at an end of the scale only, navInput's endSign; hud_level_event reads
+// it when the level did not change, or when it got to that end).
 static int qBright = -1;
 // pendPress: the menu's end-press (navInput's endSign row). The menu side
 // takes it as the signed console event navInput posts; Settings takes the
@@ -254,7 +256,7 @@ static void frame() {
         consoleLast = int(g_sys.raw);
     }
     if (qBright >= 0) {
-        consoleQueue.push_back({NavConsoleBrightness, 0, uint16_t(qBright), 4, uint32_t(vblankCount)});
+        consoleQueue.push_back({NavConsoleBrightness, int8_t(qBright == 4 ? 1 : qBright == 0 ? -1 : 0), uint16_t(qBright), 4, uint32_t(vblankCount)});
         settingsHudBrightnessReport(qBright);
         qBright = -1;
     }

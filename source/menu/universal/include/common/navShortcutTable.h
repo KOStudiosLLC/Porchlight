@@ -75,9 +75,10 @@ constexpr uint32_t Br = ctxBit(CtxBrowse), Rc = ctxBit(CtxRecent), Tr = ctxBit(C
     Li = ctxBit(CtxLeadIn), Pg = ctxBit(CtxPerGame), Ch = ctxBit(CtxCheats), Ho = ctxBit(CtxHome),
     Hc = ctxBit(CtxHomeConfirm), Hl = ctxBit(CtxHomeLegacy), Gm = ctxBit(CtxGame),
     Sa = ctxBit(CtxSettingsApp), Ma = ctxBit(CtxManualApp);
-// Where the console's own volume and brightness are answered with a pill: not
-// once a launch is committed, not with the lid shut (HUD spec 4.6).
-constexpr uint32_t Pills = (AllMenu & ~ctxBit(CtxCommitted)) | ctxBit(CtxHome) | ctxBit(CtxHomeConfirm) | OurApps;
+// Where the console's own volume and brightness are answered with a pill: not with
+// the lid shut (HUD spec 4.6). A committed launch still does, for as long as the
+// top screen is the menu's (ThemeTextures::drawVolumeHudLate).
+constexpr uint32_t Pills = AllMenu | ctxBit(CtxHome) | ctxBit(CtxHomeConfirm) | OurApps;
 // Where a POWER tap gets the menu's reply ("No game paused", or home when
 // deeper in): everywhere in the menu until a launch is committed (HUD 4.8).
 constexpr uint32_t PowerMenu = AllMenu & ~ctxBit(CtxCommitted);

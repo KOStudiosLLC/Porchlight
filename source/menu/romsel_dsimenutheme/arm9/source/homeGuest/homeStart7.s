@@ -16,6 +16,14 @@ homeStartArm7:
 	strh	r0, [r4, #4]			@ DISPSTAT: no line's interrupt goes on coming
 	adr	r5, homeStartRing7
 	ldr	r6, [r5]			@ 1: the launch voice rings since the click (hgVoice7.h): its channel and the mixer stay as they are
+	add	r7, r4, #0x300
+	add	r1, r4, #0x500
+	cmp	r6, #1
+	strneh	r0, [r1]			@ (as below, for a chip whose power is on)
+	ldrneh	r3, [r7, #4]			@ its power on first: a held game's chip is off, and then it hears nothing. Its voices would still be there, and
+	orrne	r3, r3, #1			@ sound for a moment, when the power comes on for the launch voice
+	strneh	r3, [r7, #4]
+	strneh	r0, [r1]
 	add	r1, r4, #0x400
 	mov	r2, #16
 1:	cmp	r6, #1
@@ -49,7 +57,6 @@ homeStartArm7:
 	cmp	r0, #1
 	bls	4f
 	mov	r6, #1
-	add	r7, r4, #0x300
 	strh	r6, [r7, #4]			@ the sound unit has its power
 	mov	r6, #0x8000
 	orr	r6, r6, #0x7F

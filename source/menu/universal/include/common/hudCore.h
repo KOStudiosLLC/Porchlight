@@ -666,7 +666,10 @@ static inline void hud_level_event(HudCore *h, const HudEvent *e, uint32_t c) {
         L->fillOff += (int32_t)(old - value) * 256;          /* kicked; frame c steps it */
         L->stepDir = (int8_t)(value > old ? 1 : -1); L->stepAt = c;
     }
-    if (!changed) hud_lane_bump(L, -e->sign, c);            /* pressed past the end: bump along the press (up is -y) */
+    /* Pressed past the end: bump along the press (up is -y). The console tells nobody of such a press of the brightness
+     * (measured on a DSi XL, 31 December 2026: no cause, no interrupt, the level stands): there the press that gets to
+     * the end bumps. */
+    if (!changed || (k && e->sign && (!value || value == max))) hud_lane_bump(L, -e->sign, c);
 }
 
 static inline void hud_link_event(HudCore *h, const HudEvent *e, uint32_t c) {

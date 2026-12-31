@@ -306,6 +306,13 @@ def fronts(card, games):
     if live and told: print('\r' + ' ' * 20 + '\r', end='')
     if n: print('%s will show at once in the menu.' % many(n, 'box', 'boxes'))
 
+def cartridges(menu, made, games, o):
+    """The labels of cartridges, from pictures beside the games (labels.py)."""
+    ends = ('.label.png', '.label.jpg', '.label.jpeg')
+    if not any(g.key and g.beside(e) for g in games for e in ends): return
+    parts = [n for n, m in (('numpy', 'numpy'), ('Pillow', 'PIL')) if not importlib.util.find_spec(m)]
+    if parts: print('\nCartridge labels: to make them from your pictures, Python needs %s, free of charge. Type this in a terminal, then start again:\n    %s -m pip install numpy Pillow' % (many(len(parts), 'more part', 'more parts'), 'py' if os.name == 'nt' else 'python3')); return
+    import labels; labels.update(menu, made, games, o.viewer, o.work, sys.modules[__name__])
 def pick():
     """The card somebody means, out of those in this computer."""
     while True:
@@ -346,6 +353,7 @@ def look_after(o):
     want = [g for g in bare + cover if g.word == 'own' and g.id not in made.no_art]
     if want and importlib.util.find_spec(ART): box_art(menu, made, want, o.art_site, o.art_wait)
     fronts(o.card, games)
+    cartridges(menu, made, whole, o)
     want = [g for g in whole if not g.preview(menu) and not g.dsi_only and g.owner not in made.no_preview]
     maker = o.maker or next((p for p in (HERE / 'maker/dsclip.py', HERE / 'dsclip.py') if p.exists()), None)
     parts = [] if o.maker or getattr(sys, 'frozen', False) else [n for n, m in (('numpy', 'numpy'), ('Pillow', 'PIL'), ('lz4', 'lz4')) if not importlib.util.find_spec(m)]

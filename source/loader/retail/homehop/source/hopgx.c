@@ -1,6 +1,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "hopgx.h"
+#include "home_hw_words.h"
 #define R32(a) (*(volatile uint32_t *)(a))
 #define R16(a) (*(volatile uint16_t *)(a))
 #define R8(a)  (*(volatile uint8_t *)(a))
@@ -80,11 +81,12 @@ static uint32_t capAt;
 static void blank(void) { while (R16(0x04000006u) == 192u) {} while (R16(0x04000006u) != 192u) {} ++hopGxFrames; ((volatile uint32_t *)(0x02477000u + 0x5F0u + 0x0A000000u))[3] = hopGxFrames; }
 static void change(void) { idle(); GX(SWAP) = 0; blank(); idle(); }               /* (the chip rests again once the new list is in use) */
 /* the list is sent: it is drawn after the next blank, shown and captured in the picture after that */
+#define LAYERS 0x100u                           /* ... with the main screen's layers and windows (a block may be on the screen meanwhile) */
 static void shoot(unsigned cap)
 {
-    capAt = 0x06800000u + 0x20000u * cap;
+    capAt = 0x06800000u + 0x20000u * (cap & 3u);
     change();
-    R32(0x04000064u) = 0x80000000u | 3u << 20 | cap << 16 | 1u << 24;            /* 256 x 192, the 3D picture alone */
+    R32(0x04000064u) = (0x80000000u | 3u << 20 | 1u << 24) ^ cap << 16;          /* 256 x 192, the 3D picture alone */
     blank();
     for (uint32_t n = 0; R32(0x04000064u) >> 31; ++n) if (n > 400000u) { stuck = true; break; }
 }
@@ -245,6 +247,15 @@ static void strips(uint16_t a, uint16_t b)
     }
 }
 
+/* where the two colours are in the picture: first column and row, last column and row. False: nowhere, b as it was. set: bits that do not count */
+static bool box(uint8_t *b, unsigned s1, unsigned s2, unsigned set)
+{
+    unsigned x1 = 256, x2 = 0, y1 = 192, y2 = 0;
+    for (unsigned y = 0; y < 192u; ++y) for (unsigned x = 0; x < 256u; ++x) { const unsigned c = dot(x, y) | set; if (c == s1 || c == s2) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; y2 = y; } }
+    if (x1 > 255u) return false;
+    b[0] = (uint8_t)x1; b[1] = (uint8_t)y1; b[2] = (uint8_t)x2; b[3] = (uint8_t)y2;
+    return true;
+}
 static void pictures(HopGx *h, unsigned cap, unsigned texb)
 {
     const uint8_t vc = R8(0x04000240u + cap), vt = R8(0x04000240u + texb);
@@ -260,9 +271,9 @@ static void pictures(HopGx *h, unsigned cap, unsigned texb)
     const uint16_t clear = dot(0, 0);                                             /* outside the window, or in its corner: never drawn */
     if (clear >> 15 && ((clear & 0x7FFFu) == s1 || (clear & 0x7FFFu) == s2)) { s1 = 0x001Fu; s2 = 0x7FE0u; strips(s1, s2); shoot(texb); }
     {
-        unsigned x1 = 256, x2 = 0, y1 = 192, y2 = 0;
-        for (unsigned y = 0; y < 192u; ++y) for (unsigned x = 0; x < 256u; ++x) { const uint16_t c = dot(x, y); if (c == (s1 | 0x8000u) || c == (s2 | 0x8000u)) { if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; y2 = y; } }
-        if (x1 > 255u) { h->lost |= HOPGX_VIEW; x1 = y1 = 0; x2 = 255; y2 = 191; }      /* no strip: a window of a few dots, as after power-on in a game that has sent none */
+        uint8_t b[4] = { 0, 0, 255, 191 };
+        if (!box(b, s1 | 0x8000u, s2 | 0x8000u, 0)) h->lost |= HOPGX_VIEW;        /* no strip: a window of a few dots, as after power-on in a game that has sent none */
+        const unsigned x1 = b[0], y1 = b[1], x2 = b[2], y2 = b[3];
         h->view[0] = (uint8_t)x1; h->view[1] = (uint8_t)(191u - y2); h->view[2] = (uint8_t)x2; h->view[3] = (uint8_t)(191u - y1);
         capAt = 0x06800000u + 0x20000u * cap;
         h->color = dot(x1 + (x2 - x1 + 1) / 2, y1 + (y2 - y1 + 1) / 2) & 0x7FFFu;    /* the middle square */
@@ -368,6 +379,20 @@ static void pictures(HopGx *h, unsigned cap, unsigned texb)
     break;
     }
     R32(0x04000340u) = 0;
+    /* The edges of the main screen's two windows, if the game has one on: they cannot be read back, and the game that runs meanwhile sets its own (Super Princess Peach writes
+     * hers once: her sprites were cut). A 3D picture that is one colour is let through inside alone. The screen shows its block all the time */
+    const uint32_t shows = R32(0x04000000u), c = (R16(0x05000000u) ^ 1u) | 0x3F1F8000u;      /* one step of red beside the plain colour round it: where that is on the screen (a Switch) nobody sees it */
+    R32(0x04000350u) = c; R32(0x04000060u) = 0; R32(0x04000048u) = 0x0101u;
+    change();                                                                     /* the last test picture is gone before anything of this shows */
+    for (unsigned i = 0; i < 2u; ++i) {
+        uint8_t b[4] = { 0, 0, 255, 255 };
+        R32(0x04000000u) = (shows & 0x000F0000u) | 0x108u | 0x2000u << i;
+        shoot(cap | LAYERS);
+        (void)box(b, c, c, 0x3F1F8000u);
+        h->win[i] = (uint16_t)(b[0] << 8 | (uint8_t)(b[2] + 1u)); h->win[2u + i] = (uint16_t)(b[1] << 8 | (uint8_t)(b[3] + 1u));      /* nowhere: 0 and 0, which is no window */
+        if (!h->win[i]) h->win[i] = 255u;                                         /* in every column: only one that goes round the edge can be (the chip has no word for it): as near as can be */
+    }
+    R32(0x04000000u) = shows;
     R8(0x04000240u + cap) = vc; R8(0x04000240u + texb) = vt;
 }
 
@@ -422,7 +447,7 @@ void hopGxGive(const HopGx *h)
     R32(0x04000350u) = h->clear; R16(0x04000354u) = h->clearZ; R16(0x04000356u) = 0;
     R32(0x04000358u) = h->fogColor; R32(0x0400035Cu) = h->fogOffset;
     R16(0x04000610u) = h->dotZ;
-    put(0x04000380u, h->toon, 16); put(0x04000330u, h->edge, 4); put(0x04000360u, h->fog, 8);
+    put(0x04000040u, h->win, 2); put(0x04000380u, h->toon, 16); put(0x04000330u, h->edge, 4); put(0x04000360u, h->fog, 8);
     R32(0x04000340u) = h->alphaRef;
     R16(0x04000060u) = (uint16_t)(h->disp3d | 0x3000u);
     GX(VIEW) = h->view[0] | (uint32_t)h->view[1] << 8 | (uint32_t)h->view[2] << 16 | (uint32_t)h->view[3] << 24;

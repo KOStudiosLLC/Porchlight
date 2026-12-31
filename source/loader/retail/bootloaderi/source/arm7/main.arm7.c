@@ -77,6 +77,7 @@
 #include "../../../beadsound/voice.h"
 #if defined(HOME_GUEST) && defined(HOME_RESIDENT_PROOF) && WAIT_VOICE && WAIT_SCENE != 1
 extern u32 homeVoice;	// the scene's sound is on
+#include "../../../beadsound/pill7.h"
 #else
 #define homeVoice 0	// no Home, no sound under the scene
 #endif
@@ -1668,6 +1669,9 @@ static __attribute__((target("arm"), noinline)) void launchPressed(void) {
 	REG_AUXIF = IRQ_I2C;
 	const u8 cause = i2cReadRegister(I2C_PM, I2CREGPM_PWRIF);
 	if (cause == 0xFF) return;
+#if WAIT_VOICE && WAIT_SCENE != 1
+	if (homeVoice && (cause & 0x40)) pillPress();
+#endif
 	if (cause & 2) launchHeld = true;
 	else if (cause & 1) arm9_wanted = !arm9_scene || !arm9_wanted; // taken back only where one sees it
 }
@@ -1676,11 +1680,13 @@ static __attribute__((target("arm"), noinline)) void launchPressed(void) {
 /* The sound of the scene (beadsound/voice.h) goes on in this program: a step each vertical blank, from the same interrupt as the
  * power chip's and with it on and off, on a stack of its own (the interrupts' has 256 bytes). */
 u32 homeVoice = 0;
+static int chipRead(uint8_t reg) { return i2cReadRegister(I2C_PM, reg); }
 static u32 voiceStack[128] __attribute__((used, aligned(8)));
 static __attribute__((target("arm"), used, noinline)) void launchCalls(void) {
 	if (REG_IF & IRQ_VBLANK) {
 		REG_IF = IRQ_VBLANK;
 		if (homeVoice) voiceStep(homeVoice);
+		if (homeVoice && (REG_AUXIE & IRQ_I2C)) pillLook(chipRead, ((const Voice*)homeVoice)->word);
 	}
 	if (REG_AUXIE & REG_AUXIF & IRQ_I2C) launchPressed();
 }
@@ -1767,9 +1773,19 @@ static void homeLaunchPower(bool installed) {
 // ce7 has Home's link, the hold one of its own: it gets what was pressed so far.
 static void launchPowerOver(u32 link) {
 	volatile HsvA7Private* P = &((volatile HsvLink*)link)->a7p;
+	u16 volume = 0;
 	launchPower(false);
+#if defined(HOME_HUD) && WAIT_VOICE && WAIT_SCENE != 1
+	if (homeVoice && link == HSV_LINK_BASE && PILL->pictures) { // the levels as the pill over the scene knows them, and a press that came too late for it
+		volatile HsvHud* hud = (volatile HsvHud*)(HSV_LINK_BASE + HSV_HUD_OFFSET);
+		hud->volume = PILL->volume;
+		hud->light = PILL->light;
+		hud->sessions = ((volatile HsvLink*)link)->a9.sessions;
+		if (PILL->wait) volume = 0x40;	// as the chip says it
+	}
+#endif
 	voiceOver();
-	P->powerGameMode = (arm9_wanted ? HSV_LAUNCH_TAP : 0) | (launchHeld ? HSV_LAUNCH_HELD : 0);
+	P->powerGameMode = (arm9_wanted ? HSV_LAUNCH_TAP : 0) | (launchHeld ? HSV_LAUNCH_HELD : 0) | volume;
 }
 #endif
 
@@ -3088,8 +3104,11 @@ int arm7_main(void) {
 		} */
 
 		if (!ce9DldiBinary && !ROMinRAM && (romRead_LED==1 || dmaRomRead_LED==1)) {
-			// Turn WiFi LED off
+			// Turn WiFi LED off (the scene's interrupt reads the same chip after a press)
+			const u32 ime = REG_IME;
+			REG_IME = 0;
 			i2cWriteRegister(0x4A, 0x30, 0x12);
+			REG_IME = ime;
 		}
 	}
 

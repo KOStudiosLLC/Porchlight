@@ -152,7 +152,13 @@ def main(t):
             f = t / ('p%d' % n); names.append(str(f)); (t / ('p%d.page' % n)).write_bytes(data)
             for l in range(4): (t / ('p%d.%d' % (n, l))).write_bytes(back(pack, data, l).tobytes())
         r = subprocess.run([str(ways), *names], capture_output=True, text=True); expect(r.returncode == 0, 'the menu\'s reader gives every dot of three pages by every way it has: ' + r.stdout.strip().splitlines()[0][:110] if r.stdout.strip() else 'the menu\'s reader', r.stdout + r.stderr[-1500:])
+        # A long book: a page's file has only the lowest 8 bits of its number, the names have it whole.
+        long = [draw(n, 300, 320) for n in range(1, manuals.PAGES + 1)]; d = t / 'long/sd:' / helper.MENU
+        for name, data in manuals.booklet(long, 'TEST'): (d / name).parent.mkdir(parents=True, exist_ok=True); (d / name).write_bytes(data)
+        r = subprocess.run([str(opens), 'TEST'], cwd=t / 'long', capture_output=True, text=True); expect(r.stdout.strip() == '%d open' % manuals.PAGES, 'the menu\'s own code opens a book of %d pages' % manuals.PAGES, r.stdout + r.stderr[-800:])
+        expect([number(Image.fromarray(back(pack, (d / ('booklets/TEST/%03d.bin' % n)).read_bytes(), 1))) for n in (254, 255, 256, 299)] == [255, 0, 1, 300 & 255], 'pages 255, 256, 257 and 300 are the pages they should be')
     else: left_out.append('the menu\'s own reader (no C++ compiler, or no menu source)')
+    expect(fails(lambda: manuals.booklet([one[0]] * (manuals.PAGES + 1), 'TEST'), '1 to %d pages' % manuals.PAGES), 'one page more is refused')
     # The questions, on a card of its own.
     card = t / 'Käthes Karte'; menu = card / helper.MENU; menu.mkdir(parents=True); game(card / 'Spiele/Pokémon é 日本.nds', 'ZZTE', 'Invented One', 0x1111); game(card / 'Spiele/Other Thing.nds', 'ZZXE', 'Other Thing', 0x2222); game(card / 'Spiele/Other Thing (changed).nds', 'ZZXE', 'Quite Different Words', 0x3333); (menu / 'gameinfo').mkdir(); (menu / 'gameinfo/copies.txt').write_text('ZZXE 3333 copy\n')
     start = tree(card); own = lambda: {n[len(helper.MENU) + 1:]: b for n, b in tree(card).items() if n.startswith(helper.MENU) and '/helper/' not in n and '/gameinfo/' not in n}; folder = str(t / 'Käthes Anleitung 日本')
@@ -199,8 +205,9 @@ def main(t):
             at = time.time(); files = manuals.booklet(book, 'TEST'); print('40 %s, 1024 x 1010: %.1f s to pack, %.1f MB, the largest page %d bytes' % (what, time.time() - at, sum(len(d) for _, d in files) / 1e6, max(len(d) for _, d in files)))
         if pdfs: hd = [draw(n, 1240, 1220, 12) for n in range(40)]; hd[0].save(t / '40.pdf', save_all=True, append_images=hd[1:]); at = time.time(); manuals.pages(t / '40.pdf'); print('40 pages out of a PDF: %.1f s (%s)' % (time.time() - at, 'the stand-in' if isinstance(sys.modules['pypdfium2'], StandIn) else 'pypdfium2'))
 
-begun = time.time()
-with tempfile.TemporaryDirectory(prefix='a manual & more ') as t: main(Path(t).resolve())
-for x in left_out: print('LEFT OUT', x)
-if problems: sys.exit('failed checks: ' + ', '.join(problems))
-print('PASS manuals, %.0f s, Python %s' % (time.time() - begun, sys.version.split()[0]))
+if __name__ == '__main__':
+    begun = time.time()
+    with tempfile.TemporaryDirectory(prefix='a manual & more ') as t: main(Path(t).resolve())
+    for x in left_out: print('LEFT OUT', x)
+    if problems: sys.exit('failed checks: ' + ', '.join(problems))
+    print('PASS manuals, %.0f s, Python %s' % (time.time() - begun, sys.version.split()[0]))

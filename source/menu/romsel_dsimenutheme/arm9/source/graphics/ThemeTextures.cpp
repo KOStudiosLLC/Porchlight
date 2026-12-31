@@ -3157,6 +3157,7 @@ ITCM_CODE void ThemeTextures::paintVolumeRect(int level, int y, int reveal, bool
 // in the bar's own colour, with a track that fills (the name's accent colour)
 // across all 32 hardware volume steps and the theme's own speaker glyph at its
 // foot. A sprite: it never touches the bar, and it shows over a preview too.
+static hudPill::Look levelIs = {};   // the colours of the last picture made; body 0: none yet
 namespace {
 // The HUD's own speaker, authored on a 13x8 grid. The owner, 2026-09-22, of the
 // theme's level glyph at the foot of the pill: "trying to communicate like how
@@ -3175,10 +3176,18 @@ namespace {
 // exactly as this file always did. The Settings lane's settings_hud_test.py
 // compares this call's frames with the Settings adapter's pixel for pixel.
 // ripple: 0 none, else a phase 1..12 of the current step's ripple; dir +1 out, -1 in
-void composeVolumeHud(u16 *f, int fillQ8, bool mute, int ripple, int dir, u16 bg, u16 ink, u16 accent, bool brightness) {
+void composeVolumeHud(u16 *f, int fillQ8, bool mute, int ripple, int dir, bool brightness) {
     hudPill::compose(f, fillQ8, mute, brightness ? HUD_LEVEL_BRIGHTNESS : HUD_LEVEL_VOLUME,
-                     ripple, dir, bg, ink, accent, tc().useAlphaBlend(), HUD_VOLUME_MAX);
+                     ripple, dir, levelIs, true, HUD_VOLUME_MAX);   // (as over a running game: a theme that keeps its letters flat has no say in it)
 }
+}
+
+// For Settings over Home, and for the loader (home_close.h HOME_LEVELS_KEY): all six, as three words.
+bool ThemeTextures::levelLook(u32 three[3]) const {
+	static_assert(sizeof(levelIs) == 12);
+	if (!levelIs.body) return false;
+	memcpy(three, &levelIs, sizeof(levelIs));
+	return true;
 }
 
 // Per-frame (main loop). Top screen: the volume pill's picture. The HUD layer
@@ -3186,14 +3195,36 @@ void composeVolumeHud(u16 *f, int fillQ8, bool mute, int ripple, int dir, u16 bg
 // press, held 90 frames after the last one, out over 8), so this only draws what
 // it shows: the level's fill gliding to each step on the core's spring (the
 // file's own wobble()) and one ripple per step. Macro mode keeps its bar indicator.
+#ifdef HOME_GUEST
+static constexpr bool late = false;
 void ThemeTextures::drawVolumeHud() {
-	if (!ms().macroMode) {
+#else
+static u32 volumeHudPass = 0; static volatile bool volumeHudInPass = false;   // the main loop's last pass, and whether it is in one
+void ThemeTextures::drawVolumeHud() {
+	volumeHudInPass = true; drawVolumeHudPicture(false);
+	volumeHudPass = vblankCount; volumeHudInPass = false;
+}
+// The same from the interrupt (graphics.cpp) while the main loop makes no pass - it reads the card, or a committed launch has ended it: the
+// pill goes on moving there, and its bar would stand still. Nothing is read, allocated or posted for it: drawVolumeHudPicture is made twice, and
+// the interrupt's has no way there (tools/host-tests/irq_stack_guard.py).
+void ThemeTextures::drawVolumeHudLate() {
+	if (volumeHudInPass || vblankCount - volumeHudPass <= 2 || ms().macroMode || !topBorderBufferLoaded) return;
+	if (hudLayerLaneBusy(HUD_LANE_LEVEL) && !hudLayerPredicts()) drawVolumeHudPicture(true);
+}
+__attribute__((always_inline)) inline void ThemeTextures::drawVolumeHudPicture(const bool late) {
+#endif
+#ifdef HOME_GUEST
+	// The theme may be another one since the game under Home started: the supervisor gives the game's display these as Home is left.
+	if (levelIs.body) const_cast<HomeGuestBoot *>(hgBoot())->levels = (u32)&levelIs;
+#endif
+	if (late || !ms().macroMode) {
 		if (!dsiFeatures() || sys().i2cBricked()) return;
 		const int raw = sys().volumeStatus();
 		if (raw < 0 || raw > 31) return;
 		++navVolumeHudTicks;
 		static unsigned generation = ~0u;
 		if (generation != hudLayerGeneration()) {
+			if (late) return;
 			// The core starts with no level: it gets this one quietly, so the first
 			// press glides and ripples from it instead of arriving on it.
 			generation = hudLayerGeneration();
@@ -3214,16 +3245,19 @@ void ThemeTextures::drawVolumeHud() {
 		const int rippleDir = lane.stepDir < 0 ? -1 : 1;
 		// Recompose only when the picture changes: the level, or the glyph it picks.
 		static int lastFill = -1, lastRipple = -1, lastDir = 0; static bool lastMute = false, lastBrightness = false;
-		static unsigned lastPalette = ~0u, lastGeneration = ~0u; static int writeFrame = 0;
+		static unsigned lastPalette = ~0u, lastGeneration = ~0u, lastReads = ~0u; static int writeFrame = 0;
 		if (fillQ8 == lastFill && ripple == lastRipple && (!ripple || rippleDir == lastDir) && mute == lastMute && brightness == lastBrightness &&
-		    barPaletteVersion == lastPalette && generation == lastGeneration) return;
-		lastBrightness = brightness; lastFill = fillQ8; lastRipple = ripple; lastDir = rippleDir; lastMute = mute; lastPalette = barPaletteVersion; lastGeneration = generation;
+		    barPaletteVersion == lastPalette && generation == lastGeneration && navThemeReads == lastReads) return;
+		if (late && !levelIs.body) return;
+		lastBrightness = brightness; lastFill = fillQ8; lastRipple = ripple; lastDir = rippleDir; lastMute = mute; lastPalette = barPaletteVersion; lastGeneration = generation; lastReads = navThemeReads;
 		const u32 start = navTicks();
-		loadTopBorderBuffer();
-		const u16 bg = _topBorderBuffer[10 * 256 + 128];
-		const u16 ink = nav_footer_ink(tc().fontPaletteTitlebox4(), bg) | BIT(15);
-		const u16 accent = barNamePaletteValid ? (barNamePalette[3] | BIT(15)) : ink;
-		composeVolumeHud(volHudFrames[writeFrame], fillQ8, mute, ripple, rippleDir, bg, ink, accent, brightness);
+		if (!late) {
+			// The theme's own: its bar, the ink that reads on it, and for the level its colour for what is chosen (navThemeMark). Over a running game it is the same three (levelLook).
+			loadTopBorderBuffer();
+			const u16 bar = _topBorderBuffer[10 * 256 + 128], ink = nav_footer_ink(tc().fontPaletteTitlebox4(), bar);
+			levelIs = hudPill::look(bar, ink, hudPill::fillOn(navThemeMark(bar, ink), bar, ink));
+		}
+		composeVolumeHud(volHudFrames[writeFrame], fillQ8, mute, ripple, rippleDir, brightness);
 		asm volatile("" ::: "memory");
 		volHudReady = writeFrame; writeFrame ^= 1;
 		hudLayerPending(HudPendVolume);

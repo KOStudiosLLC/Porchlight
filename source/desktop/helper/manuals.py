@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 import card as disk
 from card import Fail
 SIDE = 1024                       # dots a side at most: ManualTiles::open()
-PAGES = 254                       # at most: gameCase.cpp, contentsStep()
+PAGES = 500                       # at most: manualPack.h, MostPages
 MOST = 400000                     # bytes a page; the menu itself has a limit only for a tile
 DOUBLE = 1.25                     # so much wider than high: two pages side by side. A DS manual's page is about square, or higher than wide
 PICTURES = ('.png', '.jpg', '.jpeg')
@@ -80,7 +80,7 @@ def pages(source):
     return out, ' '.join(words)
 
 def sheet(pages):
-    across = min(8, max(4, round(len(pages) ** .5 * 1.3)), len(pages)); w = 210; h = max(round(p.height * w / p.width) for p in pages); font = ImageFont.load_default(20); gap, foot = 14, 30
+    across = min(8 if len(pages) < 255 else 16, max(4, round(len(pages) ** .5 * 1.3)), len(pages)); w = 210; h = max(round(p.height * w / p.width) for p in pages); font = ImageFont.load_default(20); gap, foot = 14, 30
     out = Image.new('RGB', (gap + across * (w + gap), gap + -(-len(pages) // across) * (h + foot + gap)), (70, 74, 84)); d = ImageDraw.Draw(out)
     for n, p in enumerate(pages):
         x, y = gap + n % across * (w + gap), gap + n // across * (h + foot + gap); out.paste(p.convert('RGB').resize((w, round(p.height * w / p.width)), Image.LANCZOS), (x, y))
@@ -131,7 +131,7 @@ class Packer:
         r, g, b = a[..., 0], a[..., 1], a[..., 2]; planes = np.stack([(r + 2 * g + b) / 4 - 128, (r - b) / 2, (2 * g - r - b) / 4], 2)              # tile, block, light / orange / green, dot
         colour = (np.abs(planes[:, :, 1:]).max((1, 2, 3), initial=0) > 5) | (np.abs(planes[:, :, 1:].sum(-1)).max((1, 2), initial=0) > 64 * 1.9)    # a ground one step beside grey is not grey
         there = np.zeros(planes.shape[:3], bool); there[:, :, 0] = True; there[colour] = True; t, _, self.c = np.nonzero(there)
-        with np.errstate(all='ignore'): self.f = planes[there] @ TURN     # numpy 2.0 on a Mac warns here of overflows there are none of
+        self.f = np.einsum('ij,jk->ik', planes[there], TURN)     # not @: numpy's OpenBLAS gives wrong numbers on a Mac when several threads multiply at once
         self.tile = keep[t]; self.kind = mip[self.tile] * 2 + (self.c > 0); self.first = np.flatnonzero(np.diff(self.tile, prepend=-1)); self.coloured = colour
         # Where the same kind of value stood last in this tile: one row back in a grey tile, three in a coloured one.
         back = np.where(colour[t], 3, 1); n = np.arange(len(t)); start = self.first[t] if len(t) else n; self.before = np.where(n - back >= start, n - back, -1)
@@ -170,7 +170,7 @@ def page(im, number, code, most=MOST, fixed=None):
             if fits(t): hi, best = mid, t
             else: lo = mid
     head, place, data = p.write(*best); end = begin + len(data)
-    return struct.pack('<4sBBBx4sHHIII', b'TWMT', 3, number, 0, code.encode('ascii'), w, h, end, part, p.many).ljust(512, b'\0') + raw + head + (np.append(place, len(data)) + begin).astype('<u4').tobytes() + data
+    return struct.pack('<4sBBBx4sHHIII', b'TWMT', 3, number & 255, 0, code.encode('ascii'), w, h, end, part, p.many).ljust(512, b'\0') + raw + head + (np.append(place, len(data)) + begin).astype('<u4').tobytes() + data
 
 def face(im):
     """Front or back as it lies in the case: the whole page, with a white margin where it is not square."""
@@ -179,7 +179,7 @@ def face(im):
 def booklet(pages, key, say=lambda done, of: None):
     if not re.fullmatch('[A-Z0-9]{4}(-[0-9A-F]{4})?', key): raise Fail('"%s" is no name for a manual.' % key)
     if not 0 < len(pages) <= PAGES or any(max(p.size) > SIDE for p in pages): raise Fail('A booklet has 1 to %d pages of at most %d dots a side.' % (PAGES, SIDE))
-    at = 'booklets/%s/' % key; pages = [p.convert('RGB') for p in pages]; out = []
+    at = 'booklets/%s/' % key; pages = [p if p.mode == 'RGB' else p.convert('RGB') for p in pages]; out = []      # (a copy of 500 pages is 2 GB)
     with ThreadPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
         for n, data in enumerate(pool.map(lambda x: page(x[1], x[0], key[:4]), enumerate(pages))): out.append(('%s%03d.bin' % (at, n), data)); say(n + 1, len(pages))
     return out + [(at + 'case.bin', struct.pack('<4sBB2x4sBBH16x', b'TWBI', 1, 1, key[:4].encode('ascii'), 128, 128, len(pages)) + face(pages[0]) + face(pages[-1]))]

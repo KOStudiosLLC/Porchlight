@@ -193,11 +193,12 @@ void identity(Game &g) {
         g.named = g.id[0] || g.inside[0] || said.empty() ? g.title : said;   // homebrew's box has its name alone, as in the row
         // Homebrew may bring its own box, in itself or beside it, and is then drawn from that (ownBox.h), as in the row.
         const bool own = banner && !g.id[0] && !g.inside[0];
-        if (own) { g.from.program = g.path; const std::string beside = NavBeside::file(g.path, NavBeside::Cover); if (access(beside.c_str(), F_OK) == 0) g.from.beside = beside; }
-        GameCaseDrawn::keyOf(g.named, b->icon, b->palette, g.box, own ? GameCaseDrawn::ownSum(header, g.from.beside, g.from.original = NavArtwork::original(nullptr, header)) : 0);
+        if (own) g.from.program = g.path;
+        std::string &art = own ? g.from.beside : g.picture;
         const std::string name = g.path.substr(g.path.rfind('/') + 1), covers = std::string(sys().isRunFromSD() ? "sd" : "fat") + ":/_nds/TWiLightMenu/boxart/";
         for (const std::string &at : {NavBeside::file(g.path, NavBeside::Cover), covers + name + ".png", covers + NavGameIdentity::keptId(g.id) + ".png"})   // in the row's order
-            if (g.picture.empty() && at != g.from.beside && access(at.c_str(), F_OK) == 0) g.picture = at;
+            if (art.empty() && access(at.c_str(), F_OK) == 0) art = at;
+        GameCaseDrawn::keyOf(g.named, b->icon, b->palette, g.box, own ? GameCaseDrawn::ownSum(header, g.from.beside, g.from.original = NavArtwork::original(nullptr, header)) : 0);
         memcpy(g.icon, b->icon, sizeof(g.icon)); memcpy(g.palette, b->palette, sizeof(g.palette));
         if (g.picture.empty()) { strcpy(g.id, g.box); g.drawn = !gameCaseFileWhole(g.box); }
     }

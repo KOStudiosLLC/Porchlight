@@ -121,6 +121,9 @@ void* __wrap__sbrk_r(struct _reent* r, ptrdiff_t more) {
 	return __real__sbrk_r(r, more);
 }
 
+static u32 pillLook[3];
+void waitSceneLook(const u32 look[3]) { for (int i = 0; i < 3; i++) pillLook[i] = look[i]; }
+
 static void voiceRead(void) { // a file of the loader's own
 	FILE* const f = fopen("nitro:/0voice.bin", "rb");
 	if (!f) return;
@@ -129,8 +132,10 @@ static void voiceRead(void) { // a file of the loader's own
 	fclose(f);
 	if (bytes > sizeof(Voice) && v->magic == VOICE_MAGIC && v->bytes == bytes && (u32)__real__sbrk_r(_REENT, 0) <= VOICE_AT) {
 		v->sum = voiceSum(v);
+		for (int i = 0; i < 3; i++) v->look[i] = pillLook[i];
 		tonccpy(there, v, bytes);
-		DC_FlushRange(there, bytes);
+		toncset((void*)PILL_PRESS, 0, 32);
+		DC_FlushRange(there, VOICE_ROOM);
 		there->live = VOICE_LIVE;
 		DC_FlushRange(there, 32);
 		voice = true;
@@ -143,6 +148,7 @@ static void voiceRead(void) { // a file of the loader's own
 #define voiceHush()
 #define voiceDrop()
 #define voiceRead()
+void waitSceneLook(const u32 look[3]) { (void)look; }
 #endif
 
 static WaitBlock block;

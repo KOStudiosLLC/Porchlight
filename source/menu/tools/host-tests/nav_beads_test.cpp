@@ -31,6 +31,7 @@ bool navTrace() { return true; }
 u32 navTicks() { static u32 t; return t++; }   // every look at the clock is a millisecond: draw(slot, n * 1000) makes n steps
 static std::vector<uint8_t> slurp(const std::string &p) { std::ifstream f(p, std::ios::binary); return {std::istreambuf_iterator<char>(f), {}}; }
 static void put(const std::string &p, const void *d, size_t n) { std::ofstream(p, std::ios::binary).write((const char *)d, n); }
+extern "C" int cardAccess(const char *p, int) { struct stat s; return *p ? stat(p, &s) : 0; }      // as on the console: an empty path is the folder one stands in, and there
 static bool there(const std::string &p) { struct stat s; return stat(p.c_str(), &s) == 0; }
 static std::string fileOf(const std::string &key, const char *end = ".bin") { return "sd:/_nds/TWiLightMenu/cache/boxes/" + key + end; }
 static void setIcon(const uint16_t *px) {
@@ -135,6 +136,11 @@ int main() {
 		assert(again()); const auto old = slurp("beside.png"), changed = slurp("beside2.png"); put("beside.png", changed.data(), changed.size()); assert(!again() && all(box(21), 0, TexturePixels, Green)); put("beside.png", old.data(), old.size());
 		// The same program without it, in another folder: another box. In a list nobody has read by name the card is asked whether there is one.
 		besides[21] = ""; assert(k != keyFor(21)); unread[20] = true; assert(k == keyFor(20)); besides[21] = "not-there.png"; const std::string plain = keyFor(21); unread[21] = true; assert(plain != keyFor(21) && k != keyFor(21)); besides[21] = ""; const std::string without = keyFor(21); besides[21] = "not-there.png"; assert(without == keyFor(21));
+		// A cover in the boxart folder under the program's file name, as TWiLight Menu++ has it: the same as one beside it, which goes first. Its label stays its own.
+		{ const std::string was = file; mkdir("sd:/_nds/TWiLightMenu/boxart", 0755); const auto blue = slurp("beside.png"), green = slurp("beside2.png");
+			file = "Covered.nds"; put("sd:/_nds/TWiLightMenu/boxart/Covered.nds.png", green.data(), green.size()); own("whole.nds"); assert(all(box(), 0, TexturePixels, Green) && card() == label && from(20).beside == "sd:/_nds/TWiLightMenu/boxart/Covered.nds.png");
+			own("whole.nds", "beside.png"); assert(all(box(), 0, TexturePixels, Blue) && card() == label); own("whole.nds", "beside.png", true); assert(all(box(), 0, TexturePixels, Blue)); own("whole.nds", "not-there.png", true); assert(all(box(), 0, TexturePixels, Green));
+			file = "Bare.nds"; own("whole.nds"); assert(same(box()) && from(20).beside.empty()); file = was; put("beside.png", blue.data(), blue.size()); }
 		// Its front and spine are shown while its back is still being read, in the front's colour until then; never to the question before a start, which wants it whole.
 		own("whole.nds"); settle(); { own("whole.nds"); const std::string k = keyFor(20); const auto now = [&] { const u16 *p = inHand(k.c_str()); assert(p); return std::vector<u16>(p, p + TexturePixels); };
 			int before = 0, after = 0; while (draw(20, 1000) == Draw::On) assert(++before < 3000);

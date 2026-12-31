@@ -59,8 +59,8 @@ for n, (a, b) in kit.files_in(d).items():
     if n.startswith('pages/'): p = Path(sys.argv[3], n); p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(d[a:b])
 P
 quiet "$out/pages.log" "$PY" -B "$m/tools/manual-page/draw.py" "$m/manual/nitrofiles/pages"
-for p in settings manual; do                                                              # the sounds' header comes too late for a first run
-  (cd "$m/$p"; make -k all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J" > "$out/$p.first.log" 2>&1 || true
+for p in settings manual; do                                                              # the sounds' header comes too late for a first run, and the ones made from the files in data/ for a second one, if the computer is busy: only the third counts
+  (cd "$m/$p"; for n in 1 2; do make -k all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J" > "$out/$p.first$n.log" 2>&1 || true; done
    quiet "$out/$p.log" make all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J")
   [ -s "$m/$p/$p.nds" ] || die "no $p.nds"; done
 

@@ -330,10 +330,15 @@ static int powerTapService(void) {
 // limit"). The level alone cannot show a press at an end: 0x40 stays at 31 (or
 // 0x41 at 4) and nothing changes. The power chip raises its volume-button
 // interrupt for the press itself (melonDS: for every press, at an end too;
-// hardware: HUD measurement M2). A press that moved neither the volume (0x40)
-// nor the backlight (0x41) since the previous press was at an end: it is
-// counted into the status word's VOLEND bits and sent at once. The ARM9 tells
-// volume from brightness by SELECT, and the direction by which end it is at.
+// hardware: HUD measurement M2). Whether the level has moved by then is written
+// down nowhere: so after a press both are read for LevelWait blanks, and what
+// moves is told the moment it does, SELECT held or not. A press that has moved
+// neither the volume (0x40) nor the backlight (0x41) by the last of them was at
+// an end: it is counted into the status word's VOLEND bits and sent at once. The
+// ARM9 tells volume from brightness by SELECT, and the direction by which end it
+// is at. That there was a press is told first: a SELECT held for it opens no menu.
+#define LevelWait 6
+static u8 s_levelWait = 0;                 // so many blanks more, this one too (counted down behind the brightness, in main)
 static volatile u32 s_volumePresses = 0;   // written by the MCU thread only
 static void volumeButtonOnPress(unsigned irq_mask) { (void)irq_mask; s_volumePresses = s_volumePresses + 1; }
 static void volumeEndInstall(void) {
@@ -342,14 +347,22 @@ static void volumeEndInstall(void) {
 // Once per VBlank, while I2C may be used. `volume`/`backlight`: the levels at the
 // last press (0xFF: not read yet).
 static void volumeEndService(u32 *seen, u8 *volume, u8 *backlight) {
+	static bool moved;
 	const u32 presses = s_volumePresses;
-	if (presses == *seen) return;
-	*seen = presses;
+	if (presses != *seen) {
+		*seen = presses;
+		s_levelWait = LevelWait; moved = false;
+		fifoSendValue32(FIFO_USER_04, BRIGHTNESS_REPORT_PRESSED);
+	}
+	if (!s_levelWait) return;
 	const u8 v = powerChipRead(I2CREGPM_VOL), b = powerChipRead(0x41);
-	if (v == *volume && b == *backlight) {
-		status = (status & ~(VOL_MASK | VOLEND_MASK)) | ((v << VOL_OFF) & VOL_MASK) | ((status + (1u << VOLEND_OFF)) & VOLEND_MASK);
+	const bool louder = v != *volume, end = !louder && b == *backlight && !moved && s_levelWait == 1;
+	if (louder || end) {
+		status = (status & ~VOL_MASK) | ((v << VOL_OFF) & VOL_MASK);
+		if (end) status = (status & ~VOLEND_MASK) | ((status + (1u << VOLEND_OFF)) & VOLEND_MASK);
 		fifoSendValue32(FIFO_USER_03, status);
 	}
+	moved = moved || louder || b != *backlight;
 	*volume = v; *backlight = b;
 }
 // The lid is open again and everything runs; lights and sound are still off (my_lidSleep.c). What the ARM9 draws its first
@@ -809,15 +822,16 @@ int main() {
                 currentBacklightLevel = backlightAtPress = level;
             }
         }
-        if (!i2cBricked && isDSiMode() && (reportBacklightLevelChange || !(arm7Vblanks & 7))) {
+        if (!i2cBricked && isDSiMode() && (reportBacklightLevelChange || s_levelWait || !(arm7Vblanks & 7))) {
             const u8 level = powerChipRead(0x41);
             const bool changed = currentBacklightLevel <= 4 && level != currentBacklightLevel;
-            if (reportBacklightLevelChange && (changed || initialBrightnessReport)) {
+            if (changed || initialBrightnessReport) {   // changed: told always, for the pill has no page of its own
                 const u32 report = brightnessReportWord(level, changed);
                 if (report) fifoSendValue32(FIFO_USER_04, report);
             }
             currentBacklightLevel = level;
         }
+        if (s_levelWait) --s_levelWait;
 
 #if MENU_POWER_TAP_REPLY
 		}

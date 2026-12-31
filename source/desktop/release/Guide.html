@@ -32,7 +32,7 @@ a { color: #145a93; text-underline-offset: .17em }
 }
 </style>
 <h1>Porchlight</h1>
-<p>0.3 beta 3 · KO Studios</p>
+<p>Beta 4 · KO Studios</p>
 <p>Browse your games by folder, genre or name, or jump back into a recent game.</p>
 
 <p class="screen-link"><a href="#screens">See the menu on both screens</a></p>
@@ -59,6 +59,17 @@ a { color: #145a93; text-underline-offset: .17em }
 </ol>
 <p>Setup reserves about 93 MB for Quick Swap when space allows. Otherwise, the menu prepares the slots as space becomes available.</p>
 <p><b>Your games, saves and settings stay as they are.</b> Every file that is replaced is kept on the card. The DSi's own memory is never touched.</p>
+
+<h3 id="by-hand">Without Setup: copy it yourself</h3>
+<p>The release page also has a plain zip, <b>SD-card.zip</b>. It holds Porchlight and TWiLight Menu++ v27.25.1 together. There is no automatic backup this way, so back up the full card yourself first.</p>
+<ol>
+<li>If Porchlight is on the card already, save inside your paused games and close them.</li>
+<li>Turn the DSi off and put its card in the computer.</li>
+<li>Unpack the zip and open its folder “SD card”. Copy <code>_nds</code> and <code>BOOT.NDS</code> to the top level of the card. Say yes to merging folders and replacing files.</li>
+<li>Eject the card, insert it in your DSi and turn the system on.</li>
+</ol>
+<p><b>On a Mac, choose Merge for the folder, never Replace.</b> Replace deletes your settings, box art and previews.</p>
+<p>Your games, saves and settings aren't in the zip, so they stay. Setup works with this card, too: use it for previews, manuals and cartridge labels, or to take Porchlight off again.</p>
 
 <h2>Updates</h2>
 <p>Before updating or removing Porchlight, resume each suspended game, save in the game and close it. Turn off the DSi and back up the full card. A suspended game may no longer resume after an update.</p>
@@ -90,17 +101,21 @@ a { color: #145a93; text-underline-offset: .17em }
 <p>Your own box art, previews and sounds are never replaced or removed.</p>
 
 <h2 id="extras">Box art, previews and manuals</h2>
-<p>All of this is optional. A game without any of it still gets a box with its icon and name. Porchlight comes with no artwork, previews or manuals from real games, because those belong to their makers. Instead, Setup gives you the tools to make them from your own games: it plays a game on your computer and records the preview by itself, turns a PDF or photos of the manual into a booklet, and puts your cover picture on the 3D box.</p>
+<p>All of this is optional. A game without any of it still gets a box with its icon and name. Porchlight comes with no artwork, previews or manuals from real games, because those belong to their makers. Instead, Setup gives you the tools to make them from your own games: it plays a game on your computer and records the preview by itself, turns a PDF or photos of the manual into a booklet, and puts your own pictures on the 3D box and the cartridge.</p>
 <p>For previews and manuals, open Setup with the card in the computer and choose <kbd>g</kbd> for “Look after my games”. It tells you what is missing and asks before it adds anything.</p>
 <!--maker--><h3>Previews</h3>
 <p>A preview is ten seconds of a game with its sound, shown on the top screen when you rest on it. Setup makes them: your computer plays the game by itself, without a window, for up to ten minutes. Then you look at pictures of the preview and choose <b>Keep</b>, <b>Try again</b> or no preview. Where the scenes are poor, you can use only the title picture. Some games never give a good one, and games made only for the DSi can’t be recorded.</p><!--/maker-->
 <h3>Manuals</h3>
-<p>Choose a PDF or a folder with pictures of the pages. Setup cuts double pages in two, shows you all pages on one sheet and puts the booklet in the game’s box. Everything stays on your computer and your card. To read it, select the game, press Y, choose Box, then Manual. A manual with 40 pages takes about 15 MB on the card.</p>
+<p>Choose a PDF or a folder with pictures of the pages. Setup cuts double pages in two, shows you all pages on one sheet and puts the booklet in the game’s box. Everything stays on your computer and your card. To read it, select the game, press Y, choose Box, then Manual. A manual can have up to 500 pages. One with 40 pages takes about 15 MB on the card.</p>
 <h3>Box art</h3>
 <p>Save the cover as a PNG picture, 128 dots wide and 115 high. Give it the game’s name with <code>.menu.png</code> at the end and put it beside the game:</p>
 <p><code>My Game.nds</code><br><code>My Game.menu.png</code></p>
-<p>Box art you already have in <code>_nds/TWiLightMenu/boxart</code> keeps working.</p>
+<p>Box art you already have in <code>_nds/TWiLightMenu/boxart</code> keeps working. For homebrew, name the picture there after the file, such as <code>My Program.nds.png</code>.</p>
 <p>Added new box art? Open Setup and choose <kbd>g</kbd>. It gets every box ready, so they show at once in the menu. Without that, a new box first shows only the game’s icon for a moment.</p>
+<h3>Cartridge label</h3>
+<p>Take a photo or a scan of the cartridge, or of just its label. Save it as PNG or JPG, give it the game’s name with <code>.label.png</code> or <code>.label.jpg</code> at the end and put it beside the game:</p>
+<p><code>My Game.nds</code><br><code>My Game.label.png</code></p>
+<p>Then open Setup and choose <kbd>g</kbd>. It cuts out the label, shows you all new cartridges on one sheet and asks before it puts them on the card. If one is not cut well, crop the picture to the label and start again.</p>
 <h3>Title, maker, year, genre and description</h3>
 <p>For homebrew or a changed game, put a text file beside it, named <code>My Game.menu.ini</code>. Every line after the first is optional:</p>
 <pre>[GAME]

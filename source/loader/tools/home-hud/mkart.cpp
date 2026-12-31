@@ -1,8 +1,10 @@
 /* mkart.cpp: the level pill of the menu (hudPillArt.h) as 16-colour sprite tiles for a running game's top screen.
  *   c++ -std=c++17 -I <menu>/universal/include mkart.cpp -o mkart && ./mkart > retail/homehud/source/hud_art.h
+ *   ./mkart rows > retail/homehud/source/hud_rows.h: the same dots as rows of 24, each different row once, for who puts them in anew each picture (hud.c)
  * tools/home_hud_test.py builds it again and compares, then checks every picture against compose() dot by dot. */
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include "common/hudPillArt.h"
 using namespace hudPill;
 static uint16_t f[W * H], g[W * H];
@@ -49,7 +51,35 @@ static void look(int kind, bool mute, int fill) {                         /* dot
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (g[y * W + x] != f[y * W + x]) dots[y][x] = WAVE1 + k;
     }
 }
-int main() {
+static uint32_t row[64][3]; static int rowCount;
+static int rowOf(const uint8_t d[W]) {                                   /* its number among the different ones */
+    uint32_t w[3] = {0, 0, 0};
+    for (int x = 0; x < WIDE; x++) w[x >> 3] |= (uint32_t)d[X0 + x] << (4 * (x & 7));
+    for (int n = 0; n < rowCount; n++) if (!memcmp(row[n], w, sizeof w)) return n;
+    if (rowCount == 64) { fprintf(stderr, "mkart: too many rows\n"); exit(1); }
+    memcpy(row[rowCount], w, sizeof w);
+    return rowCount++;
+}
+static void index(const char *name, const uint8_t d[H][W], int first, int count) {
+    printf("static const uint8_t %s[%d] = {", name, count);
+    for (int y = first; y < first + count; y++) printf("%s%d", y == first ? "" : ", ", rowOf(d[y]));
+    printf("};\n");
+}
+static int rows() {
+    printf("/* Made by tools/home-hud/mkart.cpp rows, from the menu's hudPillArt.h: do not edit. What the dots mean: hud_art.h. Rows by their numbers in haRow. */\n#pragma once\n#include <stdint.h>\n#define HA_ROWS %d\n", H);
+    look(HUD_LEVEL_VOLUME, false, 0); index("haRowsVolume", dots, 0, H);
+    look(HUD_LEVEL_VOLUME, true, 0); index("haRowsMute", dots, 0, H);
+    look(HUD_LEVEL_BRIGHTNESS, false, 0); index("haRowsSun", dots, 0, H); index("haRowsEmpty", dots, TY, TH);
+    look(HUD_LEVEL_BRIGHTNESS, false, 31 * 256); index("haRowsFull", dots, TY, TH);
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) if (dots[y][x] == FILL || dots[y][x] == FILLHI) dots[y][x] += PART - FILL;
+    index("haRowsPart", dots, TY, TH);
+    printf("static const uint32_t haRow[%d][3] = {   /* 24 dots, 4 bits each */\n", rowCount);
+    for (int n = 0; n < rowCount; n++) printf("{0x%08X, 0x%08X, 0x%08X},%s", row[n][0], row[n][1], row[n][2], n % 4 == 3 ? "\n" : " ");
+    printf("};\n");
+    return 0;
+}
+int main(int argc, char **) {
+    if (argc > 1) return rows();
     printf("/* Made by tools/home-hud/mkart.cpp from the menu's hudPillArt.h: do not edit. */\n#pragma once\n#include <stdint.h>\n"
            "enum { HA_WAVE1 = 1, HA_WAVE2, HA_WAVE3, HA_FILL = 5, HA_FILLHI, HA_PART, HA_PARTHI, HA_INK, HA_TROUGH = 11, HA_BODY = 13, HA_RIM = 14 };\n"
            "#define HA_TRACK_Y %d\n#define HA_TRACK_H %d\n", TY, TH);

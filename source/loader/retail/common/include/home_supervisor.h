@@ -65,7 +65,7 @@ typedef struct HsvImageHeader {
                                 of the guest's image, and its guard (home_guard.h) */
     uint32_t hud;            /* void hsvHudEntry(void) : ARM. The level pill over the game (HOME_HUD, home_hud.h): called by ce9
                                 at each interrupt while HsvLinkA7.phase is REQUEST */
-    uint32_t hud7;           /* void hsvHud7(int (*pmRead)(uint8_t), unsigned cause) : ARM, for the ARM7. A press of the volume button, or the power button going down */
+    uint32_t hud7;           /* void hsvHud7(int (*pmRead)(uint8_t), unsigned cause) : Thumb (bx), for the ARM7. What the power chip said, with each reading of ce7's: a press of the volume button, the power button going down, or nothing */
     uint32_t watch;          /* void hsvWatch(uint32_t valueBits, uint32_t entry[2]) : ARM or Thumb (bx/blx). The note of the game's writes to the second engine's write-only
                                 words (sv_watch.h): called by ce9 at each card read. 0: switched off (HOME_TOP_PICTURE=0) or not there */
     uint32_t watchAbort;     /* its handler (for the tools) */

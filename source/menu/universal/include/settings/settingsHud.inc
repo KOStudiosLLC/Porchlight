@@ -44,6 +44,7 @@ struct SettingsHud {
     int lastBrightness;              // the level last reported (-1: never seen)
     uint16_t material;               // the top screen's colour under the pill
     uint16_t ink;                    // hudInk(material)
+    uint16_t fill;                   // the level's: the ink, and on Home's page the theme's (pillColours)
     int16_t shownPose;               // the pose last put on screen
     volatile int8_t ready;           // the back buffer the VBlank must take, -1 none
     uint8_t nextFrame;               // the back buffer the next compose writes (menu: writeFrame)
@@ -106,7 +107,10 @@ uint16_t sampleMaterial(void) {
 
 void refreshMaterial(void) {
     hud.material = sampleMaterial();
-    hud.ink = hudInk(kDarkInk, hud.material);
+    hud.fill = hud.ink = hudInk(kDarkInk, hud.material);
+#ifdef SETTINGS_HUD_PAGE
+    pillColours(hud.material, hud.ink, hud.fill);   // as everywhere in Home
+#endif
 }
 
 // The accent: the menu's own fallback when no profile colour exists
@@ -333,7 +337,7 @@ void settingsHudService(void) {
     hud.lastKind = kind; hud.lastMax = HUD_VOLUME_MAX;
     const int write = hud.nextFrame;
     hudPill::compose(hud.frames[write], fillQ8, mute, kind, ripple, rippleDir,
-                     hud.material, hud.ink | 0x8000, hud.ink | 0x8000, true, HUD_VOLUME_MAX);
+                     hud.material, hud.ink | 0x8000, hud.fill | 0x8000, true, HUD_VOLUME_MAX);
     asm volatile("" ::: "memory");
     hud.ready = (int8_t)write;
     hud.nextFrame = (uint8_t)(write ^ 1);   // never the one still in flight
@@ -393,7 +397,7 @@ void settingsHudLastPicture(uint16_t *out, int *fill, bool *mute, int *kind, int
     *ripple = hud.lastRipple; *dir = hud.lastDir; *max = hud.lastMax;
     if (!out) return;
     hudPill::compose(out, hud.lastFill, hud.lastMute, hud.lastKind, hud.lastRipple, hud.lastDir,
-                     hud.material, hud.ink | 0x8000, hud.ink | 0x8000, true, hud.lastMax);
+                     hud.material, hud.ink | 0x8000, hud.fill | 0x8000, true, hud.lastMax);
 }
 #ifdef SETTINGS_HUD_PAGE
 #undef hud

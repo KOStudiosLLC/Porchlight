@@ -63,6 +63,12 @@ static inline void homeCloseIsPowerOn(void *mark) { ((volatile uint32_t *)mark)[
 /* Written at the same moment, and left alone by a start that never showed the menu as well: 0x8000 | the plain colour under Home's strokes in this
  * theme (homeGuestAbi.h section 6f), for a program that gets Home from the card at every visit and has no page along that says it. 0: not known. */
 #define HOME_PLAIN_KEY       "HOME_PLAIN"
+/* And the colours of the level pill in this theme (home_hud.h HudLook), its three words as 24 digits. In the game they lie at HOME_LEVELS_AT, while
+ * HOME_LEVELS_AT[-2], [-1] are the pill's mark and a version that knows them: Home, whose theme may have changed since that start, puts its own there. */
+#define HOME_LEVELS_KEY      "MENU_LEVELS"
+#define HOME_LEVELS_AT       ((volatile uint32_t *)0x02AC4848u)
+#define HOME_LEVELS_MARK     0x4C495048u    /* 'HPIL' */
+#define HOME_LEVELS_VERSION  6u
 static inline void homeWayWords(uint32_t four[4], const uint16_t *scene, long ground) {
     four[0] = HOME_CLOSE_MARK;
     four[1] = ~HOME_CLOSE_MARK;

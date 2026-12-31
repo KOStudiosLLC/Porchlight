@@ -156,6 +156,9 @@ bool gameCaseDrawnWanted();   // a box may be drawn for a program without art, h
 bool gameCaseBare();           // the selected program has no art of its own (fileBrowse knows): true: it comes in plain paper, or stands in it, and its drawn box runs over that
 bool gameCasePaperComes();      // the selected game stands in plain paper, or that comes with the step: nothing else stands in for its box
 bool gameCaseDrawnAwaited();
+#ifndef HOME_GUEST
+bool gameCaseBoxComes();       // the selected one's box is drawn, or will be: no icon's block before it
+#endif
 bool gameCaseFromFile();   // the selected game has no cover picture: its case from the artwork file alone. False: no such file   // the selected row's cover would go to the case as its front, not flat onto the screen
 
 // Cartridge launch is a reversible visual transaction until it seats.

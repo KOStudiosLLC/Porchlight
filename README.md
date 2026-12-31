@@ -5,10 +5,12 @@
 <h3 align="center">A home menu for the Nintendo DSi.<br>Pause a game, play another, and come back to where you were.</h3>
 
 <p align="center">
-  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta3"><img src="media/button-download.png" height="48" alt="Download 0.3 beta 3"></a>&nbsp;
+  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-4"><img src="media/button-download.png" height="48" alt="Download"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/"><img src="media/button-features.png" height="48" alt="See everything it does"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/guide.html"><img src="media/button-guide.png" height="48" alt="Installation guide"></a>
 </p>
+
+<p align="center"><b>Newest version: Beta 4.</b> <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-4">See what's new</a></p>
 
 <p align="center">Free and open source. Built on TWiLight Menu++. Nothing on the DSi itself is changed.</p>
 
@@ -19,7 +21,7 @@
 <td width="50%" valign="top" align="center">
 <img src="media/pause.webp" width="360" alt="A rocket game shrinks into the menu as a photo, then goes on from the same height">
 <h3>Tap POWER. Your game waits.</h3>
-<p>Home opens over it. Tap again and you're back in the same moment. Hold POWER to switch the DSi off, and the game you're playing is paused first.</p>
+<p>Home opens over it. Tap again and you're back in the same moment. Hold POWER to switch the DSi off, and the game you're playing is paused first, with a photo of that moment.</p>
 </td>
 <td width="50%" valign="top" align="center">
 <img src="media/swap.webp" width="360" alt="Quick Swap: six paused games as photos; two are pulled away and brought back">
@@ -54,7 +56,7 @@
 <td width="50%" valign="top" align="center">
 <img src="media/box.webp" width="360" alt="A game's box turns, opens, and the card comes out">
 <h3>Every game has its box.</h3>
-<p>Turn it with the stylus, open it, and take out the card.</p>
+<p>Turn it with the stylus, open it, and take out the card. Setup can make the card's label from your own photo.</p>
 </td>
 </tr>
 </table>
@@ -78,7 +80,7 @@
 <td width="33%" valign="top" align="center">
 <img src="media/volume.webp" width="250" alt="Bars for volume and brightness over the menu">
 <h4>Volume and brightness</h4>
-<p>Change them without leaving what you're doing.</p>
+<p>Change them without leaving what you're doing, in DS games too. The bars take your theme's colours.</p>
 </td>
 </tr>
 </table>
@@ -101,13 +103,14 @@ This beta is not for the 3DS or 2DS, and not for flashcards. Pausing and Quick S
 
 | For | File | Size |
 |---|---|---:|
-| Windows 11, 64-bit Intel or AMD | [Porchlight-0.3-beta3-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Windows.zip) | 64.2 MB |
-| Mac with Apple silicon | [Porchlight-0.3-beta3-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Mac.dmg) | 65.6 MB |
-| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-0.3-beta3-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Linux.tar.gz) | 68.4 MB |
-| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-0.3-beta3-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Python.zip) | 34.6 MB |
-| Source code | [Porchlight-0.3-beta3-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-source.tar.gz) | 13.7 MB |
+| Windows 11, 64-bit Intel or AMD | [Porchlight-Beta-4-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Windows.zip) | 64.3 MB |
+| Mac with Apple silicon | [Porchlight-Beta-4-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Mac.dmg) | 64.9 MB |
+| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-Beta-4-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Linux.tar.gz) | 68.4 MB |
+| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-Beta-4-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Python.zip) | 34.6 MB |
+| No installer: copy it to the card yourself | [Porchlight-Beta-4-SD-card.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-SD-card.zip) | 74.7 MB |
+| Source code | [Porchlight-Beta-4-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-source.tar.gz) | 13.8 MB |
 
-You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/SHA256SUMS).
+You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/SHA256SUMS).
 
 ## Install
 
@@ -115,6 +118,8 @@ You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/
 2. Turn the DSi off, put its card in the computer and **back up the whole card**.
 3. Unpack the download and open the start file: **Start on Windows.bat**, **Start on Mac**, or `./start-on-linux.sh`.
 4. Choose your card, then **Put Porchlight on the card**. Nothing changes before you say yes.
+
+**Without the installer:** back up your card, unpack `SD-card.zip` and copy what is in its folder `SD card` to the top of the card. On a Mac, choose **Merge**, never Replace. It already holds TWiLight Menu++ v27.25.1. [More in the guide](https://kostudiosllc.github.io/Porchlight/guide.html#by-hand).
 
 Setup keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched. Updates, removal and card problems are covered in the [guide](https://kostudiosllc.github.io/Porchlight/guide.html).
 

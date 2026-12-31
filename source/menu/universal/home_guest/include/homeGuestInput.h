@@ -25,13 +25,16 @@ static inline unsigned hgaHomeResume(HomeGuestInput *state, const HomeGuestKeys 
  * sample or not, and set begun to 0 when a visit begins (never the count: a jump of it is a press).
  * As the menu's ARM7 does it: a press that moved neither level since the press before; the levels of the last PRESS
  * count, not of the last sample. A press is told the moment it happens, the levels only every 8 frames: a sample counts
- * for a press only if the press had been seen at an earlier look (else the sample may be older than it), and not if the
- * clock is in it (such a one may have no new levels): the press then waits for the next. A visit's first two samples
- * only set the start: the chip may still hold a press from the game. */
-typedef struct HomeGuestVolume { uint32_t seq, clocks, seen, presses; uint8_t begun, volume, brightness, ends; } HomeGuestVolume;
+ * for a press only HGA_LEVEL_WAIT looks after it (else the sample may be older than it, or than the level: the chip may
+ * tell the press before it has moved it), and not if the clock is in it (such a one may have no new levels): the press
+ * then waits for the next. A visit's first two samples only set the start: the chip may still hold a press from the game. */
+#define HGA_LEVEL_WAIT 6u
+typedef struct HomeGuestVolume { uint32_t seq, clocks, seen, presses; uint8_t begun, volume, brightness, ends, looks; } HomeGuestVolume;
 static inline unsigned hgaVolumeEnds(HomeGuestVolume *v, const HomeGuestStatus *st) {
     const uint32_t clocks = st->rtcSamples + st->rtcSkipped;
-    const unsigned fresh = st->seq != v->seq, clock = clocks != v->clocks, known = st->volumePresses == v->seen;
+    const unsigned fresh = st->seq != v->seq, clock = clocks != v->clocks;
+    if (st->volumePresses != v->seen) v->looks = 0; else if (v->looks < HGA_LEVEL_WAIT) v->looks++;
+    const unsigned known = v->looks >= HGA_LEVEL_WAIT;
     v->seq = st->seq; v->clocks = clocks; v->seen = st->volumePresses;
     if (v->begun < 2u || (fresh && !clock && known && st->volumePresses != v->presses)) {
         if (v->begun < 2u) v->begun = (uint8_t)(v->begun + fresh);

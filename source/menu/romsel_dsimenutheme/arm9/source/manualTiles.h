@@ -46,7 +46,7 @@ struct ManualTiles {
  static uint32_t u32(const unsigned char*p){return p[0]|uint32_t(p[1])<<8|uint32_t(p[2])<<16|uint32_t(p[3])<<24;}
  bool open(FILE *f,const unsigned char *h,const char *id,int p,uint8_t *workspace=nullptr,uint32_t capacity=0,uint16_t *const *lent=nullptr,int lentCount=0,ManualPacked *unpacker=nullptr,ManualPlace place={}){
   file=f;page=p;in=place;packs=h[4]==3;packed=unpacker;
-  if(memcmp(h,"TWMT",4)||(h[4]!=1&&!packs)||h[5]!=p||memcmp(h+8,id,4)){error="This page is damaged.";return false;}
+  if(memcmp(h,"TWMT",4)||(h[4]!=1&&!packs)||h[5]!=uint8_t(p)||memcmp(h+8,id,4)){error="This page is damaged.";return false;}
   width=h[12]|int(h[13])<<8;height=h[14]|int(h[15])<<8;
   if(width<1||height<1||width>1024||height>1024){error="This page is damaged.";return false;}
   uint32_t expected=32;

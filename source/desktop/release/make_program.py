@@ -7,7 +7,7 @@ Stops when the kit may not go out (make_kit.py --check) or a licence text is mis
 import argparse, re, shutil, subprocess, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent; W = H.parent; REL = H.parents[1] / 'installer'
-PROGRAM = {W / 'helper': ['setup.py', 'helper.py', 'card.py', 'manuals.py', 'covers.py'], W / 'library': ['library.py', 'identity.py', 'pack.py'], REL: ['kit.py', 'rename_font.py']}
+PROGRAM = {W / 'helper': ['setup.py', 'helper.py', 'card.py', 'manuals.py', 'labels.py', 'covers.py'], W / 'library': ['library.py', 'identity.py', 'pack.py'], REL: ['kit.py', 'rename_font.py']}
 MAKER = ['dsclip.py', 'clip.py', 'player.py', 'chooser.py', 'README.md']; RECORDERS = ['dsclip-record-mac', 'dsclip-record-linux', 'dsclip-record.exe']
 def licences(source, kit, out, maker=None):
     """Everybody's terms in one folder. A text that is missing, or an error page saved in its place, stops the download."""

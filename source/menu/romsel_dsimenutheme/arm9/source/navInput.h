@@ -608,10 +608,12 @@ bool navConsoleEventTake(NavConsoleEvent &out);
 #ifdef HOME_GUEST
 void navConsoleBrightness(int level, bool changed);   // Home has no FIFO_USER_04 report: its status sample says it
 int navConsoleStands();                              // the same after a page over Home, for all three; the level (-1: not known)
+void navConsoleButton();                             // and that the volume button went down
 void navConsoleVolumeStands(int level);              // where the volume is as a visit begins: neither pill nor note
 #endif
 // Once the power chip can be read (dsiFeatures() && !sys().i2cBricked()): the
-// VBlank starts watching the volume level for volume events.
+// VBlank starts watching the volume level for volume events. On a console whose
+// keys change the brightness that is watched too, on every page.
 void navConsoleEventsEnable(bool volumeChip);
 // The ARM7's POWER tap, when it reports one (HUD spec 4.8, step 7; nothing
 // does yet). Safe from an interrupt handler.

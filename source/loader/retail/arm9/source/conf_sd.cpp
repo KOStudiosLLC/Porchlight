@@ -32,6 +32,7 @@
 #include "conf_sd.h"
 #include "firm.h"
 #include "home_close.h"
+#include "home_hud.h"
 #include "home_title.h"
 #include "waitScene.h"
 #include "slot1Take.h"
@@ -67,6 +68,7 @@ static void setHomeCatalogue(struct IgmText *text, bool eligible) {
 #ifdef SUSPEND_HOME_EXPERIMENT
 #include "home_data.h"
 #include "homeAssets.h"
+static_assert(HSV_HUD_LOOK == 0x02AC4848u && HSV_HUD_MAGIC == HOME_LEVELS_MARK && HSV_HUD_VERSION == HOME_LEVELS_VERSION, "Home finds the pill's colours there (HOME_LEVELS_AT)");
 static_assert(sizeof(HomeData) <= 1024, "Home metadata must fit the owned IGM tail");
 static_assert(sizeof(HomeCarouselAssets) == 1784, "Keep assembly asset allocation in sync");
 static void setHomeTitle(struct IgmText *text, const char *path) {
@@ -773,6 +775,12 @@ static void load_conf(configuration* conf, const char* fn) {
 	// NDS path used when quitting game
 	conf->quitPath = strdup(config_file.fetch("NDS-BOOTSTRAP", "QUIT_PATH").c_str());
 	conf->menuGround = strtol(config_file.fetch("NDS-BOOTSTRAP", HOME_BACK_KEY, "-1").c_str(), NULL, 0);
+#ifdef HOME_HUD
+	const std::string levels = config_file.fetch("NDS-BOOTSTRAP", HOME_LEVELS_KEY, "");
+	const u32 plain[3] = HUD_LOOK_PLAIN;
+	for (int i = 0; i < 3; i++) conf->homeHudLook[i] = levels.size() == 24 ? strtoul(levels.substr(i*8, 8).c_str(), NULL, 16) : plain[i];
+	waitSceneLook(conf->homeHudLook);
+#endif
 
 	// GBA path
 	// conf->gbaPath = strdup(config_file.fetch("NDS-BOOTSTRAP", "GBA_PATH").c_str());
@@ -870,9 +878,12 @@ static void load_conf(configuration* conf, const char* fn) {
 	// get the gamecode
 	FILE* romFile = fopen(conf->ndsPath, "rb");
 	char gameTid[5] = {0};
+	u8 gameUnit = 0xFF;	// 0: a DS game (0x12 of its header)
 	if (romFile) {
 		fseek(romFile, 0xC, SEEK_SET);
 		fread(gameTid, 4, 1, romFile);
+		fseek(romFile, 0x12, SEEK_SET);
+		fread(&gameUnit, 1, 1, romFile);
 		fclose(romFile);
 	}
 
@@ -969,6 +980,16 @@ static void load_conf(configuration* conf, const char* fn) {
 	conf->boostVram = (bool)strtol(config_file.fetch("NDS-BOOTSTRAP", "BOOST_VRAM", "0").c_str(), NULL, 0);
 
 	if (cardStarted) conf->boostCpu = conf->boostVram = false; // as that menu itself starts a card
+
+	#ifdef HOME_GUEST
+	/* A DS game set to DSi mode: it has no program for it, so all that it gets is the fast clock, and Home does not come to such a start (homeResidentEligible).
+	 * With Home on the card it starts as the DS game it is, with the fast clock. */
+	extern bool homeGuestThere(void);
+	if (conf->dsiMode == 2 && gameUnit == 0 && !cardStarted && conf->consoleModel == 0 && strncmp(conf->ndsPath, "sd:", 3) == 0 && homeGuestThere()) {
+		conf->dsiMode = 1;
+		conf->boostCpu = true;
+	}
+	#endif
 
 	// Sound/Mic frequency
 	conf->soundFreq = (bool)strtol(config_file.fetch("NDS-BOOTSTRAP", "SOUND_FREQ", "0").c_str(), NULL, 0);
