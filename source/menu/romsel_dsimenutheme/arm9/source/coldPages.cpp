@@ -158,8 +158,9 @@ void syncCaches(int p) {
 }
 
 void trapFill(int p) {
-	u16 *w = (u16 *)kPages[p].start;
-	for (u32 i = 0, n = pageBytes(p) / 2; i < n; i++) w[i] = kTrap;
+	const u32 n = pageBytes(p) / 2;                    // (every page begins at a word)
+	armFillMem32(kPages[p].start, kTrap * 0x10001u, n / 2 * 4);
+	if (n & 1) ((u16 *)kPages[p].start)[n - 1] = kTrap;
 	syncCaches(p);
 }
 

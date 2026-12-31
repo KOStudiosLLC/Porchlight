@@ -618,6 +618,7 @@ volatile u32 produced, consumed;
 CardRun musicRun;
 u32 musicAt, musicEnd;          // the next byte of the file to queue; the end of its samples
 bool musicFeeding, musicBySectors, queueWasFull;
+bool musicHalf;                 // the file has 32,000 samples a second, the queue takes the mean of every two (musicHeld)
 // The next bit of it, asked for and not waited for: the card works while the next picture is drawn, as it does in the menu.
 constexpr u32 MusicAhead = 4;   // sectors: 64 ms of it, more than a pass of the main loop takes. (What Home may use beside every game is full)
 alignas(32) u8 musicNext[MusicAhead*512];   // and the one sector that starts or ends the file
@@ -860,6 +861,12 @@ static bool musicPlace(u32 most, u32 &lba, u32 &whole) {
     whole = musicAt&511 ? 0 : std::min<u32>(std::min<u32>(left,(musicEnd-musicAt)>>9),most);
     return left;
 }
+// So many bytes of the file lie at `at`: how many samples of the queue they are, made there.
+static u32 musicHeld(s16 *at, u32 bytes) {
+    u32 n = bytes>>1;
+    if (musicHalf) { n >>= 1; for (u32 i=0; i<n; i++) at[i] = (at[2*i]+at[2*i+1])>>1; }
+    return n;
+}
 static bool musicAsk(u32 room) {
     u32 lba = 0, whole = 0;
     if (!musicPlace(std::min<u32>(room>>8,MusicAhead),lba,whole) || !whole || !(musicNextRead = hgSdPost(lba,whole,musicNext))) return false;
@@ -871,12 +878,13 @@ static bool musicTake(bool wait) {
     if (!musicNextBytes) return true;
     const int how = hgSdPosted(musicNextRead,wait);
     if (!how) return false;
-    const u32 n = musicNextBytes>>1, pos = produced&(queueLen-1), first = std::min<u32>(n,queueLen-pos);
+    const u32 bytes = musicNextBytes;
     musicNextBytes = 0;
     if (how<0) { cardRunDisarm(&musicRun); return true; }
+    const u32 n = musicHeld(reinterpret_cast<s16*>(musicNext),bytes), pos = produced&(queueLen-1), first = std::min<u32>(n,queueLen-pos);
     memcpy(musicQ+pos,musicNext,first*2);
     memcpy(musicQ,musicNext+first*2,(n-first)*2);
-    musicAt += n*2;
+    musicAt += bytes;
     if (musicAt >= musicEnd) musicAt = musicBase;
     asm volatile("" ::: "memory");
     produced += n;
@@ -899,12 +907,14 @@ static void musicFeedSectors(u32 pairs = queueLen) {
         if (whole) {
             if (!hgSdReadSectors(lba,whole,musicQ+pos)) break;
             musicAt += whole<<9;
+            const u32 n = musicHeld(musicQ+pos,whole<<9);
             asm volatile("" ::: "memory");
-            produced += whole<<8;
+            produced += n;
         } else {
             if (!hgSdReadSectors(lba,1,musicNext)) break;
-            const u32 bytes = std::min<u32>(512-skip,musicEnd-musicAt), n = bytes>>1;
-            const s16 *from = reinterpret_cast<const s16*>(musicNext+skip);
+            const u32 bytes = std::min<u32>(512-skip,musicEnd-musicAt);
+            s16 *from = reinterpret_cast<s16*>(musicNext+skip);
+            const u32 n = musicHeld(from,bytes);
             for (u32 i=0; i<n; i++) musicQ[(pos+i)&(queueLen-1)] = from[i];
             musicAt += bytes;
             asm volatile("" ::: "memory");
@@ -915,13 +925,14 @@ static void musicFeedSectors(u32 pairs = queueLen) {
     }
     if (musicRun.armed) cardRunDisarm(&musicRun);   // a sector that could not be had: the file's own reads from here on
 }
-// Every card read of Home passes here first (my_sd.c). With an eighth of a second of room in the
-// queue the music's next sectors are read before whatever asked: so no run of card work, however
-// long, keeps the music from its samples.
+// Every card read of Home passes here first (my_sd.c). With less than a quarter of a second in the
+// queue the music's next sectors are read before whatever asked, a quarter at a time: so no run of
+// card work, however long, keeps the music from its samples, and a Home that comes back with an
+// empty queue does not read a whole second of it before its first picture.
 extern "C" void homeSoundCardHook(void) {
-    if (HomePage::pageMusic || musicFeeding || !musicRun.armed || !audioPort || !musicFile || produced-consumed>queueLen-2048) return;
+    if (HomePage::pageMusic || musicFeeding || !musicRun.armed || !audioPort || !musicFile || produced-consumed>=queueLen/4) return;
     musicFeeding = true;
-    musicFeedSectors();
+    musicFeedSectors(queueLen/4+256);       // (it stops up to 255 short)
     musicFeeding = false;
 }
 void homeSoundService() {
@@ -950,8 +961,8 @@ void homeSoundService() {
     if (musicBySectors) {
         musicFeeding = true;
         // The next bit is asked for in one pass and taken in a later one: waited for, it took the time the next picture of a
-        // moving thing needed. A queue that is half empty is filled to its top at once.
-        if (produced-consumed < queueLen/2) musicFeedSectors();
+        // moving thing needed. A queue that is half empty gets a quarter at once.
+        if (produced-consumed < queueLen/2) musicFeedSectors(queueLen/4+256);
         else if (musicTake(false) && musicRun.armed && !hgSdPostOpen())   // (a cover of the row is on its way: there is half a queue, and the next pass is soon enough)
             if (const u32 have = produced-consumed; have<=queueLen-MusicBite && !musicAsk(queueLen-have)) musicFeedSectors(MusicBite);
         musicFeeding = false;
@@ -963,13 +974,17 @@ void homeSoundService() {
     }
     // Through the file system (a file that could not be had as sectors): to the queue's top, not one
     // piece a pass, so a slow pass is made up for by the next.
+    // By way of musicNext, always an even number of samples: read straight into the queue, the last
+    // place before its end was one sample, and half of that is none.
     while (produced-consumed<=queueLen-2048) {
-        const unsigned pos = produced & (queueLen-1);
-        const unsigned n = std::min<unsigned>(2048,queueLen-pos);
-        unsigned got = fread(musicQ+pos,2,n,musicFile);
-        if (got<n && !fseek(musicFile,musicBase,SEEK_SET))
-            got += fread(musicQ+pos+got,2,n-got,musicFile);
+        constexpr unsigned some = sizeof musicNext/2;
+        s16 *const from = reinterpret_cast<s16*>(musicNext);
+        unsigned got = fread(from,2,some,musicFile);
+        if (got<some && !fseek(musicFile,musicBase,SEEK_SET))
+            got += fread(from+got,2,some-got,musicFile);
+        got = musicHeld(from,got*2);
         if (!got) { fclose(musicFile); musicFile=nullptr; return; }
+        for (unsigned i=0; i<got; i++) musicQ[(produced+i)&(queueLen-1)] = from[i];
         asm volatile("" ::: "memory");
         produced += got;
     }
@@ -1017,8 +1032,14 @@ static void homeSoundOpenStep() {
     }
     FILE *music = nullptr;
     std::string musicPath;
+    musicHalf = false;
     if (ms().dsiMusic && ms().theme != TWLSettings::EThemeSaturn) {
         if (ms().dsiMusic==3) music=fopen((musicPath=std::string(TFN_SOUND_BG_CACHE)).c_str(),"rb");
+        if (!music && (music=fopen((musicPath=TFN_BETTER_DEFAULT_SOUND_BG).c_str(),"rb"))) {     // the player's better copy of it, as in the menu (sound.cpp): 32,000 samples a second, one channel
+            u32 wave[10];
+            musicHalf = fread(wave,4,10,music)==10 && wave[5]==0x00010001 && wave[6]==32000 && wave[8]==0x00100002 && wave[9]==0x61746164;
+            if (musicHalf) { musicBase=44; fseek(music,musicBase,SEEK_SET); } else { fclose(music); music=nullptr; }
+        }
         if (!music) {
             music=fopen((musicPath=TFN_DEFAULT_SOUND_BG).c_str(),"rb");
             if (music) { musicBase=44; fseek(music,musicBase,SEEK_SET); }
@@ -1034,19 +1055,20 @@ static void homeSoundOpenStep() {
         // The file as sectors (checked against the file system's own reading of it, cardRun.cpp);
         // refused, the music is read through the file system as before.
         if (cardRunOpenAsSectors(&musicRun,musicPath.c_str(),music)) {
-            musicEnd = musicRun.size&~1u;
+            musicEnd = musicRun.size&(musicHalf ? ~3u : ~1u);
             musicAt = musicBase+got*2;
             if (got<2048 || musicAt>=musicEnd || (musicBase&1)) cardRunDisarm(&musicRun);
             musicBySectors = musicRun.armed;
         }
+        const u32 held = musicHeld(musicQ,got*2);
         const auto ime = REG_IME;
         REG_IME = 0;
         musicFile = music;
-        produced += got;
+        produced += held;
         REG_IME = ime;
-        // And at once to the queue's top (one second), not on from its first piece: the passes
+        // And at once to more than half of the queue, not on from its first piece: the passes
         // right after Home's start are its longest.
-        homeSoundService();
+        for (int quarter=0; quarter<2; quarter++) homeSoundService();
     }
 }
 extern "C" __attribute__((noinline,noclone)) u32 hgWriteMusic(u32 pos, const s16 *samples, u32 count) {
@@ -2405,7 +2427,7 @@ int hgMenuHome(int argc, char **argv)
 #endif
 	hgHwVisitBegin();   // both screens full black until the first page is complete
 #if HG_SAYS_ABI_MINOR >= 9
-	if (hgBoot() && hgBoot()->pageKeep && (hgBoot()->flags & HGA_BOOT_PHOTO)) d2StrokePlain = *(vu16 *)0x05000400u & 0x7FFF;   // what stands around the photo now
+	if (hgBoot() && (hgBoot()->flags & HGA_BOOT_PHOTO)) d2StrokePlain = *(vu16 *)0x05000400u & 0x7FFF;   // what stands around the photo now
 #endif
 #if HG_SAYS_ABI_MINOR >= 6
 	if (hgHwStroke() && !hgHwPageStands()) d2SlideBegin();   // or, with the game's photo standing: the plain colour under it until the page rises

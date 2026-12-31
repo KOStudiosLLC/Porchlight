@@ -384,6 +384,32 @@ static bool ipsGood(const char* path, const char* ndsPath, const u32 size) {
 	return true;
 }
 
+// Has the game's fix a change behind its main program? Only then does the start write the overlays into a file of 10 MB (bootloaderi, ipsHasOverlayPatch):
+// for the others nobody needs it, and making it took ten seconds on the console (Kirby Super Star Ultra, 30 Dec 2026). Not read, or not understood: yes.
+bool apFixInOverlays(const configuration* conf) {
+	extern u8* lz77ImageBuffer;	// (whoever uses it fills it first. Not a buffer of its own: this program's heap already reaches the pictures' place, IMAGES_LOCATION)
+	u8* const ips = lz77ImageBuffer;
+	u32 header[0x40/4];
+	const u32 size = conf->apPatchSize;
+	if (size == 0 || size > 0x1000 || (conf->valueBits & BIT(5))) return false;	// (none, or one that is no such list: main.arm7.c useApPatch)
+	FILE* file = fopen(conf->ndsPath, "rb");
+	if (!file) return true;
+	bool good = fread(header, 1, sizeof(header), file) == sizeof(header);
+	fclose(file);
+	file = good ? fopen(conf->apPatchPath, "rb") : NULL;
+	if (!file) return true;
+	good = fseek(file, conf->apPatchOffset, SEEK_SET) == 0 && fread(ips, 1, size, file) == size;
+	fclose(file);
+	if (!good) return true;
+	if (ips[size-1] == 0xA9) return false;	// (for the main program alone)
+	for (u32 at = 5; at+5 <= size && memcmp(ips+at, "EOF", 3) != 0;) {
+		if ((u32)(ips[at]<<16 | ips[at+1]<<8 | ips[at+2]) >= header[0x20/4] + header[0x2C/4]) return true;
+		const u32 bytes = ips[at+3]<<8 | ips[at+4];
+		at += 5 + (bytes ? bytes : 3);
+	}
+	return false;
+}
+
 // The player's own fix. One that is no such file is passed over, for the next one.
 static bool apFixThere(configuration* conf, const bool cheat) {
 	const u32 size = getFileSize(conf->apPatchPath);

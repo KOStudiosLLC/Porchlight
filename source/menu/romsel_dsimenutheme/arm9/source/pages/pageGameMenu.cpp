@@ -253,6 +253,7 @@ int tilesOverRow(const std::function<std::unique_ptr<TileSheet>()> &first, const
 // The name stands in its plate until the booklet covers it, and again from the moment it goes.
 static void rowNamed() { titleOfPage = file; titlePageRow(); }
 static void readBooklet(unsigned pages) {
+	navFooterRowWaits(true);                                  // (again: the page has given the bar back as it closed)
 	gameManualInspect(navManualKey(), pages, {nullptr, nullptr, titlePageRow});      // (never one of this file's: the booklet has their room)
 	if (showdialogbox) {
 		// The single-screen reader and the tiles share the panel layer.
@@ -260,6 +261,7 @@ static void readBooklet(unsigned pages) {
 		showdialogbox = false;
 		clearText(false); updateText(false);
 	}
+	navFooterRowWaits(false);
 	// The reader used the row text buffer for its page counter. The return
 	// animation copies that buffer when Details opens again.
 	rowNamed();

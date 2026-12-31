@@ -55,7 +55,9 @@ class Made:
         p = self.menu / name; want = self.files.get(name)
         return bool(want) and p.is_file() and p.stat().st_size == want[1] and hashlib.sha256(p.read_bytes()).hexdigest() == want[0]
     def put(self, name, data, owner):
-        """False: a file of the person's is there, and stays."""
+        """False: a file of the person's is there, and stays; or a card cannot hold such a name."""
+        try: disk.inside(name)
+        except Fail: return False
         if (self.menu / name).exists() and not self.ours(name): return False
         self.files[name] = (hashlib.sha256(data).hexdigest(), len(data), owner); self.save(); self._write(name, data); return True
     def drop(self, name):
@@ -164,14 +166,18 @@ class Studio:
     """Recordings wait in a folder on this computer until somebody has looked at them, so none is made twice."""
     def __init__(self, folder, maker, more): self.folder, self.maker, self.more = folder, maker, more
     def at(self, g, seed, anyway): return self.folder / ('%s-%d%s' % (hashlib.sha256(('%s %s' % (g.owner, g.file)).encode('utf-8')).hexdigest()[:16], seed, 'a' if anyway else ''))
-    def ready(self, g, seed, anyway=False): return (self.at(g, seed, anyway) / 'done.json').exists()
+    def ready(self, g, seed, anyway=False): return bool(self.noted(g, seed, anyway))
+    def noted(self, g, seed, anyway):
+        """(code, words) of what is recorded; None when nothing is, or when the disk was full before the note was whole."""
+        try: code, words = json.loads((self.at(g, seed, anyway) / 'done.json').read_text('utf-8')); return code, words
+        except (OSError, ValueError, TypeError): return None
     def record(self, g, seed, anyway):
         """(code, words): the maker's own exit code. 0: look.png, clip.pv and sound.wav lie in at(), and "doubtful" is said of a likely poor one. 0 or 2: the
         title as a standing picture too, title.bin and title.png, when the maker found one."""
         to = self.at(g, seed, anyway); done = to / 'done.json'
-        if done.exists(): return tuple(json.loads(done.read_text('utf-8')))
+        if noted := self.noted(g, seed, anyway): return noted
         to.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix='recording-', dir=self.folder) as t:
+        with tempfile.TemporaryDirectory(prefix='porchlight-recording-', dir=self.folder) as t:
             code, said, wrong = self.run([sys.executable, *(['--make-preview'] if getattr(sys, 'frozen', False) else [str(self.maker)]), str(g.path), t, '--seed', str(seed), '--sheet', str(to / 'look.png'), '--still', str(Path(t) / 'title')] + ['--anyway'] * anyway + self.more, t)
             words = 'doubtful' if code == 0 and 'doubtful' in said.split('\n') else (wrong.strip() or said.strip() or 'no word').splitlines()[-1]
             if code == 0:
@@ -192,7 +198,7 @@ class Studio:
             raise
     def clear(self):
         """What a run left that was cut off: the window closed, the computer off."""
-        for p in self.folder.glob('recording-*') if self.folder.is_dir() else ():
+        for p in self.folder.glob('porchlight-recording-*') if self.folder.is_dir() else ():
             if time.time() - p.stat().st_mtime > 86400: shutil.rmtree(p, ignore_errors=True)
     def forget(self, g, seed, anyway):
         to = self.at(g, seed, anyway)
@@ -208,16 +214,18 @@ class Studio:
     def first(self, g):
         """(the seed to go on with, how many before it had too little in them)"""
         seed, plain = 1, 0
-        while (f := self.at(g, seed, False) / 'done.json').exists() and (d := json.loads(f.read_text('utf-8')))[0] == -1: seed += 1; plain += d[1]
+        while (d := self.noted(g, seed, False)) and d[0] == -1: seed += 1; plain += d[1]
         return seed, plain
 
 def show(picture, viewer):
     print('    picture: %s' % picture)
     if viewer == 'none': return
-    if viewer: subprocess.run([viewer, str(picture)])
-    elif sys.platform == 'darwin': subprocess.run(['open', str(picture)])
-    elif os.name == 'nt': os.startfile(picture)
-    else: subprocess.run(['xdg-open', str(picture)])
+    try:
+        if viewer: subprocess.run([viewer, str(picture)])
+        elif sys.platform == 'darwin': subprocess.run(['open', str(picture)])
+        elif os.name == 'nt': os.startfile(picture)
+        else: subprocess.run(['xdg-open', str(picture)])
+    except OSError: print('    No program here could show it. Please open that file yourself.')
 
 def how_many(n):
     print('How many now? Type a number, or press Enter for all %d. The others can wait for another day.' % n, flush=True)

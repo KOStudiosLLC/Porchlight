@@ -49,11 +49,11 @@ with tempfile.TemporaryDirectory(prefix='previews-') as tmp:
         if os.name == 'nt': break
         maker.with_name('slow').write_bytes(b''); p = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding='utf-8', start_new_session=True); p.stdin.write('y\n'); p.stdin.flush()
         end = time.time() + 20
-        while not list(work.glob('recording-*/half')) and time.time() < end: time.sleep(.02)
-        need(list(work.glob('recording-*/half')), 'what the maker keeps meanwhile lies in our folder'); os.killpg(p.pid, signal.SIGINT if how == 'stopped' else signal.SIGKILL); t = p.communicate()[0]
-        need((ours(), tree(roms)) == before and (how == 'closed' or p.returncode == 1 and 'Stopped.' in t and 'Traceback' not in t and not list(work.glob('recording-*'))), how + ' half way: the card is as it was' + (', nothing is left behind' if how == 'stopped' else ''), t)
-    for p in work.glob('recording-*'): os.utime(p, (1, 1))
-    c, t = run('y', 'k'); need(c == 0 and 'On the card.' in t and not list(work.glob('recording-*')), 'the next run records it from the start, and clears what was cut off', t)
+        while not list(work.glob('porchlight-recording-*/half')) and time.time() < end: time.sleep(.02)
+        need(list(work.glob('porchlight-recording-*/half')), 'what the maker keeps meanwhile lies in our folder'); os.killpg(p.pid, signal.SIGINT if how == 'stopped' else signal.SIGKILL); t = p.communicate()[0]
+        need((ours(), tree(roms)) == before and (how == 'closed' or p.returncode == 1 and 'Stopped.' in t and 'Traceback' not in t and not list(work.glob('porchlight-recording-*'))), how + ' half way: the card is as it was' + (', nothing is left behind' if how == 'stopped' else ''), t)
+    for p in work.glob('porchlight-recording-*'): os.utime(p, (1, 1))
+    c, t = run('y', 'k'); need(c == 0 and 'On the card.' in t and not list(work.glob('porchlight-recording-*')), 'the next run records it from the start, and clears what was cut off', t)
     # Renamed homebrew: its standing title goes along. Then its files are only ours to remove.
     if any('StarCatcher' in n for n in have): (roms / 'StarCatcher.nds').rename(roms / 'Catch a Star.nds'); run('n'); need(any('Catch a Star' in n for n in ours()) and not any('StarCatcher' in n for n in ours()), 'a preview follows its renamed program')
     need(set(roms_were.values()) <= set(tree(roms).values()), 'no game was changed')

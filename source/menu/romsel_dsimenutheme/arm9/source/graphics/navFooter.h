@@ -38,6 +38,7 @@ void navFooterAway();                 // nothing of a bar that was made for a pi
 #endif
 void navFooterVBlank();               // VBlank handler
 void navFooterRows(unsigned char *rows);   // its words as they stand, into the bar's 20 rows of 256 dots, for a page of the text layer
+void navFooterRowWaits(bool waits);   // the page of tiles goes to the booklet: until that lies on the lower screen, the row stays away from it, tiles, bar and names
 void navFooterAside(bool aside);      // a page of a manual lies where the bar is: it is neither shown nor worked out
 // While the list of games is being read again its count is 0 for a moment, and a
 // strip worked out then would drop the middle hint for a frame. The reader holds

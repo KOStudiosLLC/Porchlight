@@ -7,6 +7,7 @@
 #undef STRING
 #include "../../../romsel_dsimenutheme/arm9/source/pages/pageBox.cpp"
 #include <cstdlib>
+static bool rowWaits; void navFooterRowWaits(bool waits) { rowWaits = waits; }      // (graphics/navFooter.cpp: Home's row stays away until the booklet lies there)
 #include <deque>
 #define CHECK(c) do { if (!(c)) { printf("FAILED %s line %d: %s | %s | strip %d\n", test, __LINE__, #c, page().c_str(), named); exit(1); } } while (0)
 static const char *test = ""; static int named = 0; static std::string page();
@@ -63,7 +64,7 @@ int main() {
 	begin("called off before it stood", false, true); box.stands = false; rests(); key(TileDid::Back); box.stands = true; rests(); CHECK(box.view == Shut && at == 3);
 
 	begin("the start"); box.view = Hand; box.resume = true; rests(); CHECK(page() == "Manual[Take out] | >Game card[Resume] B:Put back"); CHECK(!key(TileDid::Press) && TilePages::out() == Start && named == None);
-	begin("the manual"); box.view = Hand; box.chosen = 0; at = 0; rests(); CHECK(page() == ">Manual[Read] | Game card[Take out] B:Put back"); CHECK(!key(TileDid::Press) && TilePages::out() == Read);
+	begin("the manual"); box.view = Hand; box.chosen = 0; at = 0; rests(); CHECK(page() == ">Manual[Read] | Game card[Take out] B:Put back"); CHECK(!rowWaits && !key(TileDid::Press) && TilePages::out() == Read && rowWaits);
 	begin("a manual that is still on its way into the hand"); box.view = Hand; box.chosen = 0; at = 0; box.busy = true; CHECK(key(TileDid::Press) && rests()); box.busy = false; CHECK(!rests() && TilePages::out() == Read);
 	begin("a manual without pages"); box.view = Hand; box.chosen = 0; at = 0; box.reads = false; rests(); CHECK(page() == ">Manual[] | Game card[Take out] B:Put back");
 

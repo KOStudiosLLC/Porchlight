@@ -65,8 +65,8 @@ static bool iniSum(u32 is[2]) {
 static const u32 size[HOP_KEPT_PIECES] = { HOP_LOADER_BYTES, 0x800, 0x3000, LOADER_RETURN_LOCATION - BLOWFISH_LOCATION };
 static const u32 to[HOP_KEPT_PIECES] = { 0, CHEAT_ENGINE_BUFFERED_LOCATION, CARDENGINEI_ARM9_BUFFERED_LOCATION, BLOWFISH_LOCATION };
 static u32 toOf(u32 i) { return i ? to[i] : (u32)loaderBin; }
-/* Before they are loaded: what lies between them is not a game's own either */
-void homeNoteClear(void) { for (u32 i = 1; hopPlace && i < HOP_KEPT_PIECES; ++i) toncset((void *)to[i], 0, size[i]); }
+/* Before they are loaded: what lies between them is not a game's own either, and the engines' variables lie behind their files: they count on zeros */
+void homeNoteClear(void) { for (u32 i = 1; i < HOP_KEPT_PIECES; ++i) toncset((void *)to[i], 0, size[i]); }
 static void pieces(void) {
 	for (u32 i = 0, at = 1; i < HOP_KEPT_PIECES; at += (size[i++] + 511) / 512) kept.piece[i] = { toOf(i), size[i], at, 0 };
 }

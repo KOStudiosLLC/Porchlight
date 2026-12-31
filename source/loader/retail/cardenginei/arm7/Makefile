@@ -152,7 +152,7 @@ $(OUTPUT_CMP).lz77: $(OUTPUT).bin
 
 $(OUTPUT).bin:	$(DEPSDIR)/$(TARGET).elf
 # What only changes the game's program once, as it is started again, is built small: this part is full to the last hundred bytes.
-patch_arm9.o patch_arm7.o save_patch_universal.o save_patch_v1.o save_patch_v2.o save_patch_v5.o hook_arm9.o hook_arm7.o: CFLAGS += -Os
+patch_arm9.o patch_arm7.o save_patch_universal.o save_patch_v1.o save_patch_v2.o save_patch_v5.o hook_arm9.o hook_arm7.o find_arm7.o find_arm9.o decompress.o inGameMenu.o find_common.o homeCatalogueIo.o clock.o: CFLAGS += -Os
 
 $(DEPSDIR)/$(TARGET).elf:	cardengine.ld $(OFILES)
 #	@echo linking $(notdir $@)

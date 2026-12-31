@@ -160,6 +160,7 @@ typedef struct HopFiles { uint32_t saveCluster, saveBytes, romCluster, romBytes,
     code,                                     /* the bootloader: the first sector of HOP_CODE_FILE, 0: nothing waits */
     go;                                       /* the bootloader: the game that is about to start waits in a place: it goes on there, in the visit before its first instruction (or the hidden one) */
     uint32_t since, keys;                              /* pictures played since its last own save write; HOP_KEY_* */
+    uint32_t held;                                     /* void (*)(uint32_t come): switches the console off if POWER is held (ce7 hopAsksOff) */
 } HopFiles;
 /* HOME AFTER THE GAME. A game that comes out of its place without its own start (`straight`) needs of Home only what the supervisor goes by: the header and
  * HomeGuestKeep, each in a block whose sum is right (home_guard.h). The bootloader sees to those, and where Home would be called lies "the game goes on". The

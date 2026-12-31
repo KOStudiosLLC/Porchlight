@@ -798,6 +798,8 @@ void themeTexturesLoad()
 	s_asks = false;
 	if (ms().theme == TWLSettings::EThemeDSi && !ms().macroMode) tex().loadPlainTop();
 	s_asks = asks;
+#else
+	if (ms().theme == TWLSettings::EThemeDSi && !ms().macroMode && ms().showBoxArt != 0) tex().loadPlainTop();   // out of the prepared theme: from its file it is a quarter of a second
 #endif
 }
 

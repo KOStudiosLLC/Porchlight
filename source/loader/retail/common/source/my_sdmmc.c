@@ -75,8 +75,21 @@ static void set_target(struct mmcdevice *ctx)
 	}
 }
 
+#if defined(HOME_HOP) && !defined(LOADERTYPE0) && !defined(KPR_PART)
+/* offLight: a held POWER switches the console off, its screens dark already (cardengine_arm7's homeGuestService.c; 0 in every other program). A card that has
+ * not answered for three quarters of a second then does not answer any more (a sound one may be busy for half of one): there is no second try, offNow never returns. */
+u16 offLight = 0;
+extern void offNow(void) __attribute__((weak));
+#define CARD_ENDS() do { if (offLight) offNow(); } while (0)
+#define CARD_HASTE(n) (offLight && (n) > CARD_PATIENCE / 4 ? CARD_PATIENCE / 4 : (n))
+#else
+#define CARD_ENDS()
+#define CARD_HASTE(n) (n)
+#endif
+
 static void sdmmc_send_command_bounded(struct mmcdevice *ctx, u32 cmd, u32 args, u32 pollBudget)
 {
+	pollBudget = CARD_HASTE(pollBudget);
 	const bool getSDRESP = (cmd << 15) >> 31;
 	u16 flags = (cmd << 15) >> 31;
 	const bool readdata = cmd & 0x20000;
@@ -90,7 +103,7 @@ static void sdmmc_send_command_bounded(struct mmcdevice *ctx, u32 cmd, u32 args,
 	ctx->error = 0;
 	u32 polls = pollBudget * 4;              /* so many looks without a block that moves: it stands still, and that is an error too (here a look is a quarter as long) */
     while (sdmmc_read16(REG_SDSTATUS1) & TMIO_STAT1_CMD_BUSY) {
-        if (--polls == 0) { ctx->error = 4 | CARD_STOOD; return; }
+        if (--polls == 0) { stood: CARD_ENDS(); ctx->error = 4 | CARD_STOOD; return; }
     }
 	polls = pollBudget;
 	sdmmc_write16(REG_SDIRMASK0,0);
@@ -115,7 +128,7 @@ static void sdmmc_send_command_bounded(struct mmcdevice *ctx, u32 cmd, u32 args,
 	u16 status0 = 0;
 	while(1)
 	{
-        if (--polls == 0) { ctx->error = 4 | CARD_STOOD; return; }
+        if (--polls == 0) goto stood;
 		volatile u16 status1 = sdmmc_read16(REG_SDSTATUS1);
 #ifdef DATA32_SUPPORT
 		volatile u16 ctl32 = sdmmc_read16(REG_SDDATACTL32);
@@ -410,6 +423,7 @@ static bool sdmmc_check_command_ndma(struct mmcdevice *ctx, u32 cmd)
 	else if((status1 & TMIO_STAT1_CMD_BUSY) || (sdmmc_read16(REG_SDSTATUS0) & flags) != flags)
 	{
 		if(--ndmaPolls) return false;       // (counted only while it is not done: a game may look at it long after it was)
+		CARD_ENDS();
 		ctx->error |= 4 | CARD_STOOD;
 	}
 
@@ -525,7 +539,7 @@ int home_sdmmc_lost(void) {
 /* One sector of Home's records, read (0x33C12) or written (0x52C19); if that breaks off, once more. */
 int home_sdmmc_record(u32 cmd, u32 sector, u8 *data) {
     for (int tries = 2; tries; tries--) {
-        if (home_sdmmc_ready()) {
+        if (home_sdmmc_wait()) {             // (as patient as every other question here: one refused in the middle of Home's settings showed the whole visit in another theme)
             sdmmc_write16(REG_SDSTOP, 0x100);
 #ifdef DATA32_SUPPORT
             sdmmc_write16(REG_SDBLKCOUNT32, 1);

@@ -2878,11 +2878,7 @@ void graphicsInit() {
 
 	// Where box art stands on the stage, the menu comes up with the empty stage too: the photo, or its "No photo.", stood
 	// there for a second until the first preview came.
-#ifndef HOME_GUEST
 	const bool stage = ms().theme == TWLSettings::EThemeDSi && ms().showBoxArt != 0;
-#else
-	const bool stage = false;
-#endif
 	if (!ms().macroMode) {
 		tex().drawTopBg(stage);
 	}
@@ -2898,7 +2894,11 @@ void graphicsInit() {
 
 	// printf("drawn bgload");
 	// while (1) {}
-	if (!ms().macroMode && ms().showPhoto && tc().renderPhoto()) {
+	if (!ms().macroMode && ms().showPhoto && tc().renderPhoto()
+#ifdef HOME_GUEST
+	    && !stage                                  // nobody ever sees it there (objectPhotoHidden), and a pause stood a quarter of a second for it
+#endif
+	) {
 		srand(time(NULL));
 		loadPhotoList(stage);
 	}

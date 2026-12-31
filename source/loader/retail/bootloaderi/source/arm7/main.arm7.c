@@ -1746,8 +1746,14 @@ static void launchPower(bool on) {
 	REG_IME = 1;
 }
 
+// POWER was held during the start: off, before anything has come out of a game's place. Only where nothing is being written to the card.
+static void launchOff(void) {
+	while (launchHeld) writePowerManagement(PM_CONTROL_REG, PM_SYSTEM_PWR);
+}
+
 static void homeLaunchPower(bool installed) {
 	launchPower(false);
+	launchOff();
 	if (installed) return;
 	if (!homeLaunchPowerIrqTitle) i2cWriteRegister(I2C_PM, I2CREGPM_MMCPWR, 0);
 	const u8 cause = i2cReadRegister(I2C_PM, I2CREGPM_PWRIF);	// also clears it, as the stock launch does
@@ -2076,6 +2082,7 @@ int arm7_main(void) {
 #if defined(HOME_GUEST) && defined(HOME_RESIDENT_PROOF)
 	arm9_wanted = homeWanted != 0; // before its first picture
 	launchHeld = homeHeldOff != 0;
+	launchOff();
 #endif
 
 	// Get ARM7 to clear RAM

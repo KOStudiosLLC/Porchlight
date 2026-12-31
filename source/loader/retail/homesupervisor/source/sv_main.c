@@ -37,7 +37,8 @@ extern void hopAhead(bool hidden, bool early, const HsvCe9Link *ce9), hopStill(v
 extern bool hopLater(void);
 static bool hopLeft;                           /* this visit's game lies in its place, its chips are taken, and its Switch follows */
 extern uint32_t hopLook(void);
-extern bool hopGoes(void);
+extern bool hopGoes(void), hopKeep(void);
+#define HOP_OFF (((volatile HsvLink *)UNCACHED(HSV_LINK_BASE))->a7p.powerOff)      /* POWER is held: the game to its place, then off (ce7, homeGuestService.c) */
 #define HOP_T , target("thumb")                /* once a visit and in no hurry: two thirds of the room */
 #define HOP_SMALL __attribute__((noinline, optimize("Os"), target("thumb")))
 #else
@@ -3151,7 +3152,7 @@ static void hwPhotoPieces(volatile HsvPresentState *ps, uint32_t dst, uint32_t r
         hwPoll(ps);
     }
 }
-/* the plain colour: the kept guest's own, or the guest's as it says for a new start (hwKeptSum can still change which) */
+/* the plain colour: the kept guest's own, or for a new start the theme's as the menu told the loader, or the image's, which knows no theme (hwKeptSum can still change which) */
 static uint16_t hwPlain(const HsvState *S)
 {
 #ifdef HSV_KEPT
@@ -3159,7 +3160,8 @@ static uint16_t hwPlain(const HsvState *S)
     if (own) return own & 0x7FFFu;
 #endif
     const HomeGuestHeader *g = (const HomeGuestHeader *)HGA_GUEST_BASE;
-    return S->keptGo ? (uint16_t)((const HomeGuestAside *)S->asideCopy)->plain : (uint16_t)((const HomeGuestKeep *)(HGA_GUEST_BASE + g->keep))->plain;
+    const uint16_t said = hsvInstall()->plain;
+    return S->keptGo ? (uint16_t)((const HomeGuestAside *)S->asideCopy)->plain : said ? said & 0x7FFFu : (uint16_t)((const HomeGuestKeep *)(HGA_GUEST_BASE + g->keep))->plain;
 }
 /* Engine e shows the colour alone (or nothing of its tables): sprite table and palettes change places with what is aside. The colour, entry 0, is on
  * the screen while they do: it comes in as itself, and the game's own backdrop goes into what is aside. */
@@ -4106,6 +4108,11 @@ HW_ONCE uint32_t hsvHwForce(void)        /* (once a refresh; nothing in it is in
     const volatile uint16_t *frames = (const volatile uint16_t *)(HSV_LINK_BASE + offsetof(HsvLink, a7p) + offsetof(HsvA7Private, statusFrames));
     hsvDcInvalidateLine((void *)frames);
     const uint32_t f = *frames;
+#if HOME_HOP
+    const volatile uint32_t *off = &((const volatile HsvLink *)HSV_LINK_BASE)->a7p.powerOff;      /* (not HOP_OFF: under the guest's map that address is nobody's) */
+    hsvDcInvalidateLine((void *)off);
+    if (*off) { ps->hwForced = 1; ps->hwForce = 0; return 1; }
+#endif
     if (ps->hwForce & 4u) {                                    /* 2.7, the hidden visit: a tap is noted for afterwards, only time ends it */
         const volatile HsvLink *L = (const volatile HsvLink *)HSV_LINK_BASE;
         hsvDcInvalidateLine((void *)&L->keys);
@@ -4800,7 +4807,7 @@ again:
 #if HOME_HOP
     /* The game that was started comes out of its place: Home gets ready meanwhile, as before any game, and stays over the hop. Not under two finished
      * pictures (0still.bin): the second one lies where Home draws. */
-    else if (S->stands & STILL_TWO) S->exitCode = HGA_EXIT_RESUME;
+    else if ((S->stands & STILL_TWO) || HOP_OFF) S->exitCode = HGA_EXIT_RESUME;
 #endif
     else {
         const uint32_t pen = g->pen7;                          /* its reader of the pen: from here until it is back */
@@ -4813,6 +4820,8 @@ again:
 #endif
     ps->hwForce = 0;
 #if HOME_HOP
+    /* POWER is held. Once another game has been chosen the change goes on, for the running one is on its way to the card: the hop switches off (ce7 hopAsksOff). */
+    const bool ends = HOP_OFF != 0 && !hopGoes(), waits = ends && !S->hidden && !hopComes() && !closedGame && S->sessionMutex && S->saveAge >= 60u && hopKeep();
     hopStill();
 #endif
 #if HOME_HARDWARE
@@ -5030,7 +5039,10 @@ again:
     if (closed) endClosed(&plan);
 #endif
 #if HOME_HOP
-    if (hopHere(S, ce9, plan.code)) { plan.code = HGA_EXIT_RESUME; plan.refuse = 0; S->exitCode = HGA_EXIT_RESUME; }
+    /* A held POWER: no other game comes any more. (came: all of this is there again when this one comes back.) */
+    const bool came = (waits || !ends) && hopHere(S, ce9, waits ? HGA_EXIT_SWITCH : plan.code);
+    if (ends && !came) { HOP_OFF = 2; setPhase9(HSV_A9_KEPT); for (;;) {} }           /* the second processor switches the console off */
+    if (came) { plan.code = HGA_EXIT_RESUME; plan.refuse = 0; S->exitCode = HGA_EXIT_RESUME; }
 #endif
     switch (plan.code) {
         case HGA_EXIT_RESUME: break;

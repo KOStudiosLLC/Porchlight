@@ -3,6 +3,7 @@
 #include "pageGame.h"
 #include "pageWords.h"
 #include "../language.h"
+#include "../graphics/navFooter.h"
 #include "common/homeGuestFixed.h"
 #include <cstdio>
 #include <new>
@@ -65,6 +66,7 @@ struct Page final : TileSheet {
 		const GamePage::Left where = to[what[i]];
 		went = where;
 		if (where != GamePage::Play) if (auto page = GamePage::deeper(where)) return TileGo::open(std::move(page));
+		if (where == GamePage::Manual) navFooterRowWaits(true);
 		return TileGo::leave(where, where == GamePage::Play);
 	}
 #ifdef TILE_COUNTS

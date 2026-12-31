@@ -52,6 +52,18 @@ void hopAhead(bool hidden, bool early, const HsvCe9Link *ce9)
 }
 /* Home has ended: nothing more of it is written, whatever comes next; unless the choice is made. (Made and taken back: not before all of the game is there again. Home waits for that too.) */
 void hopStill(void) { if (ours && !BOX->going && !hopComes()) { while (BOX->done) {} BOX->op = HOP_OP_NONE; } }
+/* POWER is held (ce7): the running game is to wait, as Home asks for it before another one starts. false: it can not. */
+bool hopKeep(void)
+{
+    volatile HomeGuestSd *sd = (volatile HomeGuestSd *)UNC(HSV_RES_SD);
+    if (!ours) return false;
+    while (sd->req.seq != sd->rep.seq) {}
+    sd->req.op = HGA_SD_HOP_KEEP; sd->req.sector = 0; sd->req.buffer = 0;
+    const uint32_t seq = sd->req.seq + 1u;
+    sd->req.seq = seq;
+    while (sd->rep.seq != seq) {}
+    return sd->rep.status == HGA_SD_OK && !sd->rep.sectors;
+}
 /* Has the game told the 3D chip half of something? Then nothing could be asked of the chip nor given to it, and the game can not wait. Two such moments:
  * - A polygon lacks corners. On a console the chip calls itself busy as long as they are missing (Test 3, 26 Dec 2026). It does so too while a picture change waits for
  *   the blank, and a game that asks for one in its own blank handler is always met like that: so stand until the blank has come, and 48 rows for what was

@@ -557,6 +557,7 @@ void homeGuestInstall(void) {
 #ifdef HOME_KEEPER
 	extern u32 homePlain;
 	in->homePages = homePlain & HOME_PLAIN_PAGES ? HGA_BOOT_PAGES | HGA_BOOT_NAMES : 0;
+	in->plain = homePlain;
 #endif
 	for (int i = 0; i < 0x100; i++) in->dsiSettings[i] = capturedSettings[i];
 	in->magic = HSV_INSTALL_MAGIC;

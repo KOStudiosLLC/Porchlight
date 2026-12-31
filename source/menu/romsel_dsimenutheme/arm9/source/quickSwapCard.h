@@ -344,7 +344,7 @@ QS_STAYS void sendPrint() {
     memset(print, 0, HOP_SMALL_SECTORS * 512);          // without a picture it has its time at least
     u32 beside[3] = {0, u32(hgKeepRows), 0};            // (the two whole ones are written from where they lie)
     if (photo && have(g.small, SmallDots)) {
-        if (!g.has || (!g.lower && !Tone::tells(g.small, SmallW, SmallH))) smallOwn();
+        smallOwn();                                     // anew: a Home that was kept still has the one of the pause before
         const bool low = lowerAt == int(HGA_LOWER_DONE); if (low) { beside[2] = hgLowerRows; armDCacheFlush(reinterpret_cast<void *>(hgLowerRows), WholeDots * 2); }
         armDCacheFlush(hgKeepRows, WholeDots * 2);
         beside[0] = 1 | low << 1 | (hgBoot()->displayFlags & HGA_DISP_ENGINE_A_TOP ? 4 : 0) | (g.lower ? 16 : Tone::tells(g.small, SmallW, SmallH) ? 0 : 8);      // (the picture is always the upper screen's)

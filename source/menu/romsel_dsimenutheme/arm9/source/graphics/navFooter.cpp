@@ -480,6 +480,10 @@ static bool withRow = false;
 void navFooterWithRow() { withRow = true; navFooterService(); withRow = false; }
 static volatile bool aside = false;
 void navFooterAside(bool on) { aside = on; }
+void navFooterRowWaits(bool waits) {
+    extern bool displayGameIcons; extern void navSheetUnderAside(bool);
+    displayGameIcons = !waits; aside = waits; navSheetUnderAside(waits);
+}
 void navFooterRows(u8 *rows) {
     if (!ready || !visible || aside) return;
     for (int k = 0; k < Sprites; ++k) {

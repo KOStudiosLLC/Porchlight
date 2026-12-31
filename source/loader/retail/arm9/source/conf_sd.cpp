@@ -321,6 +321,7 @@ extern bool extension(const std::string& filename, const char* ext);
 extern bool loadPreLoadSettings(configuration* conf, const char* pckPath, const char* romTid, const u16 headerCRC);
 extern void loadAsyncLoadSettings(configuration* conf, const char* romTid, const u16 headerCRC);
 extern void loadApFix(configuration* conf, const char* bootstrapPath, const char* romTid, const u16 headerCRC);
+extern bool apFixInOverlays(const configuration* conf);
 // extern void loadApFixPostCardRead(configuration* conf, const char* bootstrapPath, const char* romTid, const u16 headerCRC);
 extern void loadMobiclipOffsets(configuration* conf, const char* bootstrapPath, const char* romTid, const u8 romVersion, const u16 headerCRC);
 extern void loadDSi2DSSavePatch(configuration* conf, const char* bootstrapPath, const char* romTid, const u8 romVersion, const u16 headerCRC);
@@ -606,7 +607,7 @@ static void createApFixOverlayBin(configuration* conf, const char* romTid) {
 		apFixOverlaysPath.append("/_nds/nds-bootstrap/apFixOverlays.bin");
 #ifdef HOME_HOP
 		if (hopPlace) {
-			if (!conf->apPatchSize && strncmp(romTid, "ASM", 3) != 0) {	// nobody writes any (main.arm7.c overlayPatch)
+			if (!apFixInOverlays(conf) && strncmp(romTid, "ASM", 3) != 0) {	// nobody writes any (main.arm7.c overlayPatch)
 				apFixOverlaysPath.clear();
 				return;
 			}
@@ -1733,8 +1734,8 @@ int loadFromSD(configuration* conf, const char *bootstrapPath, const char *iniPa
 				fclose(ndsFile);
 				return HOME_START_KEPT;	// all of it is in place, as at this game's first start
 			}
-			homeNoteClear();
 		}
+		if (dsiFeatures() && !conf->b4dsMode) homeNoteClear();	// (these places are DSi memory)
 		// The menu's boot helper left the lowest 2.5 MB and two in the middle as they were, for a game that waits comes over them (its boot.c, LEFT_MARK). It is not that start after all.
 		if (memoryLeft) {
 			toncset((void*)0x02004000, 0, 0x02280000 - 0x02004000);

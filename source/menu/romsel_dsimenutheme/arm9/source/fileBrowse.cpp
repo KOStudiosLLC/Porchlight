@@ -8985,7 +8985,7 @@ std::string browseForFile(const std::vector<std::string_view> extensionList) {
             navHeldVertical(!nextRecent);
             if (!unseen && otherRowElsewhere(dirContents[scrn], nextRecent)) navHeldGoes();      // the card or the folder goes with the press, not when the other row has been read
 #endif
-			if (!unseen) navTransitionBegin(true, nextRecent ? -1 : 1);
+			if (unseen) navTransitionKeep(!nextRecent); else navTransitionBegin(true, nextRecent ? -1 : 1);      // (its picture has the icons of the row on screen, and the next row's go over them)
 			before();
 			if (nextRecent) {
 				navTraceHud(1, 0x4001);

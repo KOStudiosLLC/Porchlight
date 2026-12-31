@@ -141,7 +141,7 @@ bool homePlaceAsks(const char *game, const char *save, const unsigned software[2
 		const HopHead *h = &head[k];
 		const bool its = (same >> k & 1u) && !(other >> k & 1u), from = h->root[0] == root[0] && h->root[1] == root[1];
 		if (h->state != HOP_WAITS) continue;
-		if (its && !h->refused && h->tries >= 3) head[k].refused = HOP_NO_CARD;      /* so often it was to go on and never came to it */
+		if (its && !h->refused && h->tries >= 9) head[k].refused = HOP_NO_CARD;      /* so often it was to go on and never came to it. (Not after three: POWER held in such a start counts as well, and a game must not be lost by that. Who gives it up sooner closes it in Home) */
 		if (h->refused ? its || from : its && software && (h->software[0] != software[0] || h->software[1] != software[1])) refused = k;
 		if (runs < 0 && from && (last < 0 || h->turn > head[last].turn)) last = k;
 	}

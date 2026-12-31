@@ -1017,7 +1017,7 @@ static bool sdBufferOk(volatile HsvLink* L, u32 buf, u32 bytes) {
 extern int home_sdmmc_record(u32 cmd, u32 sector, u8 *data);
 #define home_sdmmc_read_record(sector, data)  home_sdmmc_record(0x33C12, sector, data)
 #define home_sdmmc_write_record(sector, data) home_sdmmc_record(0x52C19, sector, (u8*)(data))
-extern int home_sdmmc_ready(void);
+extern int home_sdmmc_ready(void), home_sdmmc_wait(void);
 extern void home_sdmmc_stop(void);
 static int settingsRead(void *ctx, uint32_t sector, uint8_t *data) {
     (void)ctx; return home_sdmmc_read_record(sector, data);
@@ -1025,8 +1025,15 @@ static int settingsRead(void *ctx, uint32_t sector, uint8_t *data) {
 static int settingsWrite(void *ctx, uint32_t sector, const uint8_t *data) {
     (void)ctx; return home_sdmmc_write_record(sector, data);
 }
-/* (asked twice: an answer may be broken too, and an uncertain card costs Home every later read) */
-static int settingsReady(void *ctx) { (void)ctx; return home_sdmmc_ready() || (home_sdmmc_stop(), home_sdmmc_ready()); }
+/* (asked twice: an answer may be broken too. And then half a second long: one that has just been written to may take longer than the 5 ms that two
+ * questions last, and Home, refused here, writes no more in this visit and is not kept) */
+static int settingsReady(void *ctx) { (void)ctx; return home_sdmmc_ready() || (home_sdmmc_stop(), home_sdmmc_wait()); }
+/* Nobody enters the ordinary, unbounded SD reader while a timed-out settings command may still be active. The bounded driver is asked first, and a
+ * card that is ready is certain again (else one slow moment cost Home every picture, letter and sound of the visit). */
+static inline bool cardUncertain(void) {
+    HgsRecordWork *const work = (HgsRecordWork *)HSV_SETTINGS_WORK_ADDR;
+    return work->uncertain && (work->uncertain = !home_sdmmc_ready());
+}
 static CALM u32 settingsServe(u32 op, u32 index, u32 count, u32 buffer) {
     const HsvSettingsMap *map = (const HsvSettingsMap *)HSV_SETTINGS_MAP_ADDR;
     HgsRecordWork *work = (HgsRecordWork *)HSV_SETTINGS_WORK_ADDR;
@@ -1226,10 +1233,7 @@ static CALM void sdServe(volatile HsvLink* L) {
 	} else if (!sdBufferOk(L, buf, count << 9)) {
 		status = HGA_SD_BAD_BUFFER;
 		P->sdRefused++;
-	} else if (((HgsRecordWork *)HSV_SETTINGS_WORK_ADDR)->uncertain) {
-        // Do not enter the ordinary unbounded SD reader while a timed-out
-        // settings command may still be active. Explicit record retry probes
-        // readiness through the bounded driver and can clear this latch.
+	} else if (cardUncertain()) {
         status = HGS_SD_UNCERTAIN;
     } else if (!my_sdio_ReadSectors(sector, count, (u8*)buf)) {
 		status = HGA_SD_IO_ERROR;
@@ -1262,9 +1266,12 @@ static void romServe(volatile HsvLink* L) {
 	}
 	const u32 dst = q->dst, src = q->src, lw = q->len, len = lw & 0x7FFFFFFF;
 	u32 status;
-	if (((HgsRecordWork *)HSV_SETTINGS_WORK_ADDR)->uncertain && !home_sdmmc_ready()) {
+#ifndef KPR_PART
+	if (cardUncertain()) {
         status = HSV_ROM_IO_ERROR;
-    } else if ((dst & 31) || ((src | len) & 511) || len == 0 || len > 0x8000 || dst < 0x02000000 || dst > 0x03000000 - len) {
+    } else
+#endif
+	if ((dst & 31) || ((src | len) & 511) || len == 0 || len > 0x8000 || dst < 0x02000000 || dst > 0x03000000 - len) {
 		status = HSV_ROM_REFUSED;
 	} else {
 #ifdef KPR_PART
@@ -1359,6 +1366,32 @@ static bool hgsPmWrite(u8 reg, u8 value) { return hgsPm(reg, value) == 0; }
 #else
 #define ONE_ADDRESS(p) (void)0
 #endif
+#if HOP_AGAIN
+/* POWER held: the running game goes to its place on the card first, as when another one is started from Home (home_hop.h), in a visit that nobody sees:
+ * the lights go out at once. Then the console switches itself off; if the game can not wait it does so all the same, as it always did.
+ * The chip reports a hold after one second and cuts the power by itself after five.
+ * P->powerOff: 1: the supervisor is to end what it is at; 2: it has. offLight: 0: nobody holds; else the lights and the amplifier as they were, or OFF_BUSY:
+ * that bus was in use, they stay on. Both go to the card with the game and are over when it comes back (hopAsksOff). */
+#define OFF_ENTER 90u              /* pictures: the game does not let Home in: no longer than this */
+#define OFF_LAST  240u             /* the chip's own end */
+#define OFF_BUSY  0x200u
+extern u16 offLight;                /* my_sdmmc.c: a card that does not answer ends it too */
+static u16 offPictures;
+__attribute__((noreturn, noinline)) void offNow(void) { for (;;) { homeGuestPowerOff(); swiDelay(64); } }
+static CALM void offBegins(volatile HsvA7Private* P) {
+	if (offLight) return;                      /* (said twice) */
+	P->powerOff = 1;
+	offPictures = 0;
+	offLight = OFF_BUSY;
+	const u16 bus = REG_SPICNT;
+	if (bus & 0x0880u) return;
+	const u32 was = writePowerManagement(0x80, 0) & 0xFFu;
+	offLight = (u16)(0x100u | was);
+	writePowerManagement(0, was & ~0x3Du);
+	REG_SPICNT = bus;
+}
+static CALM void offCounts(u32 most) { if (offLight && ++offPictures > most) offNow(); }      /* (in a game the button is heard only where this counts too: homeGuestPowerFrame) */
+#endif
 bool homeGuestPowerInterrupt(unsigned cause) {
 	volatile HsvLink* L = (volatile HsvLink*)HSV_LINK_BASE;
 	volatile HsvA7Private* P = &L->a7p;
@@ -1374,12 +1407,19 @@ bool homeGuestPowerInterrupt(unsigned cause) {
 #endif
 	if (cause == 0xFFu) return true; /* failed I2C read, not a hold */
 	const unsigned action = hgaPowerAction(cause);
+#if HOP_AGAIN
+	if (offLight) return true;                 /* (what it says on the release is nobody's) */
+#endif
 	if (action == 2u) {
 #ifdef KPR_PART
 		extern bool homeGuestPowerLater(void);
 		if (homeGuestPowerLater()) { P->powerPending = 1; return true; }    /* a visit first: a save is to go to the card (home_brewsave.h) */
-#endif
+#elif HOP_AGAIN
+		if (P->powerAllowed) { offBegins(P); P->powerPending = 1; return true; }
+		offNow();
+#else
 		for (;;) { homeGuestPowerOff(); swiDelay(64); }
+#endif
 	}
 #ifndef KPR_PART
 	if (action == 1u && P->powerAllowed) { /* also right after a visit: a press is a press */
@@ -1413,6 +1453,9 @@ void homeGuestPowerFrame(bool sessionOk, bool lidOpen, bool menuPossible) {
 	volatile HsvA7Private* P = &L->a7p;
 	ONE_ADDRESS(P);
 	if (L->a7.magic != HSV_LINK_MAGIC) return;
+#if HOP_AGAIN
+	offCounts(OFF_ENTER);
+#endif
 	P->powerAllowed = sessionOk && lidOpen && menuPossible;
 	if (!P->powerAllowed) P->powerPending = 0;
 	{
@@ -1501,6 +1544,9 @@ static CALM void statusServe(volatile HsvLink* L, bool first) {
 			return;
 		}
 		P->statusFrames = P->statusFrames + 1; /* the line wrapped: a new frame */
+#if HOP_AGAIN
+		offCounts(OFF_LAST);
+#endif
 	}
 	const u16 f = P->statusFrames;
 	u32 second = f; /* f % 60, without the library's division: this has to fit into the hold (keeper7.ld) */
@@ -1609,6 +1655,10 @@ static CALM void powerServe(volatile HsvLink* L) {
 	}
 #endif
 	if (action == 2u) {
+#if HOP_AGAIN
+		offBegins(P);                              /* the supervisor ends Home for it (sv_main.c hsvHwForce); a hop asks (hopAsksOff); a game that comes back is paused once more (serve) */
+		return;
+#endif
 		P->powerOff = 1;
 		/* No further card request or game resume after a hold. */
 		for (;;) { homeGuestPowerOff(); swiDelay(64); }
@@ -1623,6 +1673,26 @@ static CALM void powerServe(volatile HsvLink* L) {
 	(void)L;
 #endif
 }
+
+#if HOP_AGAIN && !defined(B4DS) && !defined(KPR_PART)
+/* The hop asks: is POWER held? Then it is off here. come 0: the game that was left is whole on the card, or the card does not answer. 1: the other one's memory
+ * is here, but it still waits in its place: the last moment at which nothing is lost. What its own hold left in it is over (this program's part lies in
+ * the buffer yet). */
+static CALM void hopAsksOff(u32 come) {
+	volatile HsvLink* L = (volatile HsvLink*)HSV_LINK_BASE;
+	volatile HsvA7Private* P = &L->a7p;
+	if (come) {
+		u16* its = (u16*)((u32)&offLight - HOP_A7_FROM + HOP_A7_AT);
+		if (*its & 0x100u) ((HopRecord*)HOP_REC_AT)->power[0] = *its & 0xFFu;
+		*its = 0;
+		P->powerOff = 0;
+	}
+	P->powerPollFrame = 0xFFFFFFFFu;
+	powerServe(L);
+	if (offLight || (!P->powerArmed && (P->powerGameMode & HSV_LAUNCH_HELD))) offNow();
+}
+static CALM void hopAnew(void) { extern void rebootConsole(void); hopAsksOff(0); rebootConsole(); }      /* what it calls when it can not go on */
+#endif
 
 /* ARM9 waits for the Home exit key to be released before GO. Keep its
  * seqlock sample live during EXITING, after normal SD/ROM serving stops. */
@@ -1738,16 +1808,26 @@ static void serve(volatile HsvLink* L, bool storageLocked) {
 #if HOME_HOP
 	{ volatile HopDriver *d = (volatile HopDriver *)(HSV_LINK_BASE + HOP_DRIVER_AT); d->read = (void *)my_sdmmc_sdcard_readsectors; d->write = (void *)my_sdmmc_sdcard_writesectors; d->device = &handleSD; d->magic = HOP_DRIVER_MAGIC;
 	  volatile HopFiles *f = (volatile HopFiles *)(HSV_LINK_BASE + HOP_FILES_AT); f->saveCluster = saveCluster; f->saveBytes = saveSize; f->romCluster = (valueBits & (BIT(26) | BIT(27))) ? 0 : fileCluster; /* BIT(27): its save lies on its own card in the slot, where nobody can say whether it is still the same. BIT(26): it runs from its own card in the slot, and that can be pulled: it never waits */ f->romBytes = *(vu32*)0x027FFE80;
+#if HOP_AGAIN && !defined(B4DS) && !defined(KPR_PART)
+	  f->anew = (u32)hopAnew; f->held = (u32)hopAsksOff;
+#else
 	  extern void rebootConsole(void); f->anew = (u32)rebootConsole;
+#endif
 	  extern u32 patchOffsetCacheFileCluster; f->own = (u32)&patchOffsetCacheFileCluster; f->header = valueBits & BIT(13) ? (u32)NDS_HEADER_SDK5 : (u32)NDS_HEADER; f->power = (u32)writePowerManagement;
 	  extern u32 hopSdBudget; f->budget = (u32)&hopSdBudget;
 	  extern u32 hopPlayed, hopSavedAt, hopKeys; f->since = hopPlayed - hopSavedAt; f->keys = hopKeys; }
 #endif
 	P->powerPollFrame = 0xFFFFFFFFu;
+#if !HOP_AGAIN
 	P->powerOff = 0;
+#endif
 	P->sdWrites = P->sdWriteSectors = P->sdProtected = P->sdSyncs = P->sdWroteAny = 0;
 #if !defined(B4DS) && !defined(KPR_PART)
-	const int light = P->pmMode & HSV_PM_ASKED ? lights(-1) : -1;   /* (nobody is to see the hidden visit) */
+#if HOP_AGAIN
+	const int light = !offLight && (P->pmMode & HSV_PM_ASKED) ? lights(-1) : -1;   /* (nobody is to see the hidden visit, nor the one of a hold) */
+#else
+	const int light = P->pmMode & HSV_PM_ASKED ? lights(-1) : -1;
+#endif
 #endif
 	P->pmMode = 0;
 #ifndef B4DS
@@ -1881,6 +1961,9 @@ static void serve(volatile HsvLink* L, bool storageLocked) {
 		 * for each of them (Home drew up to a sixth slower for it). A key or a request waits 0.12 ms at most. The tap and the way back keep the short one */
 		swiDelay(L->lent.count ? 1024 : 64);
 	}
+#if HOP_AGAIN
+	if (P->powerOff == 2u || (P->powerOff && L->a9.phase == HSV_A9_END)) offNow();      /* the game is in its place, or can not wait; or it is over */
+#endif
 	if (routed) routeBack(route,&rt,&retries);
 	if (L->a9.phase == HSV_A9_END) {
 #ifdef KPR_PART
@@ -1938,6 +2021,9 @@ static void serve(volatile HsvLink* L, bool storageLocked) {
 		((u32*)&handleSD)[i] = P->sdDevice[i];
 	}
 #if !defined(B4DS) && !defined(KPR_PART)
+#if HOP_AGAIN
+	if (!P->powerOff)                          /* (else held on the way back into the game: below) */
+#endif
 	if (light >= 0) lights(light);
 #endif
 #ifndef B4DS
@@ -1945,8 +2031,12 @@ static void serve(volatile HsvLink* L, bool storageLocked) {
 		/* Never restart the game with a different PM reset policy. */
 		if (!hgsPmWrite(0x12, (u8)P->pmMode) ||
 		    hgsPmRead(0x12) != (u8)P->pmMode) {
+#if HOP_AGAIN
+			offNow();
+#else
 			P->powerOff = 1;
 			for (;;) { homeGuestPowerOff(); swiDelay(64); }
+#endif
 		}
 	}
 #endif
@@ -1975,6 +2065,7 @@ static void serve(volatile HsvLink* L, bool storageLocked) {
 	const u32 hidden = L->a9.pad[2] & 3u; /* a tap during the hidden visit is answered now that it is over (3: asked for) */
 	P->powerPending = hidden && ((hidden & 1) || L->keys.powerTaps);
 #if HOP_AGAIN
+	if (P->powerOff) P->powerPending = 1;      /* POWER held on the way back into the game: paused once more, and nobody sees it */
 	const u32 said = L->a9.pad[2];
 	const u32 taps = (u16)L->keys.powerTaps, age = (u16)(P->statusFrames - (u16)L->a7x.powerFrame);   /* (of the tap that ended it) */
 	const bool more = taps != said >> 16;

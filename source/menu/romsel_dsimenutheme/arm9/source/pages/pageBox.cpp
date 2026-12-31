@@ -3,6 +3,7 @@
 #include "pageBox.h"
 #include "pageWords.h"
 #include "../language.h"
+#include "../graphics/navFooter.h"
 #include <nds.h>
 #include <new>
 #include <utility>
@@ -49,7 +50,7 @@ struct Sheet final : TileSheet {
 		if (covers && now.view == Shut && !now.busy) { covers = false; if (now.cover) if (auto page = cover()) { strip(None); return TileGo::open(std::move(page)); } }
 		return {};
 	}
-	TileGo read() { strip(None); return TileGo::leave(Read); }
+	TileGo read() { strip(None); navFooterRowWaits(true); return TileGo::leave(Read); }
 	bool turn(int i, int by) override {              // they lie side by side in the box
 		if (now.view != Open || lines() != 2 || i == (by > 0)) return false;
 		TilePage::go(by > 0); return true;

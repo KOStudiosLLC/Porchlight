@@ -7,6 +7,7 @@
 #undef STRING
 #include "../../../romsel_dsimenutheme/arm9/source/pages/pageGame.cpp"
 #include <cstdlib>
+static bool rowWaits; void navFooterRowWaits(bool waits) { rowWaits = waits; }      // (graphics/navFooter.cpp: Home's row stays away until the booklet lies there)
 #include <deque>
 #include <set>
 #define CHECK(c) do { if (!(c)) { printf("FAILED %s line %d: %s | %s\n", test, __LINE__, #c, page().c_str()); exit(1); } } while (0)
@@ -61,7 +62,7 @@ int main() {
 
 	begin("a manual where no box can come"); game.manual = true; open(); CHECK(page() == "Mario Kart DS/Nintendo | Play[Play] | Manual[Open]");
 	begin("deeper"); game.cheats = 1; game.manual = game.options = true; has = 1 << GamePage::Cheats; open(); CHECK(key(TileDid::Press, 1) && page() == "deeper/#"); game.cheats = 0; CHECK(key(TileDid::Back) && at == 1 && page().find("Cheats[Open]") != std::string::npos);
-	CHECK(!key(TileDid::Press, 2) && TilePages::out() == GamePage::Manual && TilePages::outLine() == 2); open(); CHECK(!key(TileDid::Press, 3) && TilePages::out() == GamePage::Options);
+	CHECK(!rowWaits && !key(TileDid::Press, 2) && TilePages::out() == GamePage::Manual && TilePages::outLine() == 2 && rowWaits); open(); CHECK(!key(TileDid::Press, 3) && TilePages::out() == GamePage::Options);
 	begin("the box, and back"); game.box = true; has = 1 << GamePage::Box; open(); CHECK(page() == "Mario Kart DS/Nintendo | Play[Play] | Box[Open]" && key(TileDid::Press, 1) && page() == "deeper/#" && key(TileDid::Back) && at == 1 && reads == 1);
 	has = 0; CHECK(!key(TileDid::Press, 1) && TilePages::out() == GamePage::Box);
 	begin("back asks the card for nothing it knows"); game.slot = 0; game.cheats = 1; game.options = true; has = 1 << GamePage::Cheats | 1 << GamePage::Options; open(); CHECK(reads == 1 && asks == 1);

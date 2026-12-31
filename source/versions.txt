@@ -1,3 +1,10 @@
+# 0.3-beta3 2026-12-30
+Porchlight 0.3 beta 3 by KO Studios
+Hold POWER to turn the DSi off, and the game you're playing is still there when you come back.
+Home no longer comes up without photos, box art or sound when the SD card is slow for a moment.
+A paused game shows the moment you paused it at.
+When you move up or down, the next row has the right icons at once.
+Some games start faster the first time.
 # 0.3-beta2 2026-12-30
 Porchlight 0.3 beta 2 by KO Studios
 Setup can add previews with sound and manuals to your games. It makes them on your computer from your own games, PDFs or photos.

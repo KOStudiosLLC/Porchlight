@@ -1644,7 +1644,7 @@ bool ThemeTextures::photoWindowShowsPhoto() { return !objectPhotoHidden; }
 // its unpainted key colour and the user's photo out of the entire object stage.
 void ThemeTextures::loadPlainTop() {
     if (objectBorderBuffer || !ms().showPhoto || !tc().renderPhoto()) return;
-    objectBorderBuffer.reset(new (std::nothrow) u16[BG_BUFFER_PIXELCOUNT]);
+    objectBorderBuffer.reset(new (std::nothrow) u16[BG_BUFFER_PIXELCOUNT]());   // black, where the card does not give the picture
     if (!objectBorderBuffer) return;
     Texture background(TFN_BG_TOPBG, TFN_FALLBACK_BG_TOPBG, Texture::Fit::Screen);
     background.copy(objectBorderBuffer.get(), false);

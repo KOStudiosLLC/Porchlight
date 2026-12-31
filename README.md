@@ -5,7 +5,7 @@
 <h3 align="center">A home menu for the Nintendo DSi.<br>Pause a game, play another, and come back to where you were.</h3>
 
 <p align="center">
-  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta2"><img src="media/button-download.png" height="48" alt="Download 0.3 beta 2"></a>&nbsp;
+  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/v0.3-beta3"><img src="media/button-download.png" height="48" alt="Download 0.3 beta 3"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/"><img src="media/button-features.png" height="48" alt="See everything it does"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/guide.html"><img src="media/button-guide.png" height="48" alt="Installation guide"></a>
 </p>
@@ -19,7 +19,7 @@
 <td width="50%" valign="top" align="center">
 <img src="media/pause.webp" width="360" alt="A rocket game shrinks into the menu as a photo, then goes on from the same height">
 <h3>Tap POWER. Your game waits.</h3>
-<p>Home opens over it. Tap again and you're back in the same moment.</p>
+<p>Home opens over it. Tap again and you're back in the same moment. Hold POWER to switch the DSi off, and the game you're playing is paused first.</p>
 </td>
 <td width="50%" valign="top" align="center">
 <img src="media/swap.webp" width="360" alt="Quick Swap: six paused games as photos; two are pulled away and brought back">
@@ -83,6 +83,10 @@
 </tr>
 </table>
 
+<p align="center"><a href="https://youtu.be/pmqaLfeX2XA"><img src="media/real.jpg" width="720" alt="Watch it on a real DSi: Kirby Super Star Ultra is paused on the top screen, three more paused games lie on the lower one"></a></p>
+<h3 align="center">On a real DSi, with real games.</h3>
+<p align="center">Eight minutes on YouTube, at real speed.</p>
+
 > **This is a beta.** Back up your whole SD card before you install it.
 
 ## What you need
@@ -97,13 +101,13 @@ This beta is not for the 3DS or 2DS, and not for flashcards. Pausing and Quick S
 
 | For | File | Size |
 |---|---|---:|
-| Windows 11, 64-bit Intel or AMD | [Porchlight-0.3-beta2-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Windows.zip) | 64.2 MB |
-| Mac with Apple silicon | [Porchlight-0.3-beta2-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Mac.dmg) | 65.6 MB |
-| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-0.3-beta2-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Linux.tar.gz) | 68.4 MB |
-| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-0.3-beta2-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-Python.zip) | 34.6 MB |
-| Source code | [Porchlight-0.3-beta2-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/Porchlight-0.3-beta2-source.tar.gz) | 13.7 MB |
+| Windows 11, 64-bit Intel or AMD | [Porchlight-0.3-beta3-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Windows.zip) | 64.2 MB |
+| Mac with Apple silicon | [Porchlight-0.3-beta3-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Mac.dmg) | 65.6 MB |
+| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-0.3-beta3-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Linux.tar.gz) | 68.4 MB |
+| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-0.3-beta3-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-Python.zip) | 34.6 MB |
+| Source code | [Porchlight-0.3-beta3-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/Porchlight-0.3-beta3-source.tar.gz) | 13.7 MB |
 
-You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta2/SHA256SUMS).
+You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/v0.3-beta3/SHA256SUMS).
 
 ## Install
 
@@ -143,4 +147,4 @@ Published by KO Studios under the [GNU General Public License, version 3](LICENS
 
 The finished program includes sound effects made with ElevenLabs. They fall under the [ElevenLabs terms](https://elevenlabs.io/creative-terms), not the GPL, and may not be extracted and passed on by themselves. The source uses silent stand-ins.
 
-The moving pictures are recorded in an emulator and show sample games made for this page. Pausing is shown as fast as it is with a DS game on a real DSi. The sample games themselves are homebrew, and homebrew takes about a second longer. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.
+The moving pictures and the trailer are recorded in an emulator and show sample games made for them. The film of the real DSi shows real games, which belong to their makers. Pausing is shown as fast as it is with a DS game on a real DSi. The sample games themselves are homebrew, and homebrew takes about a second longer. Nintendo DSi is a trademark of Nintendo. Porchlight is not affiliated with Nintendo.

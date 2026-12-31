@@ -1,8 +1,8 @@
-# Porchlight 0.3 beta 2
+# Porchlight 0.3 beta 3
 
 Published by KO Studios
 
-This folder is the complete source of Porchlight 0.3-beta2, a home menu for the Nintendo DSi, and of its installer.
+This folder is the complete source of Porchlight 0.3-beta3, a home menu for the Nintendo DSi, and of its installer.
 
 | Folder | What | Stands on |
 |---|---|---|

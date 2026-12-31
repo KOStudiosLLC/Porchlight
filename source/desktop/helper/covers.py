@@ -22,7 +22,9 @@ def png(b):
     while at + 12 <= len(b):
         n, kind = struct.unpack_from('>I4s', b, at); part = b[at + 8:at + 8 + n]; at += 12 + n
         if len(part) < n: return None
-        if kind == b'IHDR': head = struct.unpack('>IIBBBBB', part)
+        if kind == b'IHDR':
+            if n != 13: return None
+            head = struct.unpack('>IIBBBBB', part)
         elif kind == b'PLTE': table = part
         elif kind == b'IDAT': data.append(part)
         elif kind == b'IEND': break

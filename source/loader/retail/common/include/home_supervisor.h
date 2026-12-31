@@ -442,7 +442,8 @@ typedef struct HsvTimerPhase9 {
 typedef struct HsvInstall {
     uint32_t magic;              /* HSV_INSTALL_MAGIC, written last */
     uint32_t status;             /* HSV_INST_* */
-    uint32_t guestSource;        /* HSV_GUEST_* */
+    uint16_t guestSource;        /* HSV_GUEST_* */
+    uint16_t plain;              /* 0x8000 | the plain colour under Home's strokes in the user's theme (HOME_PLAIN_KEY), 0: not known */
     uint32_t guestBytes;
     uint32_t guestCrc32;
     uint32_t guestFileStatus;    /* why an SD guest file was not used (0 = none present) */

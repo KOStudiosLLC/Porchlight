@@ -13,6 +13,7 @@
 #define R32(a) (*(volatile uint32_t *)(a))
 #define BOX  ((HopBox *)HOP_BOX_AT)
 #define REC  ((HopRecord *)HOP_REC_AT)
+#define FILES ((const volatile HopFiles *)(HSV_LINK_BASE + HOP_FILES_AT))
 #define LINK ((volatile HsvLink *)HSV_LINK_BASE)
 #define DRV  ((const volatile HopDriver *)(HSV_LINK_BASE + HOP_DRIVER_AT))
 static HopDriver drv;                                          /* THIS session's, noted at the first turn: with the other game's memory its own come into the link page */
@@ -430,7 +431,6 @@ static const HopPaths *ownPaths(void)                          /* the running ga
 }
 _Static_assert(offsetof(HomeGuestGameInfo, savPath) - offsetof(HomeGuestGameInfo, ndsPath) == offsetof(HopPaths, save), "the two paths lie as there");
 static HopOthers *const otherBuffer = (HopOthers *)(HOP_BOX_AT + 0xE00u);      /* the sector behind the paths, here as in a place */
-#define FILES ((const volatile HopFiles *)(HSV_LINK_BASE + HOP_FILES_AT))
 #define OWN   ((const volatile uint32_t *)FILES->own)
 static HopHead mine;                                           /* the running game's */
 static HopOthers minePaths;
@@ -636,7 +636,7 @@ static void lookOn(void)
     if (n == HOP_SPOTS + 1u) {
         if (!b->cannot && !own) b->cannot = HOP_NO_PLACE;
         if (own) otherPathsAt(&minePaths, own - 1u, (const uint8_t *)FILES->header);
-        if (own && ends && endsTurn == mine.turn && FILES->since) (void)drop(ends);      /* closed for this game, and Home opens in it: it has really run (not in a visit before its first picture) */
+        if (own && ends && endsTurn == mine.turn && FILES->since && !LINK->a7p.powerOff) (void)drop(ends);      /* closed for this game, and Home opens in it: it has really run (not in a visit before its first picture, nor under a held POWER) */
         return;
     }
     const uint32_t f = n - HOP_SPOTS - 2u;
@@ -910,8 +910,10 @@ static void put(void)
 }
 
 /* The game that was chosen, all but its first 4 MB, which are here. First what only the first processor can lay down, through a buffer that is somebody's later. */
+static __attribute__((noinline)) void held(uint32_t come) { ((void (*)(uint32_t))FILES->held)(come); }      /* POWER is held: off, here */
 static void getFirst(void)
 {
+    held(0);
     if (!left && BOX->sector) (void)headAt(BOX->sector, (HopHead *)sectorBuffer, HOP_EMPTY);       /* the game that was left is not on the card and its memory is gone: only the other one runs */
     fault(3u, 4u);
     steps(6u, left);
@@ -931,7 +933,9 @@ static void get(void)
     const uint32_t ours = (uint32_t)drv.device;
     for (unsigned i = 0; i < 18u; ++i) { device[i] = ((uint32_t *)ours)[i]; saved[i] = LINK->a7p.sdDevice[i]; }
     words(visits, (const uint32_t *)HGT_STORE, sizeof(HgtStore) / 4u); words(settings, map, HOP_TABLE_WORDS); words(last, map + HOP_TABLE_WORDS, 2u);
-    if (!all(false, BOX->place + HOP_AT_MEMORY, BOX->done) || !high(false, BOX->place) || !use()) anew();
+    if (!all(false, BOX->place + HOP_AT_MEMORY, BOX->done) || !high(false, BOX->place)) anew();
+    held(1u);
+    if (!use()) anew();
     FAULT_OVER();
     steps(8u, 0);
     for (unsigned i = 0; i < 18u; ++i) { ((uint32_t *)(HOP_A7_AT + ((uint32_t)DRV->device - HOP_A7_FROM)))[i] = device[i];      /* where the game that has come keeps them */

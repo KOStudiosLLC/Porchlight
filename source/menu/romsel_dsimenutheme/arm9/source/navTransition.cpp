@@ -54,6 +54,7 @@ unsigned leavingCount = 0;
 // screen renews its own every frame. An up/down press slides both pictures from the next frame on, and the loaded row takes
 // over from its picture wherever the slide has got to. `kept`: that view's picture is whole. `riding`: such a slide is under way.
 bool kept[2] = {};
+int aside = -1;                  // a row that was set up out of sight (navTransitionKeep): its picture stays as it was taken until the other row is drawn again
 volatile bool riding = false;
 volatile unsigned ahead = 0;     // turns the browse loop has not come to yet
 unsigned turns = 0;
@@ -457,7 +458,7 @@ bool navTransitionKeep(bool recentRow) {
     const int irq = enterCriticalSection();
     const bool taken = phase != Snapshot;
     phase = Idle;
-    if (!taken) kept[recentRow] = false;
+    if (taken) aside = recentRow; else kept[recentRow] = false;
     leaveCriticalSection(irq);
     return taken;
 }
@@ -713,7 +714,8 @@ void navTransitionFrameBegin() {
     if (phase == Capture) { batches[outgoing].count = 0; batches[outgoing].folder = -1; }
     liveFolder = -1; drawnTiles = 0;
     // Only a row at rest or in an up/down slide renews its picture: a page or folder slide still shows the old one.
-    renewing = phase == Idle || (phase == Playing && vertical);
+    if (aside != int(navLibraryRecent())) aside = -1;
+    renewing = aside < 0 && (phase == Idle || (phase == Playing && vertical));
     if (renewing) { batches[navLibraryRecent()].count = 0; batches[navLibraryRecent()].folder = -1; kept[navLibraryRecent()] = false; }
     if (phase == Playing || (phase == Holding && riding)) {
         if (!frame && vertical) { slideVb = vblankCount; navVbSpanEnd(NavVbRowToSlide); }

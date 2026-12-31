@@ -1,5 +1,7 @@
 # What was changed, and when
 
+**Porchlight 0.3 beta 3 by KO Studios.** Fixes for pausing, Home and Setup, found while playing on a real DSi.
+
 **Porchlight 0.3 beta 2 by KO Studios.** Setup records previews with sound from a person's own games, makes manuals from a PDF or pictures, and gets every box front ready for the menu. The preview recorder is a changed melonDS 1.1; its changes are in `maker/recorder/melonDS-changes.patch`.
 
 **Porchlight 0.3 beta 1 by KO Studios.** Paused games keep their pictures in Recent, folders and Quick Swap. Hold X in Quick Swap to close games in sequence. Release to stop. Setup prepares space for six paused games and a temporary slot.
@@ -37,6 +39,8 @@ pre-existing settings during removal. The package includes version history and a
 **28 December 2026.** A paused game has the same framed picture in Recent, in folders and in Quick Swap. The picture moves between Home and Quick Swap instead of being drawn anew, and changes direction when another button is pressed. Closing a game from the row pulls its picture into the slot and puts the cartridge back in its box. The pictures slide at the full speed of the screen. A second POWER tap opens Quick Swap from every place in Home. Home answers at once while it prepares a theme. The booklet in Details keeps the title and the button line in place.
 
 **29 and 30 December 2026, for 0.3 beta 2.** A game without box art has its own drawn box from the first moment, and the box of the next homebrew game is read ahead in every list. A dark theme writes the box's words in its own colours at once, and the lower screen no longer goes black for a moment while another theme comes. The start of a small homebrew program picks its pace as for every other game. Genre and A to Z folders show their first games while the selection rests on them, like folders of the card.
+
+**30 December 2026, for 0.3 beta 3.** An SD card that needs longer than a few milliseconds no longer makes Home refuse its own pictures, letters and sound for the whole visit; it is given half a second and asked again. The first pause of a game that went on after the console was off is drawn in the theme's colour. The small picture of a paused game is always the one of its latest pause. The first move up or down in Home slides the other row in with its own icons. The row of games stays away while a manual opens. Setup passes over a damaged cover picture and a game file whose name a card cannot hold, goes on without a picture viewer, and leaves other people's folders alone.
 
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
