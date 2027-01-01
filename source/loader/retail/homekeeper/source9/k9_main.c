@@ -116,6 +116,8 @@ static void setPhase9(uint32_t phase)
  * SILENT: it may be in an interrupt of its own that waits for this side (seen: an emulator's, at every display line), so this
  * side must not wait long. The request stands and is taken as soon as the other side has stopped (homeGuestIpcPre9). */
 #define ASK_LINES 64u
+/* Between two looks: this side is first at the main memory, and the other one's code is there (homeGuestHook.c memoryTake). */
+static inline void letItRun(void) { for (unsigned n = 0; n < 64u; ++n) __asm__ volatile (""); }
 enum { A7_SILENT, A7_BUSY, A7_QUIET };
 static unsigned arm7Paused(uint32_t seq)
 {
@@ -124,6 +126,7 @@ static unsigned arm7Paused(uint32_t seq)
     for (uint32_t lines = 0; lines < ASK_LINES;) {
         hsvDcInvalidateLine(&L->a7x);
         if (L->a7x.pausedSeq == seq) return L->a7x.quiet ? A7_QUIET : A7_BUSY;
+        letItRun();
         const uint16_t v = REG16(R_VCOUNT);
         if (v != last) { last = v; if (!(++lines & 15u)) REG16(R_IPC_SYNC) = (uint16_t)((REG16(R_IPC_SYNC) & 0x4F00u) | 0x2000u); }
     }
@@ -136,6 +139,7 @@ static bool arm7Serving(void)
     for (uint32_t lines = 0; lines < 4u * 263u;) {
         hsvDcInvalidateLine(&L->a7);
         if (L->a7.phase == HSV_A7_SERVING) return true;
+        letItRun();
         const uint16_t v = REG16(R_VCOUNT);
         if (v != last) { last = v; ++lines; }
     }
@@ -322,7 +326,7 @@ static uint32_t answered(void)
     for (;;) {
         hsvDcInvalidateLine(&B->ans);
         if (B->ans.done == cardSeq) return B->ans.status;
-        for (unsigned n = 0; n < 64u; ++n) __asm__ volatile ("");       /* the memory is the other processor's meanwhile */
+        letItRun();
         poll();
     }
 }

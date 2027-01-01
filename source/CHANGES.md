@@ -52,6 +52,8 @@ Home opens over homebrew built with an older library (libnds up to 1.8, and prog
 
 A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer waits for a transfer of the SD card that is over. Two notes in the card controller's status stand until a program's driver takes them back, and not every driver does; Home took them for work under way and put the tap off for six seconds or longer.
 
+A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer stops the console for good. There the second processor's part of Home runs in the main memory, which most programs give to that processor first; while it waited for the first one, that one got nothing from the memory any more and never answered. The first processor comes first now, from the tap until the program goes on.
+
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.
