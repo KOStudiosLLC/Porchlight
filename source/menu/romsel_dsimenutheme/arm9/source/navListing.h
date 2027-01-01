@@ -110,7 +110,10 @@ inline bool startsTheCard(const char *folder, const char *name, bool isDirectory
 	if (isDirectory && colon && (!colon[1] || strcmp(colon + 1, "/") == 0) && strcasecmp(name, NavFileOps::DeletedFolder) == 0) return true;
 	if (showHidden || !colon || (colon[1] && strcmp(colon + 1, "/") != 0))
 		return false;
-	if (!isDirectory) return strcasecmp(name, "BOOT.NDS") == 0 || strcasecmp(name, "ntrboot.nds") == 0;
+	if (!isDirectory) {
+		for (const char *const starts : {"BOOT.NDS", "ntrboot.nds", "LAUNCHER.nds", "UNLAUNCH.DSI"}) if (strcasecmp(name, starts) == 0) return true;
+		return false;
+	}
 	return strcasecmp(name, "title") == 0 && installedTitles((std::string(folder, colon + 1 - folder) + "/" + name).c_str());
 }
 

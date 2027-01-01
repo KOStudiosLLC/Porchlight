@@ -46,6 +46,8 @@ pre-existing settings during removal. The package includes version history and a
 
 **30 December 2026, for Beta 3.** An SD card that needs longer than a few milliseconds no longer makes Home refuse its own pictures, letters and sound for the whole visit; it is given half a second and asked again. The first pause of a game that went on after the console was off is drawn in the theme's colour. The small picture of a paused game is always the one of its latest pause. The first move up or down in Home slides the other row in with its own icons. The row of games stays away while a manual opens. Setup passes over a damaged cover picture and a game file whose name a card cannot hold, goes on without a picture viewer, and leaves other people's folders alone.
 
+**1 January 2027, after Beta 4.** Games at the top of the card stand in the row of games, or in its letter folders, when there are games in folders too; until now they were left out. The files that start the console or another menu from there (BOOT.NDS, ntrboot.nds, LAUNCHER.nds, UNLAUNCH.DSI) are not listed unless hidden files are shown.
+
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.

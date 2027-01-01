@@ -875,9 +875,9 @@ static void navGamesAdd(std::vector<DirEntry> &entries, const std::string &path,
 }
 static void navGamesDress(std::vector<DirEntry> &entries) {   // `entries`: the folder's own, in its order
 	const NavGames::Row &row = NavGames::row();
-	const bool top = row.base == "/", many = !row.letters.empty(), ownLoose = std::find(row.opened.begin(), row.opened.end(), row.base) != row.opened.end();
+	const bool top = row.base == "/", many = !row.letters.empty();
 	entries.erase(std::remove_if(entries.begin(), entries.end(), [&](const DirEntry &e) {
-		if (!e.isDirectory) return many || (top && !ownLoose);   // at the top of the card a game counts only when there is none elsewhere
+		if (!e.isDirectory) return many;
 		return NavGames::passedBy(e.name.c_str(), top)   // the way up ("..") as well
 		    || std::any_of(row.not_here.begin(), row.not_here.end(), [&](const std::string &no) { return !strcasecmp(no.c_str(), e.name.c_str()); });
 	}), entries.end());

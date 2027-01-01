@@ -9,7 +9,7 @@
 //   Kept   the row as one small file on the card, so that a start reads that and walks later, while nothing else is going on.
 // Every step is a small one, sorting and packing too: they run while the menu is up.
 // The rules are lanes' "Browse opens on the games": a folder that is only on the way to others never stands there; a folder in
-// a folder stays inside it; games at the top of the card count only when there are none anywhere else.
+// a folder stays inside it; games at the top of the card are loose ones like any other.
 //
 // Host-compilable: the card is reached through Card (tools/host-tests/nav_games_found_test.py).
 #include <algorithm>
@@ -196,12 +196,12 @@ inline Row rowOf(const Walk &w) {
 	const auto open = [&](int of) { if (w.places[of].games) { r.opened.push_back(w.path(of)); r.expected += w.places[of].games; } };
 	int at = 0;
 	if (w.places[0].below == w.places[0].games) { open(0); nothing(0); return r; }   // nothing but games at the top
-	for (auto v = ways(at); v.size() == 1 && (!at || !w.places[at].games); v = ways(at)) at = v[0];
+	for (auto v = ways(at); v.size() == 1 && !w.places[at].games; v = ways(at)) at = v[0];
 	std::vector<Entry> systems;
 	std::vector<bool> opened(w.places.size());
 	int base = at;
 	const auto spread = [&](const auto &self, int of) -> void {
-		if (of) open(of);
+		open(of);
 		opened[of] = true;
 		// The row is the "nds" with the most games, else the "roms"; with neither, the folder the ways part in.
 		const auto weight = [&](int i) { return !i || !passage(w.places[i].name.c_str(), !w.places[i].parent) ? 0 : w.places[i].below + (strcasecmp(w.places[i].name.c_str(), "nds") ? 0 : MostNames); };
