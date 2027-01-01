@@ -4,7 +4,7 @@
 extern "C" {
 extern const unsigned porchHere;
 void porchTwlPass(int); void porchTwlSpare(void); void porchTwlStart(void); int porchTwlAsks(void); void porchTwlQuestion(void);
-int porchTwlRests(void); int porchTwlLidDue(void); const char *porchTwlLid(int); int porchTwlOnTrial(void); int porchTwlGoesIn(int);
+int porchTwlRests(void); int porchTwlLidDue(void); const char *porchTwlLid(int); int porchTwlOnTrial(void); int porchTwlGoesIn(int); int porchTwlOther(int);
 }
 constexpr unsigned kPorchHere = 0x54434850;
 #ifndef PORCH_DOOR
@@ -18,4 +18,5 @@ constexpr unsigned kPorchHere = 0x54434850;
 #define porchUpdatesLid porchTwlLid
 #define porchUpdatesOnTrial porchTwlOnTrial
 #define porchUpdatesGoesIn porchTwlGoesIn
+#define porchUpdatesOther porchTwlOther
 #endif

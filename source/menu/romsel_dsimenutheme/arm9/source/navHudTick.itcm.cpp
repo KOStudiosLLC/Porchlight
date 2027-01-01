@@ -80,6 +80,9 @@ void hudLayerVBlank(void) {
     for (NavConsoleEvent ce; navConsoleEventTake(ce);) {
         HudEvent e;
         if (ce.kind == NavConsoleKey) {
+#ifndef HOME_GUEST
+            if (hudNoticeAsking && ce.value == KEY_SELECT) continue;
+#endif
             hudLayerPostFromIrq(*hudEvState(&e,HUD_EV_KEY,ce.value),ce.frame);
         } else if (L.volumeLane &&
                    ((ce.kind == NavConsoleVolume && ce.value <= HUD_VOLUME_MAX) ||

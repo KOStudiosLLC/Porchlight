@@ -43,6 +43,7 @@ WIRING = SOURCE / "navArbiterWiring.h"
 HARNESS = HERE / "input_wiring_test.cpp"
 OVERVIEW = SOURCE / "gameOverview.cpp"
 MAIN = SOURCE / "main.cpp"
+TILEPAGE = SOURCE / "graphics" / "tilePageMenu.cpp"
 
 GLUE_FUNCTIONS = ["navPadBackToRow", "judge", "readPad", "sampleArrows", "sampleArrowsNow", "navInputEnable", "navInputEnabled",
                   "navInputVBlank", "navArbiterOwn", "navArbiterEnter", "navArbiterContext", "navArbiterConditionBits", "navInputLidClosed", "navDialogTake", "navArbiterConditions", "navArbiterTake", "navArbiterRing",
@@ -213,7 +214,7 @@ def structure(navinput, filebrowse, overview=None):
     return bad
 
 
-def build_and_run(scratch, navinput, wiring_text, verbose=False, dialog_text=None):
+def build_and_run(scratch, navinput, wiring_text, verbose=False, dialog_text=None, page_text=None):
     """Returns (compiled, exit code, output)."""
     scratch.mkdir(parents=True, exist_ok=True)
     src = scratch / "src"
@@ -227,7 +228,10 @@ def build_and_run(scratch, navinput, wiring_text, verbose=False, dialog_text=Non
         harness = HARNESS.read_text()
         if harness.count("// NAVINPUT_GLUE") != 1:
             raise ValueError("input_wiring_test.cpp must hold exactly one glue marker")
-        code = harness.replace("// NAVINPUT_GLUE", glue(navinput))
+        if harness.count("// TILEPAGE_GLUE") != 1:
+            raise ValueError("input_wiring_test.cpp must hold exactly one place for tilePagePad()")
+        page = function(page_text if page_text is not None else TILEPAGE.read_text(), "tilePagePad")
+        code = harness.replace("// NAVINPUT_GLUE", glue(navinput)).replace("// TILEPAGE_GLUE", page)
     except ValueError as e:
         return False, 1, "FAIL: [GLUE] %s\n" % e
     test = scratch / "input_wiring_test.cpp"
@@ -424,6 +428,15 @@ CONTROLS = [
     ("home-b-overtakes", "navInput.cpp",
      "((catcher.pending()|catcher.answering)&~keys)!=0", "(catcher.pending()&~keys)!=0",
      "ORDER", "B closes Home while the loop is still opening Details for the Y before it"),
+    ("page-hides-select", "tilePageMenu.cpp",
+     "	return TilePage::keys(pad, pen.px, pen.py) | select;", "	return TilePage::keys(pad, pen.px, pen.py); (void)select;",
+     "SELECT", "SELECT held for the brightness closes Your DSi: the arbiter sees it go down and up at once"),
+    ("page-out-of-a-notice-hides-select", "tilePageMenu.cpp",
+     "	if (stage == On && w->pill) return pad & KEY_SELECT;", "	if (stage == On && w->pill) return 0;",
+     "SELECT", "the same while the page opens out of a notice"),
+    ("page-in-the-making-hides-select", "tilePageMenu.cpp",
+     "	if (stage != On) return select;", "	if (stage != On) return 0; (void)select;",
+     "SELECT", "the same while the page is made ready"),
     ("browse-not-ready", "fileBrowse.cpp",
      "\t\t\t// holding is not read as a fresh press.\n\t\t\tnavKeyCatcherViewReady();\n",
      "\t\t\t// holding is not read as a fresh press.\n",
@@ -468,7 +481,7 @@ def main():
         chosen = [c for c in CONTROLS if not args.only or c[0] == args.only]
         for name, fname, old, new, tag, what in chosen:
             texts = {"navInput.cpp": navinput, "navArbiterWiring.h": wiring_text, "fileBrowse.cpp": filebrowse, "gameOverview.cpp": overview,
-                     "navDialogInput.h": DIALOG.read_text()}
+                     "navDialogInput.h": DIALOG.read_text(), "tilePageMenu.cpp": TILEPAGE.read_text()}
             n = texts[fname].count(old)
             if n != 1:
                 print("FAIL: %s: its text occurs %d times in %s (must be once)" % (name, n, fname))
@@ -481,7 +494,7 @@ def main():
                     failed.add("FILE")
             else:
                 built, code, out = build_and_run(scratch / name, texts["navInput.cpp"], texts["navArbiterWiring.h"],
-                                                 dialog_text=texts["navDialogInput.h"])
+                                                 dialog_text=texts["navDialogInput.h"], page_text=texts["tilePageMenu.cpp"])
                 if not built:
                     print("FAIL: %s does not build:\n%s" % (name, out[:1500]))
                     ok = False

@@ -201,6 +201,9 @@ constexpr int D2OwnPalette = 15;                  // an extended sprite palette 
 void d2OwnColours(const u16 *colours);            // 256 of them, at the next blank (they stay the caller's until then); null: given back
 void d2Over();                                    // what follows in the scene is before the layer
 void d2OwnSprite(int x, int y, int w, int h, int unit);
+#ifndef HOME_GUEST
+void d2OwnPart(int x, int y, int w, int h, int unit, int flip, bool fades);      // the same before all layers, turned over (1: left and right, 2: up and down); fades: mixed with the layer behind it (REG_BLDALPHA)
+#endif
 void d2OwnPicture(int x, int y, int unit);        // 64 x 64 dots of 15 bits, bit 15 where there is one: 64 units from an even one on
 // A scene of the row, written down piece by piece as it is drawn, to be drawn again somewhere else while a page takes its place. Nothing is held: a picture
 // that is gone meanwhile is missing.

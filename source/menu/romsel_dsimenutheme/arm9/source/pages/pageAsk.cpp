@@ -215,6 +215,13 @@ std::unique_ptr<TileSheet> pageNoStart(Say what, int error, bool again) {
 	const std::string why = again ? STR_SAY_AGAIN_WHY : put(STR_SAY_ERROR, std::to_string(error));
 	return make(what, {}, {}, &why, {});
 }
+#ifndef HOME_GUEST
+std::unique_ptr<TileSheet> pageNoSwitch(bool old) {
+	auto p = tileSay(words(STR_YD_TWILIGHT_NO), words(old ? STR_YD_TWILIGHT_OLD : STR_YD_TWILIGHT_CARD), words(STR_SAY_RESTART), [] { return TileGo::leave(1, false); });
+	if (p) p->back.clear();
+	return p;
+}
+#endif
 
 std::string pageSaved(const LastSave &s) {
 	if (s.known == LastSave::Never) return STR_SAVED_NEVER;

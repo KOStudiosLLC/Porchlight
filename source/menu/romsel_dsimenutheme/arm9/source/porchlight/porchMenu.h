@@ -63,8 +63,8 @@ private:
 	bool make(void) {
 		if (!folder(PORCH_UPDATE) || !folder(PORCH_UPDATE "/in") || !folder(PORCH_UPDATE "/old")) return false;       // the folders first: once there is a mark the starter looks after them
 		static Record r; recordNew(&r); r.seq = 1; r.busy = 1; r.starter = kVersion; recordSeal(&r);
-		FILE *f = fopen(path(kMarkFile), "wb"); static const uint8_t none[1024] = {}; bool ok = f;
-		static_assert(sizeof r == sizeof none, "");
+		FILE *f = fopen(path(kMarkFile), "wb"); static const uint8_t none[sizeof r] = {}; bool ok = f;
+		static_assert(!(kMarkBytes % sizeof r), "");
 		for (uint32_t at = 0; ok && at < kMarkBytes; at += sizeof none) ok = fwrite(at ? (const void *)none : (const void *)&r, 1, sizeof none, f) == sizeof none;
 		ok = ok && !fflush(f) && !fsync(fileno(f));
 		if (f) ok = !fclose(f) && ok;
@@ -82,7 +82,7 @@ public:
 	// Once, when the first page stands. Reads only.
 	Now begin(void) {
 		there = card.mount() && mark.open() && mark.load();
-		if (there) now_ = mark.r.state == Trial ? OnTrial : mark.r.state == Go || mark.r.state == Back ? Waits : mark.r.gaveUp && (mark.r.why == WhyNoGood || mark.r.why == WhyNotWhole) ? CameBack : Rests;
+		if (there) now_ = mark.r.moving ? Waits : mark.r.state == Trial ? OnTrial : mark.r.state == Go || mark.r.state == Back ? Waits : mark.r.gaveUp && (mark.r.why == WhyNoGood || mark.r.why == WhyNotWhole) ? CameBack : Rests;
 		if (now_ == Rests && mark.r.kept) { Head *h = new (std::nothrow) Head; if (h && runs(h) && mark.isKept(h->number)) now_ = Kept; delete h; }
 		return now_;
 	}
@@ -102,7 +102,7 @@ public:
 	// Before the first part is written. False: this card cannot change over by itself (another BOOT.NDS, or a file table nobody knows).
 	bool prepare(void) {
 		if (now_ == OnTrial || now_ == Waits || !starterCan()) return false;
-		if (!card.mount() || card.clusterBytes() < 2 * kSector) return false;
+		if (!card.mount() || card.clusterBytes() < 1024) return false;
 		if (!there) there = make();
 		if (!there) return false;
 		mark.r.starter = kVersion; mark.r.kept = 0; if (now_ == Kept) now_ = Rests;         // what lay ready is written over

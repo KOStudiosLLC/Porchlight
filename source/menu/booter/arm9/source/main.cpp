@@ -36,6 +36,8 @@
 #include "startDirect.h"
 #include "startWait.h"
 bool porchMount(void);	// porchStart.cpp
+bool porchTwilight(void);
+void porchHome(void);
 
 using namespace std;
 
@@ -141,6 +143,9 @@ int main(int argc, char **argv) {
 	/* if (*(u32*)0x02800000 == 0x00000041 || *(u32*)0x02800000 == 0x00060041) { // If using hiyaCFW...
 		unlaunchRomBoot(srldrPath); // Start via Unlaunch
 	} */
+
+	const char *const own = argc > 0 && argv[0] ? strrchr(argv[0], '/') : nullptr;
+	if (own && !strcasecmp(own, "/Porchlight.nds")) porchHome();	// this program, under its name in the other menu
 
 	startWaitSoon();	// nothing to read, only a start that takes its time: then the porch
 
@@ -248,7 +253,7 @@ int main(int argc, char **argv) {
 		const char *const word = argc > 1 ? argv[1] : "";
 		const int told = !strcmp(word, "page=missing") ? MENU_MISSING : !strcmp(word, "page=damaged") ? MENU_CUT : MENU_THERE;
 		if (!told) {
-			startDirect();	// the menu itself, if nothing speaks against it; else on as ever
+			if (!porchTwilight()) startDirect();	// the menu itself, if nothing speaks against it; else on as ever
 			startWaitEnd();
 		}
 		const int menuMissing = told ? told : startMenuMissing();		// or cut short

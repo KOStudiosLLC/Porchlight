@@ -29,7 +29,7 @@ def errors(b):
     rows = re.findall(r'(?:first|second) = "([^"]*)"', refuse)
     checks = {
         "unfinished change never hangs": "for (;;) swiWaitForVBlank();" not in quiet and quiet.count("navFileOpsRestartToFinish();") == 2,
-        "restart shows its line first and saves nothing": before(restart, "fifoSendValue32(FIFO_USER_02, 1);", "navFileOpsQuestion(") and restart.count("navRestartConsole();") == 2
+        "restart shows its line first and saves nothing": before(restart, "fifoSendValue32(FIFO_USER_02, 1);", "navFileOpsQuestion(") and restart.count("navRestartConsole();") == 3
             and "navFlushSaveSettings" not in restart and "navDeferSaveSettings" not in restart and 'u"\\uE000 Restart"' in restart,
         "lid read before the frame that sleeps on it": before(carry, "bool carryLidShut = navInputLidClosed();", "bgOperations(false);")
             and before(carry, "navStreamPageSlot(listing,", "carryLidShut = navInputLidClosed();   // before the next pass") ,

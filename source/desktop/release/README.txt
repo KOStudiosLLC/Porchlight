@@ -1,4 +1,4 @@
-Porchlight Beta 4
+Porchlight @VERSION@
 =================
 Published by KO Studios
 
@@ -27,8 +27,9 @@ For volume, press + or -.
 For brightness, hold SELECT and press + or -.
 
 Before updating or removing Porchlight, save and close all games and
-back up the card. To update, open Setup from the new Porchlight download
-and choose “Check it, or bring it up to date”. Installing TWiLight Menu++
+back up the card. To update, press SELECT on the DSi and choose Check for
+updates. Or open Setup from the new Porchlight download and choose
+“Check it, or bring it up to date”. Installing TWiLight Menu++
 or nds-bootstrap separately can overwrite Porchlight. See Guide.html.
 
 Games, game artwork, clips and commercial themes are not included.

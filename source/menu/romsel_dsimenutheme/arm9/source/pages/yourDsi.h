@@ -13,6 +13,14 @@ TileGo themes();                                     // the two lists, open on w
 TileGo languages();
 TileGo more();                                       // "More settings" (pageMore.cpp), not in Home
 int moreLine(TileSheet &);                           // where "More settings" stands in the first page
+bool newsUnread();                                   // an update has gone in, and "What's new" has not been opened since
+TileGo newsOpens();
+std::string newsOf();                                // the version that runs, in the screens' words
+#ifndef HOME_GUEST
+extern bool newsAsked;                               // for the next show(): "What's new" comes alone, out of the notice that told of it
+extern bool offerAsked;                              // ... and this one
+std::unique_ptr<TileSheet> offer();                  // what is new in the version that waits, and A puts it in; or why one did not go in, and A tries again where that helps. null: there is nothing to say any more
+#endif
 extern bool moreAsked;                               // for the next show(): "More settings" opens by itself (asked for in Home, which has closed its game)
 bool closed(bool themeComes);                        // "Your DSi" has left the screens: what was changed is seen on the row now. True: the menu has to start again for it
 bool rowAnew();                                      // other games are to be seen in the row
@@ -24,7 +32,7 @@ bool rowDue();                                       // the same, only asked
 void rowIsAnew();
 std::u16string languageName(int language);           // in its own letters; -1: the console's
 
-enum Out { Theme = 71, Again, Fresh, System, Menu, Card, Gba, Manual, More, Update, NewFolder, PausedGames, Another };       // TilePages::out(): another theme is there or comes, the row goes on as after SELECT; the menu starts again;
+enum Out { Theme = 71, Again, Fresh, System, Menu, Card, Gba, Manual, More, Update, NewFolder, PausedGames, Another, Take, Twilight };       // TilePages::out(): another theme is there or comes, the row goes on as after SELECT; the menu starts again;
 constexpr int NotThere = -2;                          // Another: the menu in another look, or on one screen
 void behind();                                       // a pass while the page goes back to the row for "New folder": the card gets it meanwhile
 int show();                                          // SELECT on the row: the page until it is closed; TilePages::out(), or NotThere: no memory, and nothing has changed
@@ -36,8 +44,16 @@ struct Parts {                                       // what other parts bring. 
 	std::unique_ptr<TileSheet> (*pausedPage)() = nullptr;
 	int (*updates)() = nullptr;                      // UPDATES: 2 by itself, 1 asks first, 0 never; the page saves the settings after a choice
 	void (*updatesChoose)(int) = nullptr;
-	struct News { std::u16string version, what, why; bool again = false; };      // a version waits (version), or one did not go in: what and why, and whether to try again helps
+	struct News {                                    // a version waits (version; file: as its files write it), or one did not go in: what and why, and whether to try again helps
+		std::u16string version, what, why; bool again = false;
+#ifndef HOME_GUEST
+		std::string file;
+#endif
+	};
 	bool (*news)(News &) = nullptr;                  // asked when the page comes: false, there is nothing to say
+#ifndef HOME_GUEST
+	int (*twilight)(int) = nullptr;                  // the other menu of this card (porchlight/porchUpdates.h, porchUpdatesOther)
+#endif
 	bool server = false;                             // one is built in, so there is something to look for
 };
 extern Parts parts;

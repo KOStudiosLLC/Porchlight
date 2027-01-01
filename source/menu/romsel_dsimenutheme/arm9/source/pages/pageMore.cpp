@@ -19,6 +19,7 @@
 #include "pageNews.h"
 #include "pageWords.h"
 #include "tileTextPage.h"
+#include "updateWords.h"
 #include "../graphics/ThemeConfig.h"
 #include "../iconTitle.h"
 #include "../language.h"
@@ -487,7 +488,7 @@ TileGo credits() {                                       // the names as TWiLigh
 	return TileGo::open(std::move(p));
 }
 void fillAbout(Lines &p) {
-	if (!version().empty() && news()) p.opens(STR_MO_NEW, [] { return TileGo::open(news()); }, [] { return w(version()); });
+	if (!version().empty() && news()) p.opens(STR_MO_NEW, [] { return TileGo::open(news()); }, [] { return Words::of(version().c_str()); });
 	p.opens(STR_MO_CREDITS, credits);
 }
 
@@ -518,6 +519,31 @@ void fillMore(Lines &p) {
 	p.opens(STR_MO_ABOUT, [] { return page(STR_MO_ABOUT, fillAbout); }, [] { return w(versionIs); });
 }
 } // namespace
+// An update has gone in: the first page says "What's new" until that has been opened once. The word in front of news.txt says so; "old" is as long as "now", and nothing else in the file moves.
+bool YourDsi::newsUnread() {
+	char t[4] = {}; if (FILE *const f = fopen("/_nds/TWiLightMenu/update/news.txt", "rb")) { if (fread(t, 1, 4, f) != 4) t[0] = 0; fclose(f); }
+	return !memcmp(t, "now\n", 4) && news();
+}
+TileGo YourDsi::newsOpens() {
+	if (FILE *const f = fopen("/_nds/TWiLightMenu/update/news.txt", "r+b")) { fwrite("old", 1, 3, f); fclose(f); }
+	return TileGo::open(news());
+}
+// What an update's notice opens (navHudNotice.h).
+std::unique_ptr<TileSheet> YourDsi::offer() {
+	Parts::News n; if (!parts.news || !parts.news(n)) return nullptr;
+	const bool waits = n.what.empty(); std::unique_ptr<TileSheet> p;
+	if (waits) p = sheetNews("/_nds/TWiLightMenu/update/whatsnew.bin", version(), n.file);      // (a page of text, always)
+	if (!p) {                                          // why not; or it was copied to the card, and its news come with the install
+		const std::u16string say = waits ? u"Porchlight " + n.version + u" can be installed now." : n.why; std::string t;
+		for (const char16_t c : say) if (c < 0x80) t += char(c); else { if (c < 0x800) t += char(0xC0 | c >> 6); else { t += char(0xE0 | c >> 12); t += char(0x80 | (c >> 6 & 63)); } t += char(0x80 | (c & 63)); }
+		std::unique_ptr<TileTextSheet> q(new (std::nothrow) TileTextSheet); if (!q || !q->read.take(t.data(), t.size(), nullptr, true)) return nullptr;
+		p = std::move(q);
+	}
+	p->title = waits ? w(STR_YD_UPDATE) : n.what; p->back = w(STR_BACK); p->icon = -1; p->second = false;
+	if (waits || n.again) { auto &t = static_cast<TileTextSheet &>(*p); t.page.does = waits ? std::u16string(u"Update now") : w(STR_TP_TRY_AGAIN); t.then = [] { return TileGo::under(Take); }; }
+	return p;
+}
+std::string YourDsi::newsOf() { return Words::called(version().c_str()); }
 
 TileGo YourDsi::more() {
 	if (!rowWas) rowWas = Behind::now();

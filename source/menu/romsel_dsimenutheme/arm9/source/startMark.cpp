@@ -95,7 +95,7 @@ static int startWhyByFiles(void) {
 	return startByFiles(&s);
 }
 
-static void bootAgain(void) {
+void bootAgain(void) {
 	const u32 word = *(vu32 *)0x02000000, reset = *(vu32 *)0x02000004;
 	*(vu32 *)0x02000000 = *(vu32 *)0x02000004 = 0;	// no program asks for this start: it is the one from power-on
 	const char *argv[1] = {"sd:/boot.nds"};

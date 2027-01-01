@@ -1,3 +1,11 @@
+# Beta-5 2027-01-01
+Porchlight can update itself over Wi-Fi. Press SELECT and choose "Check for updates".
+If a new version does not start well, the old one comes back by itself.
+A notification opens what it tells you about: press SELECT while it is up.
+The game preview stops while Your DSi is open, and the box of the game shows instead.
+Hold SELECT in Your DSi to change the brightness.
+A paused game you close from the menu goes back into a whole box.
+You can switch to the TWiLight Menu++ you had before: press SELECT and choose it. Hold L and R while turning on to come back.
 # Beta-4 2026-12-31
 Porchlight Beta 4 by KO Studios
 Sound no longer breaks up in some games when you come back to them.

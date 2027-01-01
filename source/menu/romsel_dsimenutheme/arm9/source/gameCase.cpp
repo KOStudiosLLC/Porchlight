@@ -3352,6 +3352,7 @@ bool gameCaseWentLate(unsigned long passVb) {
 // none) nothing is read that nobody has asked for yet, and its artwork is read as fast as in Details.
 static bool firstBox = false; static u32 firstVb = 0; static char noFile[NavGameIdentity::KeySize] = {};   // noFile: looked for a moment ago, and not there
 bool gameCaseFirst() { return firstBox || navObjectFolderBrings(); }
+void gameCaseFirstBegins() { noFile[0] = 0; firstBox = true; firstVb = vblankCount; }
 bool gameCaseFirstReads() { return gameCaseFirst() && wanted && !scale; }
 #ifndef HOME_GUEST
 // Its artwork file is opened at once, and no cover is looked for: the file takes a cover's place anyway. False: there is no such file, or it was

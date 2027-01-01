@@ -5,12 +5,12 @@
 <h3 align="center">A home menu for the Nintendo DSi.<br>Pause a game, play another, and come back to where you were.</h3>
 
 <p align="center">
-  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-4"><img src="media/button-download.png" height="48" alt="Download"></a>&nbsp;
+  <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-5"><img src="media/button-download.png" height="48" alt="Download"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/"><img src="media/button-features.png" height="48" alt="See everything it does"></a>&nbsp;
   <a href="https://kostudiosllc.github.io/Porchlight/guide.html"><img src="media/button-guide.png" height="48" alt="Installation guide"></a>
 </p>
 
-<p align="center"><b>Newest version: Beta 4.</b> <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-4">See what's new</a></p>
+<p align="center"><b>Newest version: Beta 5.</b> <a href="https://github.com/KOStudiosLLC/Porchlight/releases/tag/beta-5">See what's new</a></p>
 
 <p align="center">Free and open source. Built on TWiLight Menu++. Nothing on the DSi itself is changed.</p>
 
@@ -103,14 +103,14 @@ This beta is not for the 3DS or 2DS, and not for flashcards. Pausing and Quick S
 
 | For | File | Size |
 |---|---|---:|
-| Windows 11, 64-bit Intel or AMD | [Porchlight-Beta-4-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Windows.zip) | 64.3 MB |
-| Mac with Apple silicon | [Porchlight-Beta-4-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Mac.dmg) | 64.9 MB |
-| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-Beta-4-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Linux.tar.gz) | 68.4 MB |
-| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-Beta-4-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-Python.zip) | 34.6 MB |
-| No installer: copy it to the card yourself | [Porchlight-Beta-4-SD-card.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-SD-card.zip) | 74.7 MB |
-| Source code | [Porchlight-Beta-4-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-source.tar.gz) | 13.8 MB |
+| Windows 11, 64-bit Intel or AMD | [Porchlight-Beta-5-Windows.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-Windows.zip) | 64.7 MB |
+| Mac with Apple silicon | [Porchlight-Beta-5-Mac.dmg](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-Mac.dmg) | 66.1 MB |
+| Linux, 64-bit Intel or AMD, glibc 2.28 or newer | [Porchlight-Beta-5-Linux.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-Linux.tar.gz) | 68.9 MB |
+| Any computer with Python 3.9 or newer, Intel Macs too | [Porchlight-Beta-5-Python.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-Python.zip) | 35.1 MB |
+| No installer: copy it to the card yourself | [Porchlight-Beta-5-SD-card.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-SD-card.zip) | 75.2 MB |
+| Source code | [Porchlight-Beta-5-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/Porchlight-Beta-5-source.tar.gz) | 13.8 MB |
 
-You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/SHA256SUMS). Older versions are on the [releases page](https://github.com/KOStudiosLLC/Porchlight/releases).
+You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-5/SHA256SUMS). Older versions are on the [releases page](https://github.com/KOStudiosLLC/Porchlight/releases).
 
 ## Install
 
@@ -122,6 +122,16 @@ You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/
 **Without the installer:** back up your card, unpack `SD-card.zip` and copy what is in its folder `SD card` to the top of the card. On a Mac, choose **Merge**, never Replace. It already holds TWiLight Menu++ v27.25.1. [More in the guide](https://kostudiosllc.github.io/Porchlight/guide.html#by-hand).
 
 Setup keeps every file it replaces, leaves your games and saves alone, and can take Porchlight off again. The DSi's own memory is never touched. Updates, removal and card problems are covered in the [guide](https://kostudiosllc.github.io/Porchlight/guide.html).
+
+## Updates
+
+Porchlight can update itself over Wi-Fi: press **SELECT** and choose **Check for updates**. Your games, saves, themes and settings stay as they are. If a new version doesn't start well, the old one comes back by itself. It asks before it looks for updates on its own, and sends nothing about you, your DSi or your games.
+
+Coming from Beta 5 or older? This one time, use Setup again.
+
+## Your old menu stays, too
+
+Setup keeps the TWiLight Menu++ you had before on the same card, and the DSi switches between the two. Press **SELECT** and choose **TWiLight Menu++**. To come back, hold **L** and **R** while you turn the DSi on. Both use the same games and saves.
 
 ## Good to know
 

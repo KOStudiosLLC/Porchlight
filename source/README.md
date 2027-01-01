@@ -1,8 +1,8 @@
-# Porchlight Beta 4
+# Porchlight Beta 5
 
 Published by KO Studios
 
-This folder is the complete source of Porchlight Beta-4, a home menu for the Nintendo DSi, and of its installer.
+This folder is the complete source of Porchlight Beta-5, a home menu for the Nintendo DSi, and of its installer.
 
 | Folder | What | Stands on |
 |---|---|---|
@@ -33,6 +33,17 @@ For the zip that people copy to the card by hand, unpack the Python download and
 `python3 desktop/release/make_card_zip.py PYTHON_DOWNLOAD OFFICIAL_FOLDER NEW.zip`
 
 To bundle Python on a supported computer, see `desktop/release/pack_program.py`. It takes PyInstaller, NumPy, Pillow, lz4 and pypdfium2 from the folder you name.
+
+## Updates
+`menu/updates` is the program that fetches a new version over Wi-Fi. `build/updates-page` names the page it asks, and `menu/romsel_dsimenutheme/arm9/source/porchlight/porchKeys.h` holds the public halves of the keys it trusts.
+The DSi asks that page for a file and sends nothing about the person, the console or the games.
+
+A DSi takes only updates that are signed with one of those keys. To give out a version of your own, put in your own page and your own keys:
+1. Make an Ed25519 key, in a YubiKey (`ykman piv keys generate -a ed25519 9c public.pem`) or as a file (`openssl genpkey -algorithm ed25519 -out secret.pem`, then `openssl pkey -in secret.pem -pubout -out public.pem`). `python3 installer/yubikey.py lines public.pem` writes its public half the way `porchKeys.h` holds it.
+2. `python3 installer/make_update.py KIT_FOLDER OFFICIAL_FOLDER NUMBER NEWS.txt NEW_FOLDER versions.txt --key public.pem SIGN_FOLDER` leaves `SIGN_FOLDER/head.bin` and stops. Sign that file with `installer/yubikey.py sign public.pem SIGN_FOLDER` or `openssl pkeyutl -sign -rawin -inkey secret.pem -in head.bin -out head.sig`. The same call again then makes the files for the page. Each version needs a higher number than the one before.
+3. `python3 installer/make_kit.py --list KIT_FOLDER NEW_FOLDER/version.lst` puts the signed list into the kit, and `--check` says whether the kit may go out.
+
+Steps 1 and 2 need the Python package `cryptography`. For a trial, build with `TRIAL_KEY=1` and leave `--key` out. Everybody has that key, so never give such a build to anyone.
 
 ## Version history
 Keep the newest entry first in `versions.txt`. The first heading must use the version in `VERSION` and the date of that build. The build checks the text and produces `gameinfo/versions.bin`.

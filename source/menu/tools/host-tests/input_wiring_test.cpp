@@ -122,7 +122,18 @@ static unsigned readPad();
 static unsigned judge(unsigned keys, uint32_t events = 0);
 
 static inline unsigned startPictureMash(unsigned pad) { return pad; }      // startPicture.cpp: nobody has hurried through the scene here
-static inline unsigned tilePagePad(unsigned pad) { return pad; }   // graphics/tilePageMenu.h: no page of wide tiles is up here
+// graphics/tilePageMenu.cpp: what a page of wide tiles leaves of the pad. Its own text, with the page's state and its reader as stand-ins (the page takes everything).
+enum : uint8_t { Off, Bare, On };
+static volatile uint8_t stage = Off;
+static uint8_t pageUp = Off;                           // the state the next run has
+static volatile int sunk = 0;
+static volatile unsigned sooner = 0;
+struct touchPosition { int px = 0, py = 0; };
+static void touchRead(touchPosition *) {}
+namespace TilePage { static unsigned keys(unsigned, int, int) { return 0; } }
+static int unfolds = 0;                                // the page that is up is being uncovered out of a notice
+struct Worn { void *pill = nullptr; }; static Worn worn, *const w = &worn;
+// TILEPAGE_GLUE
 // NAVINPUT_GLUE
 
 // ---- reporting ----------------------------------------------------------------
@@ -158,7 +169,7 @@ static void freshState() {
     powerTapPosted = false; volumeReadable = false; lastVolume = -1; lastVolumeEnds = -1; volumeEndPressed = false; hudKeysPrev = 0;
     consoleHead = consoleCount = consoleOverflow = 0; g_volume = 10; g_volumeEnds = 0; g_brightness = 3;
     g_fifo04Sent.clear(); g_fifo04Handler = nullptr; g_fifo04Queued = 0;
-    g_pad = 0; vblankCount = 100;
+    g_pad = 0; vblankCount = 100; stage = pageUp; worn.pill = unfolds ? &unfolds : nullptr;
 }
 
 // Frames 1..last: pad changes at a frame land before that VBlank (Down/Up) or
@@ -658,6 +669,22 @@ int main() {
         expect(!has(r.downs, KEY_RIGHT) || r.downs.front().first == 10, "SELECT", "Details: RIGHT held under SELECT reaches no read after SELECT goes down");
         r = play(FDsiBrightness, {dn(10, Sel), up(14, Sel)}, 40, CtxSelectMenu);
         want("SELECT", "the SELECT menu: a SELECT tap closes it when let go", r, {}, {{14 + G, ActMenuClose}});
+        // The same under a page of wide tiles, which has the pad to itself: SELECT stays down for the arbiter for as long as it is down.
+        for (unsigned up_ : {(unsigned)Bare, (unsigned)On}) {
+            for (unfolds = 0; unfolds < (up_ == On ? 2 : 1); ++unfolds) {
+            pageUp = (uint8_t)up_; const std::string at = unfolds ? "the page opens out of a notice: " : up_ == On ? "the page is up: " : "the page is made ready: ";
+            for (unsigned ctx : {(unsigned)CtxSelectMenu, (unsigned)CtxDetails}) {
+                const unsigned act = ctx == CtxSelectMenu ? ActMenuClose : ActCoverInspect;
+                r = play(FDsiBrightness, {dn(10, Sel), up(14, Sel)}, 40, ctx);
+                want("SELECT", (at + "a SELECT tap counts when let go").c_str(), r, {}, {{14 + G, act}});
+                r = play(FDsiBrightness, {dn(10, Sel), up(110, Sel)}, 140, ctx);
+                want("SELECT", (at + "SELECT held does nothing, held or let go").c_str(), r, {}, {});
+                r = play(FDsiBrightness, {dn(10, Sel), {18, PadEvent::Bright, 0}, up(24, Sel)}, 60, ctx);
+                want("SELECT", (at + "SELECT+VOL is brightness alone").c_str(), r, {}, {});
+            }
+            }
+        }
+        pageUp = Off; unfolds = 0;
         // The reader owns the pad: a SELECT tap there is nothing of Details'.
         r = play(FDsiBrightness, {{5, PadEvent::Reader, 0}, dn(10, Sel), up(14, Sel)}, 40, CtxDetails);
         want("SELECT", "the cover reader: a SELECT tap opens nothing (not the cover again)", r, {}, {});

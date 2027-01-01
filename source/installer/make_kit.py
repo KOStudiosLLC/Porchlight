@@ -138,6 +138,22 @@ def check_history(data, version):
         seen.add(label)
     if pos != size: bad('has extra data')
 
+def same_list(folder, files):
+    """The signed list in a kit names exactly the kit's own files, or the DSi would take its own Porchlight for a changed one."""
+    f = next((f for f in files if f['to'] == kit.LISTED), None)
+    if f is None: sys.exit('make_kit: no signed list (%s): a DSi with this kit could never update itself' % kit.LISTED)
+    d = (Path(folder) / 'files' / f['from']).read_bytes(); v = kit.own_version(d)
+    if v is None: sys.exit('make_kit: %s is damaged' % kit.LISTED)
+    want = {x['to']: x['made'] for x in files if not x.get('take') and not x.get('changes') and x['to'] not in (kit.BOOT, kit.LISTED)}
+    if {n: s for n, (_, s) in v[2].items()} != want: sys.exit('make_kit: the signed list is another version\'s: ' + ', '.join(sorted(n for n in {*want, *v[2]} if want.get(n) != v[2].get(n, (0, None))[1])))
+    return d, v
+def add_list(folder, signed):
+    """A finished kit gets its signed list (tools/make_update.py makes that from the kit itself). It is the kit's first file."""
+    folder = Path(folder); k = json.loads((folder / 'kit.json').read_text('utf-8')); d = Path(signed).read_bytes()
+    if any(f['to'] == kit.LISTED for f in k['files']): sys.exit('make_kit: this kit has its list already')
+    files = [{'to': kit.LISTED, 'from': 'version.lst', 'sum': kit.sha(d), 'made': kit.sha(d)}, *k['files']]; (folder / 'files/version.lst').write_bytes(d); _, v = same_list(folder, files)
+    if v[0] != k['version'].removeprefix('desk only, '): sys.exit('make_kit: the signed list is for %s, the kit is %s' % (v[0], k['version']))
+    (folder / 'kit.json').write_text(json.dumps({**k, 'files': files}, indent=1), 'utf-8')
 def check(folder, official):
     """A finished kit: whole, none of the stopped ones, no bytes of other people's files in it, and nothing of the developers' tool."""
     folder = Path(folder); have = {n: (Path(official) / n).read_bytes() for n in SOURCES}
@@ -156,6 +172,7 @@ def check(folder, official):
     check_home({f['to'][len(HOME):]: folder / 'files' / f['from'] for f in files
                 if f['to'].startswith(HOME) and f.get('from') and not f.get('take')})
     by_name = {f['to']: f for f in files}
+    if T + 'updates.srldr' in by_name and same_list(folder, files)[0][28]: sys.exit('make_kit: the signed list is signed with the test key')
     for required in (TITLE, kit.BOOT, T + 'extras/start.bin', T + 'dsimenu.srldr',
                      B, '_nds/nds-bootstrap-nightly.nds', T + 'settings.srldr', T + 'manual.srldr',
                      T + 'gameinfo/versions.bin', T + 'gameinfo/groups.bin'):
@@ -212,7 +229,7 @@ def make(built, official, out, version):
     check_home({name: Path(built) / HOME[5:] / name for name in HOME_FILES})
     out = Path(out); (out / 'files').mkdir(parents=True); have = {n: (Path(official) / n).read_bytes() for n in SOURCES}; files = []
     # the loader goes on under both names, so that it is ours whichever the Settings say; the menu goes last, so a card pulled out half way still starts the old one
-    for to, src in ((B, '_nds/nds-bootstrap-nightly.nds'), ('_nds/nds-bootstrap-nightly.nds',) * 2, *[((HOME + name),) * 2 for name in HOME_FILES], (T + 'gameinfo/library.pack',) * 2, (T + 'gameinfo/groups.bin',) * 2, (T + 'gameinfo/library-credits.md',) * 2, *([(T + 'gameinfo/versions.bin',) * 2] if (Path(built) / 'TWiLightMenu/gameinfo/versions.bin').is_file() else []), (T + 'manual.srldr',) * 2, (T + 'settings.srldr',) * 2, (TITLE,) * 2, (T + 'dsimenu.srldr',) * 2):
+    for to, src in ((B, '_nds/nds-bootstrap-nightly.nds'), ('_nds/nds-bootstrap-nightly.nds',) * 2, *[((HOME + name),) * 2 for name in HOME_FILES], (T + 'gameinfo/library.pack',) * 2, (T + 'gameinfo/groups.bin',) * 2, (T + 'gameinfo/library-credits.md',) * 2, *([(T + 'gameinfo/versions.bin',) * 2] if (Path(built) / 'TWiLightMenu/gameinfo/versions.bin').is_file() else []), *([(T + 'updates.srldr',) * 2] if (Path(built) / 'TWiLightMenu/updates.srldr').is_file() else []), (T + 'manual.srldr',) * 2, (T + 'settings.srldr',) * 2, (TITLE,) * 2, (T + 'dsimenu.srldr',) * 2):
         if to == T + 'gameinfo/groups.bin': check_groups((Path(built) / src[5:]).read_bytes())
         d = (Path(built) / src[5:]).read_bytes(); name = Path(src).name; inside = kit.files_in(d) if to.endswith(('.nds', '.srldr', '.NDS')) else {}; a = add(to, have, inside)
         both = [n for n in a if n in inside and n != 'sound/defaultfx.bin']
@@ -236,5 +253,6 @@ def make(built, official, out, version):
     (out / 'kit.json').write_text(json.dumps({**({'desk': True} if DESK else {}), 'version': 'desk only, ' + version if DESK else version, 'official': {'name': OFFICIAL, 'how': HOW, 'programs': {n: kit.sha(d) for n, d in have.items()}}, 'files': files}, indent=1), 'utf-8')
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--check': check(*sys.argv[2:]); print('this kit may go out:', sys.argv[2]); sys.exit()
+    if len(sys.argv) == 4 and sys.argv[1] == '--list': add_list(*sys.argv[2:]); print('the kit has its signed list:', sys.argv[2]); sys.exit()
     if len(sys.argv) != 5: sys.exit(__doc__)
     make(*sys.argv[1:]); print('kit', sys.argv[3])

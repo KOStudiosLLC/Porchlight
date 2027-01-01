@@ -23,6 +23,8 @@ constexpr Said
 	kGame = {u"Can't install yet", u"Turn off \"Auto-start last game\""},
 	kHang = {u"Hold POWER to turn off", u"Wi-Fi stopped working"};
 inline std::u16string number(unsigned n) { std::u16string o; do o.insert(o.begin(), char16_t(u'0' + n % 10)); while (n /= 10); return o; }
-inline std::u16string of(const char *t) { std::u16string o; for (; *t; ++t) o += (unsigned char)*t < 0x80 ? char16_t(*t) : u'?'; return o; }      // a version's number
+// A version as people read it. Files and addresses are called "Beta-5" (porchPack.h), a screen says "Beta 5".
+inline std::string called(const char *t) { std::string o; for (; *t && *t != '\n'; ++t) o += *t == '-' ? ' ' : *t; return o; }
+inline std::u16string of(const char *t) { std::u16string o; for (char c : called(t)) o += (unsigned char)c < 0x80 ? char16_t(c) : u'?'; return o; }
 inline std::u16string with(std::u16string t, const std::u16string &in) { const size_t at = t.find(u"%s"); return at == t.npos ? t : t.replace(at, 2, in); }
 }

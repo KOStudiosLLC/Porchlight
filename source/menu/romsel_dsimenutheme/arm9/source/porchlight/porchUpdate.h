@@ -83,7 +83,7 @@ class Update {
 	unsigned at = 0, tries = 0;                                             // which file, how often
 	uint32_t row = 0, rowAt = 0, done = 0, size = 0, synced = 0;            // rowAt: so far in this row; done: so far in this file
 	uint32_t want = 0, got = 0, whole = 0, looked = 0;                      // to fetch; fetched; for the words on the screen
-	uint16_t mask = 0, uses = 0;                                            // the places that change; the running files that have to be ours to the byte: every program, and what is replaced
+	uint32_t mask = 0, uses = 0;                                            // the places that change; the running files that have to be ours to the byte: every program, and what is replaced
 	bool again = false;                                                     // going over what lies in the part already
 	Seen *seen = nullptr; uint32_t seenCount = 0;
 	Stretch list{}, ahead{};
@@ -125,11 +125,11 @@ class Update {
 		if (h.listBytes != sizeof l + l.officials * sizeof(Official) + l.files * sizeof(File) + l.rows * sizeof(Row)) return false;
 		if (o ? fread(o, sizeof *o, l.officials, f) != l.officials : fseek(f, (long)(l.officials * sizeof(Official)), SEEK_CUR)) return false;
 		if (fread(files, sizeof *files, l.files, f) != l.files) return false;
-		uint32_t next = 0; uint16_t places = 1;
+		uint32_t next = 0; uint32_t places = 1;
 		for (unsigned i = 0; i < l.files; i++) {
 			const File &x = files[i];
 			if (!word(x.path, sizeof x.path) || strncmp(x.path, "/_nds/", 6) || strstr(x.path, "..") || x.firstRow != next || x.rows > l.rows - next || !x.place || x.place >= PorchSwitch::kFiles || places >> x.place & 1) return false;
-			next += x.rows; places |= (uint16_t)(1u << x.place);
+			next += x.rows; places |= (1u << x.place);
 		}
 		return next == l.rows;
 	}
@@ -247,9 +247,9 @@ class Update {
 		for (unsigned i = 0; i < old.files; i++) if (!newsOnly(running[i].place) && length(path(p, running[i].path)) != running[i].bytes) return stop(NotOurs);
 		if (!foldersThere()) return stop(NeedsComputer);
 		mask = 1;                                                       // version.lst is always another one
-		for (unsigned i = 0; i < lh.files; i++) { const File *r = runningAt(file[i].place); if (!r || r->bytes != file[i].bytes || memcmp(r->sum, file[i].sum, 32) || strcmp(r->path, file[i].path)) mask |= (uint16_t)(1u << file[i].place); }
+		for (unsigned i = 0; i < lh.files; i++) { const File *r = runningAt(file[i].place); if (!r || r->bytes != file[i].bytes || memcmp(r->sum, file[i].sum, 32) || strcmp(r->path, file[i].path)) mask |= (1u << file[i].place); }
 		uses = 0;
-		for (unsigned i = 0; i < old.files; i++) { if (!has(running[i].place)) mask |= (uint16_t)(1u << running[i].place); if (!newsOnly(running[i].place) && (mask >> running[i].place & 1 || !wordsOnly(running[i].place))) uses |= (uint16_t)(1u << i); }       // no longer needed; and what has to be ours to the byte
+		for (unsigned i = 0; i < old.files; i++) { if (!has(running[i].place)) mask |= (1u << running[i].place); if (!newsOnly(running[i].place) && (mask >> running[i].place & 1 || !wordsOnly(running[i].place))) uses |= (1u << i); }       // no longer needed; and what has to be ours to the byte
 		at = 0; row = 0; rowAt = 0; want = whole = 0; state = LookPieces;
 		return true;
 	}
@@ -441,7 +441,7 @@ public:
 	Phase now(void) const { return state; }
 	const Head &head(void) const { return head_; }
 	const Head &runs(void) const { return was; }
-	uint16_t files(void) const { return mask; }
+	uint32_t files(void) const { return mask; }
 	// Once the lists were compared: does it end the games that wait?
 	bool endsGames(void) const {
 		for (unsigned i = 0; mask && i < lh.files; i++) if (mask >> file[i].place & 1 && Games::endedBy(file[i].path)) return true;
