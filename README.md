@@ -110,7 +110,7 @@ This beta is not for the 3DS or 2DS, and not for flashcards. Pausing and Quick S
 | No installer: copy it to the card yourself | [Porchlight-Beta-4-SD-card.zip](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-SD-card.zip) | 74.7 MB |
 | Source code | [Porchlight-Beta-4-source.tar.gz](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/Porchlight-Beta-4-source.tar.gz) | 13.8 MB |
 
-You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/SHA256SUMS).
+You can compare your download with [SHA256SUMS](https://github.com/KOStudiosLLC/Porchlight/releases/download/beta-4/SHA256SUMS). Older versions are on the [releases page](https://github.com/KOStudiosLLC/Porchlight/releases).
 
 ## Install
 
