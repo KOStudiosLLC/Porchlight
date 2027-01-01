@@ -2078,12 +2078,13 @@ unsigned gamePreviewDisplayedCoverage() {
     return displayedCoverage;
 }
 
+bool gamePreviewNotNow = false;
 bool gamePreviewCaseFallback() {
 #ifdef HOME_GUEST
 	if (homeMenuHeldBox()) return true;
 #endif
 	// A clip added since the catalogue was made is there all the same.
-	if (unavailable) return true;
+	if (unavailable || gamePreviewNotNow) return true;
 	const bool noneFound = probeLookup(titleStem) <= PkNone;
 	return (noneFound && navPreviewKnownAbsent(CURPOS + PAGENUM * 40)) || noPlaceFor(CURPOS, noneFound);
 }

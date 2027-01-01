@@ -18,6 +18,16 @@ YourDsi::Parts YourDsi::parts;
 bool YourDsi::front = false;
 namespace {
 using namespace YourDsi;
+#if HOME_UPDATES
+// "Automatic updates" in Home: the menu looks for updates (porchlight/porchUpdates.twl.cpp), here the choice is only kept. Without the pointers of Parts: those need code outside this page, and Home has no room to spare.
+bool updatesLine() { return true; }
+int updatesNow() { return (int)ms().updates; }
+void updatesChosen(int n) { ms().updates = n; }
+#else
+bool updatesLine() { return parts.updates && parts.updatesChoose; }
+int updatesNow() { return parts.updates(); }
+void updatesChosen(int n) { parts.updatesChoose(n); }
+#endif
 std::u16string w(const std::string &s) { return pageWords(s); }
 
 TileGo leaveSaved() {                                  // back, once all is written. The message stands in the page's place: B there leads out
@@ -30,7 +40,11 @@ TileGo leaveSaved() {                                  // back, once all is writ
 int round(int at, int by, int n) { return ((at + by) % n + n) % n; }
 
 struct Page final : TileSheet {
-	enum Line : u8 { Update, Paused, Themes, Brightness, Music, Previews, Sound, Artwork, Startup, OpensOn, Language, Clock, Updates, Check, Group, Sort, Folders, Hidden, Folder, GameCard, GbaMode, Booklet, DsiMenu, SystemSettings, MoreSettings, Reset, All };
+	enum Line : u8 { Update, WhatsNew, Paused, Themes, Brightness, Music, Previews, Sound, Artwork, Startup, OpensOn, Language, Clock, Updates, Check, Group, Sort, Folders, Hidden, Folder, GameCard, GbaMode, Booklet, DsiMenu,
+#ifndef HOME_GUEST
+		Twilight,
+#endif
+		SystemSettings, MoreSettings, Reset, All };
 	u8 at[All]; int n = 0, still = 0, bright = -1; Slot card = Slot::None;
 #ifndef HOME_GUEST
     int turnLine = -1, turnShift = 0;
@@ -42,6 +56,10 @@ struct Page final : TileSheet {
 		ms().dsiSplash > 0 ? ms().dsiSplash : ms().dsiSplashOnCard > 0 ? ms().dsiSplashOnCard : 1, navLibraryCaseArt()};
 	struct { bool ours = false, was = false; } skip;
 	Parts::News news; bool newsThere = false;
+#ifndef HOME_GUEST
+	bool unread = false;                               // "What's new", after an update
+	bool other = false;                                // the TWiLight Menu++ from before is on the card
+#endif
 	std::string theme;                                 // the one that shows
 
 	Page() { title = w(STR_YD_YOUR_DSI); back = w(STR_BACK); }
@@ -50,10 +68,15 @@ struct Page final : TileSheet {
 	bool there(int l) const {
 		switch (l) {
 		case Update: return newsThere;
+#ifdef HOME_GUEST
+		case WhatsNew: return false;
+#else
+		case WhatsNew: return unread;
+#endif
 		case Paused: return parts.paused && parts.paused() > 0;
 		case Brightness: return navBrightnessThere();
 		case Sound: return ms().gamePreview;           // the clip's
-		case Updates: return parts.updates && parts.updatesChoose;
+		case Updates: return updatesLine();
 		case Check: return parts.server && !(newsThere && news.what.empty());      // the same page as "Update available"
 		case SystemSettings: return systemSettingsThere();
 #ifdef HOME_GUEST
@@ -64,12 +87,20 @@ struct Page final : TileSheet {
 		case GbaMode: return offers(YourDsi::Gba);
 		case Booklet: return offers(YourDsi::Manual);
 		case DsiMenu: return offers(YourDsi::Menu);
+#ifndef HOME_GUEST
+		case Twilight: return other;
+#endif
 		case MoreSettings: return offers(YourDsi::More);
 		default: return true;
 		}
 	}
 	void lay() { n = 0; for (int l = 0; l < All; ++l) if (there(l)) at[n++] = l; }
-	void comes() override { news = {}; newsThere = parts.news && parts.news(news); lay(); navBrightnessAsk(); bright = navBrightness(); card = slot(); theme = themeStands(); }
+	void comes() override {
+#ifndef HOME_GUEST
+		unread = newsUnread(); other = parts.twilight && parts.twilight(0);
+#endif
+		news = {}; newsThere = parts.news && parts.news(news); lay(); navBrightnessAsk(); bright = navBrightness(); card = slot(); theme = themeStands();
+	}
 	int lines() override { return n; }
 
 	// ---- the clip, the game case, the cover
@@ -102,6 +133,9 @@ struct Page final : TileSheet {
 		const auto one = [](int which, std::initializer_list<const std::string *> of) { return w(**(of.begin() + which)); };
 		switch (at[i]) {
 		case Update: is(STR_YD_UPDATE, news.version, STR_TP_OPEN); if (!news.what.empty()) { to.word = w(STR_YD_NO_UPDATE); to.value.clear(); } break;
+#ifndef HOME_GUEST
+		case WhatsNew: is(STR_MO_NEW, w(newsOf()), STR_TP_OPEN); break;
+#endif
 		case Paused: is(STR_YD_PAUSED, w(std::to_string(parts.paused())), STR_TP_OPEN); break;
 		case Themes: is(STR_TH_THEME, themeName(theme, 0), STR_TP_OPEN); break;
 		case Brightness: is(STR_YD_BRIGHTNESS, bright < 0 ? u"" : w(std::to_string(bright + 1) + " / 5"), STR_TP_CHANGE, true); break;
@@ -113,7 +147,7 @@ struct Page final : TileSheet {
 		case OpensOn: is(STR_YD_OPEN_TO, one(navLibraryOpensOn(), {&STR_YD_TO_RECENT, &STR_YD_TO_FOLDERS, &STR_YD_TO_LAST}), STR_TP_CHANGE, true); break;
 		case Language: is(STR_LANGUAGE, languageName(ms().guiLanguage), STR_TP_OPEN); to.say = w(STR_YD_GAMES_TOO); break;
 		case Clock: is(STR_YD_CLOCK, w(ms().show12hrClock ? STR_YD_12_HOUR : STR_YD_24_HOUR), STR_TP_CHANGE, true); break;
-		case Updates: is(STR_YD_UPDATES, one(2 - parts.updates(), {&STR_ON, &STR_YD_ASK_FIRST, &STR_OFF}), STR_TP_CHANGE, true); break;
+		case Updates: is(STR_YD_UPDATES, one(2 - updatesNow(), {&STR_ON, &STR_YD_ASK_FIRST, &STR_OFF}), STR_TP_CHANGE, true); break;
 		case Check: is(STR_YD_CHECK, u"", STR_TP_OPEN); break;
 		case Group:
 #ifndef HOME_GUEST
@@ -135,6 +169,9 @@ struct Page final : TileSheet {
 		case GbaMode: is(STR_YD_GBA, u"", STR_SAY_START); break;
 		case Booklet: is(STR_OPEN_MANUAL, u"", STR_TP_OPEN); break;
 		case DsiMenu: is(ms().consoleModel < 2 ? STR_YD_DSI_MENU : STR_3DS_HOME_MENU, u"", STR_TP_OPEN); break;
+#ifndef HOME_GUEST
+		case Twilight: is(STR_YD_TWILIGHT, u"", STR_TP_OPEN); break;
+#endif
 		case SystemSettings: is(STR_YD_SYSTEM, u"", STR_TP_OPEN); break;
 		case MoreSettings: is(STR_YD_MORE, u"", STR_TP_OPEN); break;
 		case Reset: is(STR_YD_RESET, u"", STR_TP_RESET); break;
@@ -157,7 +194,7 @@ struct Page final : TileSheet {
 			do to = round(to, by, 4); while (!porchlight() && (to == 0 || to == 2));
 			startup(to); break; }
 		case Clock: ms().show12hrClock = !ms().show12hrClock; break;
-		case Updates: parts.updatesChoose(2 - round(2 - parts.updates(), by, 3)); break;
+		case Updates: updatesChosen(2 - round(2 - updatesNow(), by, 3)); break;
 		#ifndef HOME_GUEST
         case Group:
             navLibraryGroupTurn(by); lay();
@@ -189,11 +226,20 @@ struct Page final : TileSheet {
 		told = refused = true;                         // said once; the next A goes there all the same
 		return TileGo::open(notSaved(k, w(STR_BACK), [this, out] { if (keep() != Kept::Yes) return TileGo::back(); due = false; return TileGo::under(out); }));
 	}
+#ifndef HOME_GUEST
+	TileGo switches() {                                // the rest happens when the screens are black (fileBrowse.cpp, leaveToUpdates)
+		if (due && keep() == Kept::Yes) due = false;
+		return TileGo::under(YourDsi::Twilight);
+	}
+#endif
 	TileGo press(int i) override {
 		switch (at[i]) {
 		case Update:
 			if (news.what.empty()) return leaves(YourDsi::Update);
 			return TileGo::open(news.again ? tileSay(news.what, news.why, w(STR_TP_TRY_AGAIN), [this] { return leaves(YourDsi::Update); }) : tileSay(news.what, news.why));
+#ifndef HOME_GUEST
+		case WhatsNew: return newsOpens();
+#endif
 		case Check: return leaves(YourDsi::Update);
 		case Paused: return parts.pausedPage ? TileGo::open(parts.pausedPage()) : TileGo::leave(YourDsi::PausedGames, true);
 		case Themes: return themes();
@@ -206,6 +252,13 @@ struct Page final : TileSheet {
 		case GbaMode: return leaves(YourDsi::Gba);
 		case Booklet: return leaves(YourDsi::Manual);
 		case DsiMenu: return leaves(YourDsi::Menu);
+#ifndef HOME_GUEST
+		case Twilight:
+			return TileGo::open(tileAsk(w(STR_YD_TWILIGHT_ASK), w(STR_YD_TWILIGHT_WHY), w(STR_FO_CANCEL), w(STR_YD_TWILIGHT_GO), [this] {
+				if (!parts.paused || parts.paused() <= 0) return switches();
+				return TileGo::instead(tileAsk(w(STR_YD_TWILIGHT_GAMES), w(STR_YD_TWILIGHT_LOST), w(STR_FO_CANCEL), w(STR_ASK_CLOSE_DO), [this] { return switches(); }));
+			}));
+#endif
 		case SystemSettings: return leaves(YourDsi::System);
 #ifdef HOME_GUEST
 		case MoreSettings: return leaves(YourDsi::More);

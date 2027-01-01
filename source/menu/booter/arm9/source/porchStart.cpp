@@ -4,7 +4,7 @@
 #include <fat.h>
 #include <cstdio>
 #include <cstring>
-#include "porchSwitch.h"
+#include "porchSides.h"
 #include "startWait.h"
 
 extern const DISC_INTERFACE __my_io_dsisd;
@@ -20,7 +20,7 @@ static bool nameOf(PorchSwitch::Volume &card, uint32_t number, char name[16]) {
 		const uint8_t *b = card.sector(card.sectorAt(v, 0));
 		if (!b || memcmp(b, "PORCHUP1", 8) || PorchSwitch::get32(b + 12) != number) continue;
 		int i = 0;
-		while (i < 15 && b[32 + i] > ' ' && b[32 + i] <= '~') { name[i] = (char)b[32 + i]; i++; }
+		while (i < 15 && b[32 + i] > ' ' && b[32 + i] <= '~') { name[i] = b[32 + i] == '-' ? ' ' : (char)b[32 + i]; i++; }	// files are called "Beta-5", people read "Beta 5"
 		name[i] = 0;
 		return i && !b[32 + i];
 	}
@@ -38,6 +38,36 @@ static void announced(PorchSwitch::Volume &card, const PorchSwitch::Record &r, b
 }
 #endif
 
+// The other menu of this card (porchSides.h): TWiLight Menu++ is the live one. And this program was started there, under its name for that: Porchlight is wanted back
+static bool twilight, home;
+bool porchTwilight(void) { return twilight; }
+void porchHome(void) { home = true; }
+
+// Before anything else, for what the update below knows lies under these names. False: it stands half-way, or nobody can tell: a mark that cannot be read may say so.
+// A card that never answers there goes on after ten times. step: L+R was for this change, whatever became of it
+static bool porchSides(PorchSwitch::Volume &card, bool held, bool &step) {
+	static PorchSides::Sides sides(card);
+	static int again;
+	const bool mark = sides.open() && sides.load();
+	if (card.unread()) return ++again >= 10;
+	if (!mark || !sides.halfWay()) sides.mended();
+	if (!mark) return true;
+	const bool back = held || home;
+	step = sides.halfWay() || sides.twilight() || sides.m.wanted == PorchSides::Twilight;
+#ifdef START_PICTURE
+	const bool to = sides.halfWay() ? sides.twilight() : sides.m.wanted == PorchSides::Twilight && !back, turns = sides.halfWay() || to != sides.twilight();
+	if (turns) startWaitUpdate(to ? "Starting TWiLight Menu++" : "Starting Porchlight", false);
+#endif
+	const bool moved = sides.start(back);
+	twilight = sides.twilight();
+	const bool half = sides.halfWay() && sides.saved();
+#ifdef START_PICTURE
+	if (turns && !half) startWaitThrough(moved && !twilight);
+#endif
+	nocashMessage(!half ? PorchSides::kCan : "two menus: half-way\n");
+	return !half;
+}
+
 static bool wentBack;
 bool porchWentBack(void) { return wentBack; }
 
@@ -47,12 +77,16 @@ static bool porchStart(void) {
 	static PorchSwitch::Switch files(card);
 	card.fresh();
 	if (!card.mount()) return !card.unread();	// not a card for us, or one that did not answer
+	scanKeys();
+	const uint32_t both = KEY_L | KEY_R;
+	const bool held = (keysHeld() & both) == both;
+	bool step = false;
+	if (!porchSides(card, held, step)) return false;
+	if (twilight) return true;			// its files are none of the mark's: that one is at rest, and waits for ours
 	const bool mark = files.open() && files.load();
 	bool changed = false;
 	if (mark) {
-		scanKeys();
-		const uint32_t both = KEY_L | KEY_R;
-		const bool back = (keysHeld() & both) == both;
+		const bool back = held && !step;		// L+R was for the other menu: one power-on goes one step
 #ifdef START_PICTURE
 		announced(card, files.r, back);			// how long it takes is the card's affair
 #endif

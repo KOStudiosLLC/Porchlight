@@ -44,7 +44,7 @@ body:
     id: version
     attributes:
       label: Which Porchlight version?
-      placeholder: Beta 4
+      placeholder: Beta 5
     validations:
       required: true
   - type: input

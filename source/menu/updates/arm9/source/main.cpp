@@ -1,6 +1,7 @@
 // updates.srldr - Porchlight looks for a new version of itself and puts it together: out of an update file somebody copied to the card, or over Wi-Fi. A program
 // of its own, so the menu needs no radio, and this work has the console to itself. A file comes first; then nothing of Wi-Fi is asked for or switched on.
 //   argument 1: "page"   somebody opened it: it looks at once and shows how it goes
+//               "take"   the same, and "Update now" was pressed in the menu already, under the news: what it finds is fetched at once
 //               "quiet"  the menu started it with the lid shut: black pages, one look, back to the menu. Opened lid: the ordinary start of Porchlight at once
 //               "auto"   the same, and what it finds is fetched too; it goes in at the next start
 //               ("quiet" does not look at files: the menu knows of them already)
@@ -19,6 +20,7 @@
 #include <arpa/inet.h>
 #include <cerrno>
 #include <ctime>
+#include <utility>
 #include "common/nds_loader_arm9.h"
 #include "porchFetch.h"
 #include "porchCopied.h"
@@ -151,7 +153,7 @@ unsigned games; bool sure, compared;     // so many wait and would not come back
 enum Mode { Page, Quietly, ByItself } mode;
 enum View { Looking, There, Asks, OnWay, Done, Newest, Sorry } view;
 // Start: BOOT.NDS, whose picture stands while the menu is read. Menu: straight to it, four seconds of black, for behind a shut lid.
-enum Out { Stay, Start, Menu, PowerOff } out; bool woken;                // woken: the lid was opened before the work was done
+enum Out { Stay, Start, Menu, PowerOff } out; bool woken, takes;         // woken: the lid was opened before the work was done; takes: "Update now" was pressed before this began
 int want; uint32_t viewAt, wantSince, tookAt; Fetch::Say why; bool lowBattery, notFirst, came;
 Copied *search; bool searching, nobody; FileSource *copied;              // the update files on the card; copied: the one that is read, else the page. nobody: there is no file, and no server was built in
 
@@ -195,13 +197,15 @@ void go(bool take) {
 	Alone::put("UP at %s", take ? "fetching" : "looking");
 	want = take ? 2 : 1; wantSince = ms(); if (take) tookAt = wantSince; turnTo(take ? OnWay : Looking);
 }
+// A version that came back is not fetched or put in again by itself. A person may: perhaps only the battery died at its first start, and if not, it comes back once more.
+uint32_t cameBack(void) { return mode == Page ? 0 : porch->refused(); }
 // Everything begins here, also when it is tried again: is there a file on the card? A person may try one again that was refused; by itself only if it was for want of
 // room, or for a card that did not take it. A damaged copy is left alone until it is another one.
 void begin(void) {
 	fetch->from(nullptr); delete copied; copied = nullptr; delete search; search = nullptr; lowBattery = notFirst = nobody = false; wantSince = ms(); turnTo(Looking);
-	sure = false; if (mode == Page && ready.number) { searching = false; turnTo(There); return; }
+	sure = false; if (mode == Page && ready.number) { searching = false; turnTo(There); if (std::exchange(takes, false)) go(true); return; }
 	const unsigned again = Copied::only(Copied::Room) | Copied::only(Copied::Else) | (mode == Page ? Copied::only(Copied::Computer) | Copied::only(Copied::Changed) : 0);
-	if (mode != Quietly) search = new (std::nothrow) Copied({"sd:", room, nullptr}, kKeys, kKeyCount, porch->refused(), wifiNote.no, again);
+	if (mode != Quietly) search = new (std::nothrow) Copied({"sd:", room, nullptr}, kKeys, kKeyCount, cameBack(), wifiNote.no, again);
 	searching = true;
 }
 bool outOfFile(void) {
@@ -233,7 +237,7 @@ void over(void) {
 	if (copied && why >= Fetch::NotSetUp) refused();
 	switch (why) {
 		case Fetch::Nothing: break;                                     // stopped by a key: whoever stopped it has said what comes next
-		case Fetch::Found: if (porch->now() != Porch::Waits && ready.number != fetch->new_().number) { news(fetch->new_(), "found"); whatsNew(); } turnTo(There); if (Alone::is || (mode == ByItself && !first)) go(true); else if (mode != Page) out = Menu; break;
+		case Fetch::Found: if (porch->now() != Porch::Waits && ready.number != fetch->new_().number) { news(fetch->new_(), "found"); whatsNew(); } turnTo(There); if (std::exchange(takes, false) || Alone::is || (mode == ByItself && !first)) go(true); else if (mode != Page) out = Menu; break;
 		case Fetch::Newest: turnTo(Newest); break;
 		case Fetch::Ready: news(fetch->new_(), "ready"); whatsNew(); if (mode == Page && porch->now() == Porch::Kept) { ready = fetch->new_(); if (!asks(true)) go(true); break; }          // it was here before anybody could be asked
 			turnTo(Done); break;
@@ -289,7 +293,7 @@ void railing(void) {
 	static uint32_t was, movedAt; static View of = Looking; uint32_t n[6]; fetch->parts(n); const uint32_t all = n[0] + n[2] + n[4], t = ms();
 	if (all != was || of != view) { was = all; of = view; movedAt = t; }
 	const unsigned m = minutesLeft(); const bool slow = view == OnWay && t - movedAt > 20000;
-	saidLeft = slow ? "Taking longer than usual" : std::string("Updating to ") + newer().version;
+	saidLeft = slow ? "Taking longer than usual" : "Updating to " + Words::called(newer().version);
 	saidRight = slow || view == Done || !m ? "" : std::to_string(m) + " min";
 	pageSays(saidLeft.c_str(), saidRight.c_str(), view == OnWay); pageWaits(view == OnWay && !fetch->far());
 }
@@ -359,7 +363,7 @@ void leave(void) {
 } // namespace
 
 int main(int argc, char **argv) {
-	mode = argc > 1 && !strcmp(argv[1], "auto") ? ByItself : argc > 1 && !strcmp(argv[1], "quiet") ? Quietly : Page;
+	mode = argc > 1 && !strcmp(argv[1], "auto") ? ByItself : argc > 1 && !strcmp(argv[1], "quiet") ? Quietly : Page; takes = argc > 1 && !strcmp(argv[1], "take");
 	tickInit(); pmSetSleepAllowed(false); setCpuClock(true); pageInit();
 	if (!fatInitDefault()) force();                                          // no card: the console's own start
 #if UPDATES_LOG
@@ -373,7 +377,7 @@ int main(int argc, char **argv) {
 		[](void *) { return wifi() && wfcGetNumSlots() > 0; }, [](void *) { return porch->prepare(); }, [](void *, Update &u) {
 			if (!porch->handOver(u, !sure && u.endsGames() && Games::waiting())) return false;
 			if (sure && u.endsGames()) Games::waiting(true);
-			return true; }, [](void *) { return porch->refused(); }, nullptr});
+			return true; }, [](void *) { return cameBack(); }, nullptr});
 	fetch = &f; f.textTo((uint8_t *)textOf, kMostTextBytes);
 	if (mode == Page) { lowerInit(); tilesShow(true); }          // behind a shut lid nobody sees the lower screen: it stays dark, and its pages are not made
 	begin(); pageShow(mode == Page);

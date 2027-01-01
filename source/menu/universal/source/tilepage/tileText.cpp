@@ -46,6 +46,12 @@ u32 fits(const char *t, u32 at, u32 end, const char16_t *w, int n, int room, Til
 u32 root(u32 n) { u32 r = 0, b = 1u << 30; while (b > n) b >>= 2; for (; b; b >>= 2) { if (n >= r + b) { n -= r + b; r = (r >> 1) + b; } else r >>= 1; } return r; }
 } // namespace
 
+// The name of a version's files is "Beta-5", people read "Beta 5". Home has no text with headings, and no room for this.
+#ifdef HOME_GUEST
+static inline void people(char16_t *, int) {}
+#else
+static void people(char16_t *w, int n) { std::replace(w, w + n, u'-', u' '); }
+#endif
 bool TileText::take(const char *t, u32 n, const char16_t *b, bool p) {
 	nTiles = nRows = nRests = 0; before = b; bytes = 0; prose = p;
 	if (n > 0xFFFF || !(text.reset(new (std::nothrow) char[n + 1]), text)) return false;
@@ -93,7 +99,7 @@ bool TileText::lay(const TileLook &look, Wide wide) {
 	nTiles = nRows = nRests = 0; thinHeads = false; tile_.reset(); row_.reset(); rest_.reset(); onePage = TilePage::Bar - look.top - Line;
 	if (!text) return false;
 	const int headRoom = look.cols * 8 - 2 * look.pad;
-	const auto name = [&](u32 a, u32 z, char16_t *w, bool narrow, int &n) { letters(text.get(), a, z, w, Letters, n); return wide(before, narrow) + wide(std::u16string_view(w, n), narrow); };
+	const auto name = [&](u32 a, u32 z, char16_t *w, bool narrow, int &n) { letters(text.get(), a, z, w, Letters, n); people(w, n); return wide(before, narrow) + wide(std::u16string_view(w, n), narrow); };
 	char16_t w[Letters]; int tiles = 0, rows = 0, news = 0;
 	walk(look, wide, [&] { ++tiles; }, [&](Kind k, u32 a, u32 z) {
 		++rows; news += k == First || prose;
@@ -124,7 +130,7 @@ bool TileText::lay(const TileLook &look, Wide wide) {
 std::u16string TileText::words(int i) const {
 	const Row &r = row_[i]; std::u16string o; char16_t w[Letters]; int n;
 	if (r.kind == Version && before) o = before;
-	for (u32 at = r.at, end = at + r.bytes; at < end;) { at = letters(text.get(), at, end, w, Letters, n); o.append(w, n); }
+	for (u32 at = r.at, end = at + r.bytes; at < end;) { at = letters(text.get(), at, end, w, Letters, n); if (r.kind == Version) people(w, n); o.append(w, n); }
 	return o;
 }
 int TileText::rowAt(int y) const {

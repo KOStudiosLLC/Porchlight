@@ -129,12 +129,12 @@ K.install(first, k1, say); K.install(first, k1, say); K.undo(first, say)
 ok(tree(first) == beforeFirst, 'a repeat install remembers creating untouched defaults')
 # --- pulled out at every single step
 class Pulled(Exception): pass
-place, unlink, steps = C._place, Path.unlink, [0, 0]
+place, unlink, rename, steps = C._place, Path.unlink, Path.rename, [0, 0]
 def tick():
     steps[0] += 1
     if steps[0] == steps[1]: raise Pulled
-def cut(at): steps[:] = [0, at]; C._place = lambda *a: (tick(), place(*a))[1]; Path.unlink = lambda p, **o: (tick() if p.exists() else 0, unlink(p, **o))[1]
-def whole(): C._place, Path.unlink = place, unlink
+def cut(at): steps[:] = [0, at]; C._place = lambda *a: (tick(), place(*a))[1]; Path.unlink = lambda p, **o: (tick() if p.exists() else 0, unlink(p, **o))[1]; Path.rename = lambda p, to: (tick(), rename(p, to))[1]
+def whole(): C._place, Path.unlink, Path.rename = place, unlink, rename
 def run(what, name, like, *after):
     """what() cut off before its 1st, 2nd ... change; after each cut every way on must end where it should."""
     at = 0
@@ -161,4 +161,70 @@ u = fresh('up', done1); K.install(u, T / 'kit2', say); r = K.look(u, T / 'kit2')
 v = fresh('upd', done1); newer = K.with_files((official / M.T / 'dsimenu.srldr').read_bytes(), {'new.txt': b'a newer official menu'}); C.write(v, M.T + 'dsimenu.srldr', newer); r = K.look(v, k1); ok(r['state'] == 'half' and r['notes'], 'an official update over it is noticed'); left = K.undo(v, say); ok(len(left) == 1 and (v / M.T / 'dsimenu.srldr').read_bytes() == newer and K.read_list(v) is None, 'taking off leaves the newer official file alone and says so')
 w = fresh('sly', done1); l = json.loads((w / K.LIST).read_text()); l['files']['_nds/../roms/nds/Game One.nds'] = {'is': K.sha(b'game'), 'was': None}; C.write(w, K.LIST, json.dumps(l).encode()); ok(fails(lambda: K.undo(w, say)) and (w / 'roms/nds/Game One.nds').exists(), 'a list that points outside its folder is refused')
 C.write(w, K.LIST, b'{'); ok('damaged' in K.look(w, k1)['problems'][0] and fails(lambda: K.install(w, k1, say), 'damaged'), 'a damaged list: says what to do')
+# --- a DSi that updated itself: the signed list on the card says to what
+import struct, zlib
+U = K.UPDATE; NEWS = M.T + 'gameinfo/news.bin'; GONE = M.T + 'gameinfo/library-credits.md'
+def listed(kit, number, out):
+    """update/version.lst of a kit, as tools/make_update.py writes it, without a signature: Setup does not look at that"""
+    k = K.read_kit(kit); made = K.finished(plain, k, official); rows = b''.join(struct.pack('<60sI32sIIBBH', b'/' + x.encode(), len(d), bytes.fromhex(K.sha(d)), 0, 0, i + 1, 0, 0) for i, (x, d) in enumerate(made.items()) if x != K.BOOT and not any(y.get('take') or y.get('changes') for y in k['files'] if y['to'] == x))
+    l = struct.pack('<8s4I', b'PORCHLS1', len(rows) // 108, 1, 0, 0) + bytes(96) + rows
+    out.write_bytes((struct.pack('<8s5IB3x16s48s32s', b'PORCHUP1', 1, number, 2, len(l), 0, 1, k['version'].encode(), b'official', __import__('hashlib').sha256(l).digest())).ljust(1024, b'\0') + l); return out
+def mark(moving, seq=1, whole=True):
+    r = (b'PLMARK1\0' + struct.pack('<I4B', seq, 2, 1, 0, moving)).ljust(2044, b'\1'); return (r + struct.pack('<I', zlib.crc32(r) ^ (not whole))).ljust(16384, b'\0')
+def stops(f, *words):
+    try: f()
+    except SystemExit as e: return all(w in str(e) for w in words)
+    return False
+l1 = listed(k1, 5, T / 'one.lst'); M.add_list(k1, l1); ok(stops(lambda: M.add_list(k1, l1), 'already') and stops(lambda: M.add_list(T / 'kit2', l1), 'another version'), 'a kit gets its own signed list, once, and no other')
+j = json.loads((T / 'kit2/kit.json').read_text()); j['files'] = [f for f in j['files'] if f['to'] != GONE]; (T / 'kit2/files/news.bin').write_bytes(b'a file the first one did not have'); x = K.sha(b'a file the first one did not have')
+j['files'].insert(3, {'to': NEWS, 'from': 'news.bin', 'sum': x, 'made': x}); (T / 'kit2/kit.json').write_text(json.dumps(j)); M.add_list(T / 'kit2', listed(T / 'kit2', 6, T / 'two.lst')); k2 = T / 'kit2'
+first = fresh('wifi0', plain); K.install(first, k1, say); r = K.look(first, k1); ok(r['state'] == 'ours' and r['needed'] == 0 and (first / K.LISTED).read_bytes() == l1.read_bytes(), 'Setup puts the signed list on the card')
+wifi = fresh('wifi', first); before = {p.relative_to(first).as_posix(): p.read_bytes() for p in first.rglob('*') if p.is_file() and p.stat().st_size < 1 << 26}; two = K.finished(wifi, K.read_kit(k2), official)
+for i, (x, d) in enumerate((x, d) for x, d in two.items() if x != K.BOOT and not x.startswith(M.T + 'extras/')): C.write(wifi, U + 'old/%02d.OLD' % i, before.get(x, b'')); C.write(wifi, x, d)
+C.write(wifi, GONE, K.NONE); C.write(wifi, U + 'in/03.NEW', b'cut off')
+for x in ('news.txt', 'wifi.bin', 'whatsnew.bin'): C.write(wifi, U + x, b'x')
+C.write(wifi, U + 'mark.bin', mark(0, 7) + mark(1, 6)); here = tree(wifi)
+r = K.look(wifi, k2); ok(r['state'] == 'ours' and r['version'] == '1.1' and not r['notes'] + r['problems'], 'updated by itself: whole, and called by its new name')
+r = K.look(wifi, k1); ok(r['state'] == 'ours' and any('newer Porchlight: 1.1' in x for x in r['notes']), 'an older Setup says that the card has a newer one'); ok(tree(wifi) == here, 'looking changes nothing')
+x = fresh('wifi-off', wifi); ok(K.undo(x, say) == [] and tree(x) == start and dirs(x) == dirs(plain), 'updated by itself, taken off: the card from before the first one, no folder left')
+x = fresh('wifi-old', wifi); K.install(x, k1, say); ok(all(K.sum_of(K.at(x, a)) == b for a, b in tree(first).items() if a != K.LIST) and not (x / NEWS).exists() and K.look(x, k1)['state'] == 'ours', 'an older Setup over it: every file is that one\'s'); ok(K.undo(x, say) == [] and tree(x) == start, 'and taken off')
+x = fresh('wifi-same', wifi); K.install(x, k2, say); r = K.look(x, k2); ok(r['state'] == 'ours' and r['needed'] == 0 and not (x / GONE).exists(), 'the same one over it'); ok(K.undo(x, say) == [] and tree(x) == start, 'and taken off')
+x = fresh('wifi-hand', wifi); C.write(x, menu, other); r = K.look(x, k2); ok(r['state'] == 'half' and r['notes'], 'a file that somebody changed since is still seen'); left = K.undo(x, say); ok(len(left) == 1 and 'dsimenu' in left[0] and {**tree(x), menu: 0} == {**start, menu: 0}, 'and stays when it is taken off')
+x = fresh('wifi-torn', wifi); C.write(x, K.LISTED, (x / K.LISTED).read_bytes()[:-7]); ok(K.look(x, k2)['state'] == 'half', 'a damaged list is not believed')
+for name, m, stop in (('wifi-cut', mark(0, 7) + mark(1, 8), True), ('wifi-cut2', mark(1, 7) + mark(0, 8, False), True), ('wifi-cut3', mark(1, 7) + mark(0, 8), False)):
+    x = fresh(name, wifi); C.write(x, U + 'mark.bin', m); was = tree(x)
+    if stop: ok(fails(lambda: K.undo(x, say), 'start it once') and tree(x) == was, 'cut off in the change-over: nothing is taken off before the DSi has started once'); K.install(x, k2, say); ok(K.look(x, k2)['state'] == 'ours', 'but Setup can put it on again')
+    else: ok(K.undo(x, say) == [] and tree(x) == start, 'the newer of the two marks counts')
+# the power went in the middle of the change-over: the list is the old one's again, other files are still the new one's. Setup puts the old one on, and the official files it kept stay the official ones
+for who, kit_ in (('wifi-half1', k1), ('wifi-half2', k2)):
+    x = fresh(who, wifi); C.write(x, K.LISTED, l1.read_bytes()); C.write(x, U + 'mark.bin', mark(1, 9) + mark(0, 8)); kept = {a: b for a, b in tree(x).items() if a.startswith(K.KEPT)}; K.install(x, kit_, say)
+    ok({a: b for a, b in tree(x).items() if a.startswith(K.KEPT)} == kept and K.look(x, kit_)['state'] == 'ours', 'cut off half-way, then Setup: the kept official files stay what they were')
+    C.write(x, U + 'mark.bin', mark(0, 9) + mark(0, 10)); ok(K.undo(x, say) == [] and {**tree(x), NEWS: 0} == {**start, NEWS: 0}, 'and it comes off cleanly after the next start')
+m = run(lambda d: K.undo(d, say), 'wifi-pulled', wifi, (K.undo, start)); ok(m > 20, 'taking it off, pulled out at each of %d changes: ends right' % m)
+# --- Porchlight and the TWiLight Menu++ from before on one card: the DSi has exchanged their files (porchSides.h), and the other one is live
+PAIRS = {**{x: K.KEPT + x for x in (M.TITLE, M.T + 'dsimenu.srldr', M.T + 'settings.srldr', M.T + 'manual.srldr', '_nds/nds-bootstrap-release.nds')}, K.SETTINGS: K.THEIRS}
+def sides(live, moving, seq):
+    b = struct.pack('<8sI8B', b'PLSIDES1', seq, live, live, moving, 0, len(PAIRS), 0, 0, 0).ljust(428, b'\0') + b''.join(struct.pack('<BB64s70s', x != K.SETTINGS, 0, b'/' + x.encode(), b'/' + o.encode()) for x, o in PAIRS.items())
+    b = b.ljust(3068, b'\0'); return b + struct.pack('<I', zlib.crc32(b))
+theirs = b'[SRLOADER]\nTHEME = 3\n'
+def switched(name, like, **put):
+    d = fresh(name, like); C.write(d, K.THEIRS, theirs); C.write(d, K.SETTINGS, (d / K.SETTINGS).read_bytes() + b'GAME_SFX = 2\n')
+    for x, o in PAIRS.items(): a, b = (d / x).read_bytes(), (d / o).read_bytes(); C.write(d, x, b); C.write(d, o, a)
+    C.write(d, K.SIDES, sides(0, 0, 4).ljust(8192, b'\0') + sides(1, 0, 5).ljust(8192, b'\0')); C.write(d, K.ENTRY, b'the start program'); return d
+def same(d, want, *but): return {a: b for a, b in tree(d).items() if a not in but} == {a: b for a, b in want.items() if a not in but}
+OWN = (K.SETTINGS, K.THEIRS, K.SIDES, K.ENTRY, K.LIST); off = {**start, K.SETTINGS: K.sha(theirs)}
+base = fresh('two-base', plain); K.install(base, k1, say); end = tree(base); two = switched('two', base); here = tree(two); r = K.look(two, k1); ok(r['state'] == 'ours' and not r['problems'] and any('switched to TWiLight' in x for x in r['notes']), 'switched to the other menu: still ours, and it is said'); ok(tree(two) == here, 'looking changes nothing')
+x = fresh('two-on', two); K.install(x, k1, say); ok(same(x, end, *OWN) and b'GAME_SFX' in (x / K.SETTINGS).read_bytes() and (x / K.THEIRS).read_bytes() == theirs and K.look(x, k1)['state'] == 'ours' and not K.look(x, k1)['notes'], 'Setup over it: Porchlight is live, each menu keeps its settings')
+ok(K.undo(x, say) == [] and tree(x) == off, 'and taken off'); x = fresh('two-off', two); ok(K.undo(x, say) == [] and tree(x) == off, 'taken off while the other menu is live: that one stays, with its own settings')
+m = run(lambda d: K.undo(d, say), 'two-pulled', two, (K.undo, off)); ok(m > 20, 'pulled out at each of %d changes: ends right' % m)
+x = fresh('two-moving', two); C.write(x, K.SIDES, sides(1, 1, 6).ljust(16384, b'\0')); was = tree(x); ok(K.look(x, k1)['problems'] and fails(lambda: K.install(x, k1, say), 'turn it on once') and fails(lambda: K.undo(x, say), 'turn it on once') and tree(x) == was, 'cut off half-way: nothing is touched before the DSi has started once')
+newer = bytearray((official / M.TITLE).read_bytes()); newer[-1] ^= 1; x = fresh('two-newer', two); C.write(x, M.TITLE, bytes(newer)); ok(K.undo(x, say) == [] and tree(x) == {**off, M.TITLE: K.sha(bytes(newer))}, 'the other menu brought up to date while it was live: that is the one that stays')
+x = fresh('two-lost', two); (x / M.T / 'manual.srldr').unlink(); K.install(x, k1, say); ok(same(x, end, *OWN, K.KEPT + M.T + 'manual.srldr') and K.look(x, k1)['state'] == 'ours', 'a file of the other menu deleted while it was live: Porchlight is whole again'); ok(fails(lambda: K.undo(x, say), 'kept copy', 'manual'), 'and taking it off says which one is missing')
+x = fresh('two-empty', two); C.write(x, M.T + 'manual.srldr', b''); K.install(x, k1, say, official); ok(same(x, end, *OWN) and K.undo(x, say) == [] and tree(x) == off, 'with the official folder given, the missing one comes from there')
+# a card that never had the nightly loader: the DSi gave the other menu its own loader under that name too
+NIGHT = '_nds/nds-bootstrap-nightly.nds'; assert K.read_list(base)['files'][NIGHT]['was'] is None and NIGHT not in PAIRS; PAIRS[NIGHT] = K.KEPT + NIGHT
+more = fresh('two-night-base', base); C.write(more, K.KEPT + NIGHT, (base / K.KEPT / '_nds/nds-bootstrap-release.nds').read_bytes()); x = fresh('two-night-home', more); C.write(x, K.KEPT + '_nds/nightly.new', b'half')
+ok(K.undo(x, say) == [] and tree(x) == start, 'the nightly name made for the other menu: gone when Porchlight is taken off')
+night = switched('two-night', more); ok(K.look(night, k1)['state'] == 'ours' and not K.look(night, k1)['problems'], 'the other menu live, its loader under both names'); x = fresh('two-night-on', night); K.install(x, k1, say)
+ok(same(x, end, *OWN, K.KEPT + NIGHT) and K.look(x, k1)['state'] == 'ours', 'Setup over that: Porchlight under all its names'); x = fresh('two-night-off', night); ok(K.undo(x, say) == [] and tree(x) == off, 'taken off while that menu is live: no nightly stays')
 print('PASS %d checks' % n)

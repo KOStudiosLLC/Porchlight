@@ -135,6 +135,7 @@ bool gameCaseArrives();   // a closed case is on its way in, or its artwork is
 bool gameCaseMoves();      // on its way in or out
 void gameCaseThemeCame();  // the stage has another theme's picture: what stood there stands on it again
 bool gameCaseFirstFromFile();   // its artwork file is there and open: no cover is needed
+void gameCaseFirstBegins();     // the same for a stage that has just become free (a clip has gone): the box comes in its own artwork, not in plain paper first
 bool gameCaseFirstReads();      // its artwork is being read: no cover is read beside it
 bool gameCaseFirst();     // a folder has just been opened, and its first game's box is looked for, read or on its way in
 #ifdef HOME_GUEST

@@ -66,6 +66,7 @@ bool hudVolumeVBlank();
 #ifndef HUD_HOST_NOTICE_CLIENT
 void hudNoticePrepare(uint16_t,uint16_t) {}
 void hudNoticeVBlank(const HudLaneFrame &) {}
+volatile bool hudNoticeAsking = false;
 #endif
 // What an OAM entry puts on screen (attributes as GBATEK describes them).
 struct HostSprite { bool shown; int x, y, w, h, tile, palette; bool bitmap; };

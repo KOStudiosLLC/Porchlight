@@ -2,6 +2,7 @@
 // written before it is seen, and what is not written yet, the movement waits for. Built in with WIDE_TILES=1.
 #pragma once
 #include "tileText.h"
+#include <functional>
 
 struct TileTextPage final : TileSelf {
 	explicit TileTextPage(TileText &t) : TileSelf(Text), text(t) {}
@@ -11,10 +12,15 @@ struct TileTextPage final : TileSelf {
 	bool ready() const override { return kept && whole(shown); }
 	void leaves() override;
 	void closes() override;
+#ifndef HOME_GUEST                                                           // (Home has no room, and no such page)
+	void box(TileBox &b) override { b.does = does; }
+	std::u16string does;                                                     // what A does, for the bar; set before the page comes. Empty: nothing
+#endif
 	// ---- vertical blank
 	TileEvent keys(unsigned pad, unsigned fresh, int x, int y);
 	bool scene();
 	int down() const { return shown; }
+	void firstTile(int &top, int &high) const { top = look.mid + (text.tiles() ? text.tile(0).y : 0) - shown; high = text.tiles() ? text.tile(0).high : 0; }      // the first tile on the screen
 	const u16 *row(int r) const;                                             // the map's entries for this row of the layer, counted from its first line
 private:
 	static constexpr int Strips = 32, Lines = 4, Ahead = 6, Behind = 2, Edges = 8, Columns = 28, None = -0x7FFFFFFF;
@@ -33,10 +39,15 @@ private:
 	void back(Strip &);
 };
 
-// The page of it: a TileSheet without lines, so A does nothing on it and B goes back.
+// The page of it: a TileSheet without lines, so B goes back, and A does nothing, or the one thing that follows from what was read: page.does in the bar, then() (no sound from here).
 struct TileTextSheet : TileSheet {
 	TileText read; TileTextPage page{read};
 	int lines() override { return 0; }
 	void line(int, TileLine &) override {}
 	TileSelf *own() override { return &page; }
+#ifndef HOME_GUEST
+	std::function<TileGo()> then;
+	static constexpr unsigned A = 1;                                         // KEY_A: not everybody who reads this has the keypad's names
+	TileGo key(unsigned keys, int) override { return keys & A && then ? then() : TileGo(); }
+#endif
 };

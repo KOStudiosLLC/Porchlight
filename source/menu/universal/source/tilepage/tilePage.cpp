@@ -134,6 +134,9 @@ struct Run {
 struct Edge {                                              // from the row into the page, and back
 	static constexpr int Last = TileScene::Refreshes;
 	volatile s8 dir = 0; u8 top = 0; volatile int at = -1, row = TileScene::Gone; volatile bool gone = false;      // row: TileScene's, for the blank
+#ifndef HOME_GUEST
+	bool still = false;                                    // the page stands in its place from the beginning (TilePage::unfolds())
+#endif
 	bool on() const { return dir; }
 };
 struct Held {                                              // everything a page needs while it is open: Home has no room for what lies there all the time
@@ -660,10 +663,21 @@ void TilePage::chosen(u8 *words, u8 *values) {
 	if (const Slot *const s = h && count ? slotOf(sel) : nullptr) lineRows(s->what, thin, words, values);
 }
 bool TilePage::hasLeft() { return !h || h->edge.gone; }
+#ifndef HOME_GUEST
+bool TilePage::unfolds(int &top, int &high) {
+	if (stage != Ready || !self || self->kind != TileSelf::Text) return false;
+	static_cast<TileTextPage *>(self)->firstTile(top, high); if (top >= Bar || high <= 0) return false;
+	h->edge.still = true; roomOthers = 3; return true;      // the frame's pictures are lent meanwhile
+}
+#endif
 bool TilePage::leave() {
 	if (stage != On || h->mv.on || h->mv.ends || h->edge.on() || !calm()) return false;
 	if (h->mv.over) turnOver();
-	const int irq = enterCriticalSection(); h->run.stop(); h->edge.at = -1; h->edge.dir = -1; leaveCriticalSection(irq);
+	const int irq = enterCriticalSection(); h->run.stop(); h->edge.at = -1; h->edge.dir = -1;
+#ifndef HOME_GUEST
+	h->edge.still = false;
+#endif
+	leaveCriticalSection(irq);
 	return true;
 }
 bool TilePage::open(TileTable &t, const TileLook &l, int first) {
@@ -962,6 +976,9 @@ void TilePage::blank() {
 		if (h->edge.row < TileScene::Gone) { v.except = sel; v.top = h->edge.top; }      // the pressed key is this line's tile
 		if (h->mv.ends && (h->mv.dir || h->mv.was.side)) rowsClear(h->mv.was.origin, h->mv.lo, h->mv.hi, -h->mv.was.side, look.cols + 2 * h->mv.was.side);
 		if (count) rowsLay(v, mapLo, mapHi); else if (self) selfLay(v, mapLo, mapHi); else { rowsClear(origin, mapLo, mapHi); mapLo = 0; mapHi = -1; }
+#ifndef HOME_GUEST
+		if (h->edge.still) TileHost::scroll(origin * 8, down); else
+#endif
 		TileHost::scroll(origin * 8 - std::min(TileScene::Gone - h->edge.row, 512 - (look.col + look.cols + v.side) * 8), down);      // the layer goes round: further out its last columns would come in on the left
 		if (h->mv.ends) { h->mv.ends = false; h->mv.over = true; }
 		if (h->run.x != h->run.seen) { if (h->run.x) TileHost::moreShow(h->run.x); h->run.seen = h->run.x; }

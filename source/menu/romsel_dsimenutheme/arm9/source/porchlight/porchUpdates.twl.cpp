@@ -41,6 +41,7 @@ extern const DISC_INTERFACE __my_io_dsisd;
 extern bool showdialogbox, dbox_showIcon, dbox_selectMenu; extern void bgOperations(bool waitFrame);
 #endif
 
+void porchOtherBack(void);                       // porchOther.twl.cpp
 namespace {
 constexpr const char *kProgram = "sd:/_nds/TWiLightMenu/updates.srldr";
 #if PORCH_ONLINE
@@ -65,9 +66,13 @@ void note(const char *what, const char *more = "") { char l[160]; snprintf(l, si
 bool have(void) { if (!porch) porch = new (std::nothrow) Porch(hands); return porch; }
 constexpr u32 kReady = 0x80000000u;             // in foundTold: that one was told of when it was ready, too
 void sayFound(const char *version, bool ready = false) {        // a line has room for 24 letters
-	char l[25]; const int n = (int)strcspn(version, "\n");
+	char l[25]; const std::string name = Words::called(version); version = name.c_str(); const int n = (int)name.size();
 	if (ready) snprintf(l, sizeof l, "Update %.*s is ready", n > 8 ? 8 : n, version); else snprintf(l, sizeof l, n > 4 ? "%.*s is available" : "Update %.*s is available", n > 11 ? 11 : n, version);
+#ifdef WIDE_TILES
+	hudNoticeAsks(NoticeDoes::Update, 0x5552, l, "What's new");        // and "Update now" stands there
+#else
 	hudNotice(0x5552, l, ready ? "Restart to install it" : "Press SELECT to see it");
+#endif
 }
 // A Head is about a kilobyte, and the lid can shut over a page that is deep in the stack already: they lie on the heap. Without memory nothing is said or written; the next start does it.
 std::unique_ptr<Head> room(void) { return std::unique_ptr<Head>(new (std::nothrow) Head); }
@@ -92,9 +97,19 @@ void over(void) {
 	if (!no.why) { if (News::says("refused") || (gone && News::says("found"))) { News::put("none", runs, "", ""); said = porch != nullptr; } return; }            // that file is gone: its parts go too
 	if (no.again) fileWaits = no.number;
 	News::place();
-	if (News::refused(runs, no.version, no.why, no.lack)) { tells = true; hudNotice(0x5550, "Couldn't install update", "Press SELECT to see why"); }         // said once for this file and this reason
+	if (News::refused(runs, no.version, no.why, no.lack)) { tells = true;
+#ifdef WIDE_TILES
+		hudNoticeAsks(NoticeDoes::Update, 0x5550, "Couldn't install update", "See why");
+#else
+		hudNotice(0x5550, "Couldn't install update", "Press SELECT to see why");
+#endif
+	}         // said once for this file and this reason
 }
-void isGood(void) { const auto h = room(); note("the new version is good"); if (h && porch->runs(h.get())) { News::put("now", h.get(), *h); char l[25]; snprintf(l, sizeof l, "Updated to %.8s", h->version); hudNotice(0x5553, l, "See Settings > Updates"); } said = true; }     // and the parts nobody needs go
+void isGood(void) { const auto h = room(); note("the new version is good"); if (h && porch->runs(h.get())) { News::put("now", h.get(), *h); char l[25]; snprintf(l, sizeof l, "Updated to %.8s", Words::called(h->version).c_str()); 
+#ifdef WIDE_TILES
+	if (YourDsi::newsUnread()) hudNoticeAsks(NoticeDoes::News, 0x5553, l, "What's new"); else
+#endif
+	hudNotice(0x5553, l); } said = true; }     // and the parts nobody needs go
 
 // What the updates program left: the console had to be restarted, there is a newer version, or it is on the card and goes in at the next start. Each is said
 // once; the lamp stays while the version waits.
@@ -114,6 +129,7 @@ void wifiSays(Porch::Now now) {
 }
 
 void first(void) {
+	porchOtherBack();
 	doing = Look;
 	if (!have()) return;
 	if (access("sd:" PORCH_UPDATE "/mark.bin", F_OK)) { wifiSays(Porch::Rests); return; }      // never an update here: nothing is taken, and nothing but the note of a look is read
@@ -152,7 +168,8 @@ static bool newsForPage(YourDsi::Parts::News &to) {
 	PorchWifi w; const bool not_ = doing != Over && !strcmp(l[0], "found") && w.read() && w.no.number && w.no.number == w.found && w.found == w.copied;      // the program did not take it, and the card has not been looked at since
 	if (!not_ && (!strcmp(l[0], "found") || !strcmp(l[0], "ready"))) {
 		if (!porchLampIs() && doing == Over) return false;                 // an old note: that one is in, or its file is gone
-		to.version = Words::of(l[2]); return !access(kProgram, F_OK);
+		if (const auto h = room(); h && have() && porch->runs(h.get()) && !strcmp(h->version, l[2])) return false;      // it runs already, and has yet to prove itself: until then the note is the old version's
+		to.version = Words::of(l[2]); to.file = l[2]; return !access(kProgram, F_OK);
 	}
 	if (!strcmp(l[0], "back")) { to.what = u"The update didn't work"; to.why = u"The old version is back"; return true; }
 	if (!not_ && strcmp(l[0], "refused")) return false;

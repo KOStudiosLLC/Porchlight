@@ -2264,6 +2264,14 @@ void d2OwnSprite(int x, int y, int w, int h, int unit) {
     const Shape &k = shapeOf(w, h);
     buildOver[nOver++] = {u16(k.shape << 14 | (y & 255) | ATTR0_COLOR_256), u16(k.size << 14 | (x & 511)), u16(unit | 1 << 10 | D2OwnPalette << 12)};
 }
+#ifndef HOME_GUEST
+void d2OwnPart(int x, int y, int w, int h, int unit, int flip, bool fades) {
+    if (y >= 192 || y + h <= 0 || x >= 256 || x + w <= 0) return;
+    if (nOver >= OverMax) { ++d2Stats.dropped; return; }
+    const Shape &k = shapeOf(w, h);
+    buildOver[nOver++] = {u16(k.shape << 14 | (y & 255) | ATTR0_COLOR_256 | (fades ? 1 << 10 : 0)), u16(k.size << 14 | (x & 511) | flip << 12), u16(unit | D2OwnPalette << 12)};
+}
+#endif
 void d2OwnPicture(int x, int y, int unit) {
     if (y >= 192 || y + 64 <= 0 || x >= 256 || x + 64 <= 0) return;
     if (nOver >= OverMax) { ++d2Stats.dropped; return; }

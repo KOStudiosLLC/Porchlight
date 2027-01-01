@@ -15,6 +15,7 @@ int porchUpdatesLidDue(void);            /* at once when the lid shuts and the p
 const char *porchUpdatesLid(int pictures);      /* once a picture while the lid is shut and all is black: the word to start updates.srldr with, or NULL */
 int porchUpdatesOnTrial(void);          /* before the page: this is a new version's first start. Nothing may start boot.nds again in it, that would be the next start and put the old one back */
 int porchUpdatesGoesIn(int asks);       /* 1, before the page: may a version that was kept back go in now? Then boot.nds has to be started at once. 0: it could not be started */
+int porchUpdatesOther(int asks);        /* the TWiLight Menu++ from before, on the same card (porchOther.twl.cpp). 0: is it there; 1: it is wanted at the next start, and 0 comes back when all is ready for it */
 #ifdef __cplusplus
 }
 #endif
@@ -29,4 +30,5 @@ int porchUpdatesGoesIn(int asks);       /* 1, before the page: may a version tha
 #define porchUpdatesLid(pictures) ((const char *)0)
 #define porchUpdatesOnTrial() 0
 #define porchUpdatesGoesIn(asks) 0
+#define porchUpdatesOther(asks) (asks)
 #endif

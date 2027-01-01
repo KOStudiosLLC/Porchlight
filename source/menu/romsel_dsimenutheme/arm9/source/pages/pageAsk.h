@@ -34,6 +34,9 @@ std::unique_ptr<TileSheet> pageWhy(const NavFileOps::Refusal &);
 std::unique_ptr<TileSheet> pageNews(const NavFileOps::Recovery &, std::string_view whereTitle = {});
 // NoManual, NoSettings, NoClassic, NoGameCard: the error's number, or `again` where it helps to turn the console off and on.
 std::unique_ptr<TileSheet> pageNoStart(Say, int error, bool again);
+#ifndef HOME_GUEST
+std::unique_ptr<TileSheet> pageNoSwitch(bool old);       // the change to the other menu of this card did not come about; old: BOOT.NDS cannot do it
+#endif
 // "Close Zelda?" (another game, `target`, is to start, and the held one can not stay paused) and "Close game?" (empty target). Always asked; what is known of the last save stands under it, and never
 // how much would be lost.
 struct LastSave { enum Known : u8 { Nobody, Never, Failed, At } known = Nobody; time_t at = 0, now = 0; };

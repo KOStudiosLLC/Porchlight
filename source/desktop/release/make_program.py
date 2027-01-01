@@ -4,7 +4,7 @@
 Start files on top, the program in "program", what goes on the card in "kit", everybody's terms in "licences" (from the source package).
 Stops when the kit may not go out (make_kit.py --check) or a licence text is missing. --test: a kit for tests only, not checked.
 --art: with the part that fetches box art from a web site."""
-import argparse, re, shutil, subprocess, sys
+import argparse, json, re, shutil, subprocess, sys
 from pathlib import Path
 H = Path(__file__).resolve().parent; W = H.parent; REL = H.parents[1] / 'installer'
 PROGRAM = {W / 'helper': ['setup.py', 'helper.py', 'card.py', 'manuals.py', 'labels.py', 'covers.py'], W / 'library': ['library.py', 'identity.py', 'pack.py'], REL: ['kit.py', 'rename_font.py']}
@@ -35,7 +35,8 @@ def main():
         for n in MAKER + ['programs/' + r for r in RECORDERS]:
             if not (o.maker / n).is_file(): sys.exit('make_program: %s is missing%s' % (o.maker / n, ': recorder/build.sh makes it' if '/' in n else ''))
             shutil.copyfile(o.maker / n, o.out / 'program/maker' / n); (o.out / 'program/maker' / n).chmod(0o755 if '/' in n else 0o644)
+    version = json.loads((o.kit / 'kit.json').read_text('utf-8'))['version'].replace('-', ' ')
     for n in ('README.txt', 'CREDITS.txt', 'Guide.html'):                      # they say nothing about previews when the maker is not in the download
-        page = (H / n).read_text('utf-8'); (o.out / n).write_text(re.sub('<!--/?maker-->\n?', '', page) if o.maker else re.sub('<!--maker-->.*?<!--/maker-->\n', '', page, flags=re.S), 'utf-8')
+        page = (H / n).read_text('utf-8'); assert page.count('@VERSION@') == 1, n; page = page.replace('@VERSION@', version); (o.out / n).write_text(re.sub('<!--/?maker-->\n?', '', page) if o.maker else re.sub('<!--maker-->.*?<!--/maker-->\n', '', page, flags=re.S), 'utf-8')
     print(o.out, sum(p.stat().st_size for p in o.out.rglob('*') if p.is_file()) >> 20, 'MB')
 if __name__ == '__main__': main()

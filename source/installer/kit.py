@@ -14,10 +14,11 @@ On the card: _nds/TWiLightMenu/setup/made.json is the list of what we put there,
 The loader's five work files are made too, where they are missing (WORK): a new card's first game starts without its long wait.
 So are the places for paused games (PAUSED), where the card has plenty of room: a new card's first game can be paused. undo() removes only play files that did not predate Setup.
 The list is written before anything else changes and goes last, so a card pulled out half way can go either way afterwards.
+A DSi can update Porchlight by itself. Then update/version.lst is that version's own list of files, and made.json is read as if Setup had put them on (followed()).
 The start's mark (extras/start.bin) is written by the menu at every start: "changes" in the lists. It is ours whatever is in it.
 A kit is a folder with kit.json (made by make_kit.py) and files/. Letters and skins that are not ours are not in it: they are read out
 of the official programs of the version that kit.json names, and put into ours here."""
-import hashlib, json, shutil, struct
+import hashlib, json, re, shutil, struct, zlib
 from rename_font import build as rename_font
 from pathlib import Path
 from card import Fail, ROOM, PART, copy, drop, has, inside, write
@@ -28,6 +29,9 @@ SETTINGS = '_nds/TWiLightMenu/settings.ini'; BOOT = 'BOOT.NDS'            # the 
 # and the logo then goes on by itself instead of waiting for a touch.
 FIRST = b'[SRLOADER]\nLANGUAGE_SET = 1\nREGION_SET = 1\nDSI_SPLASH = 0\nDSI_SPLASH_AUTO_SKIP = 1\nSHOWLOGO = 0\n'
 STAY = ('_nds', '_nds/TWiLightMenu', '_nds/nds-bootstrap')
+SIDES = SETUP + '/sides.bin'; THEIRS = SETUP + '/settings.ini'; ENTRY = 'Porchlight.nds'     # the switch between Porchlight and the TWiLight Menu++ from before, on the DSi
+HALF = 'A switch between the two menus was cut off on this card. Put it in the DSi and turn it on once, then run this again.'
+UPDATE = '_nds/TWiLightMenu/update/'; LISTED = UPDATE + 'version.lst'      # what the DSi's own updates leave on a card; the list of the version that runs
 
 def sha(data): return hashlib.sha256(data).hexdigest()
 def at(card, name):
@@ -180,6 +184,87 @@ def owned_places(card, receipt):
     owned = set(receipt.get('places', ())) if receipt else set()
     return sorted(n for n in PLAYED if n in owned or at(card, n) is None)
 
+# ---- a card that updated itself over Wi-Fi
+NONE = b'PLNONE1\n'                                                        # a file with just this in it: that version has no such file (porchSwitch.h)
+def own_version(d):
+    """(name, number, {file: (size, sum)}) of update/version.lst, or None when it is none. The DSi checks who signed it; here it only says which files are Porchlight's own."""
+    try:
+        if d[:8] != b'PORCHUP1' or d[1024:1032] != b'PORCHLS1' or hashlib.sha256(d[1024:]).digest() != d[96:128]: return None
+        many, skip = struct.unpack_from('<2I', d, 1032); files = {}
+        for i in range(many):
+            path, size, s = struct.unpack_from('<60sI32s', d, 1048 + 96 * skip + 108 * i); name = path.split(b'\0')[0].decode('ascii')
+            if not name.startswith('/_nds/'): return None
+            inside(name[1:]); files[name[1:]] = (size, s.hex())
+        return d[32:48].split(b'\0')[0].decode('ascii'), struct.unpack_from('<I', d, 12)[0], files
+    except (struct.error, ValueError, Fail): return None
+def followed(card, l):
+    """made.json after the DSi updated Porchlight: the files that are exactly those of the version on the card are ours too. Everything else stays as it was noted."""
+    p = at(card, LISTED); f = l['files'].get(LISTED)
+    if p is None or f is None or l['state'] != 'done' or sum_of(p) == f['is']: return l
+    d = p.read_bytes(); v = own_version(d)
+    if v is None: return l
+    want = {**{n: (len(NONE), sha(NONE)) for n, x in l['files'].items() if n not in v[2] and n.startswith('_nds/') and not x.get('changes') and n != BOOT}, **v[2], LISTED: (len(d), sha(d))}
+    two = sides(card); names = two['other'] if two and two['twilight'] else {}
+    for n, (size, s) in want.items():
+        x = l['files'].get(n); q = at(card, names.get(n, n))
+        if q is None or (x and (x.get('changes') or x['is'] == s)) or q.stat().st_size != size or sum_of(q) != s: continue
+        l['files'][n] = {**(x or {'was': None}), 'is': s, 'size': size}
+    l['version'] = v[0]; return l
+def changing(card):
+    """Was the power cut while the DSi changed from one version to the other? Then two names can lead to one file, and nothing below update/ may be removed until the DSi has started once."""
+    p = at(card, UPDATE + 'mark.bin'); d = p.read_bytes() if p else b''; best = None
+    for i in (0, 16384):
+        r = d[i:i + 2048]                                                  # porchSwitch.h: Record
+        if len(r) < 2048 or r[:8] != b'PLMARK1\0' or r[12] != 2 or zlib.crc32(r[:2044]) != struct.unpack_from('<I', r, 2044)[0]: continue
+        if best is None or struct.unpack_from('<I', r, 8)[0] > struct.unpack_from('<I', best, 8)[0]: best = r
+    return best is not None and best[15] != 0
+def sides(card):
+    """The two menus of this card, once somebody switched between them on the DSi (porchSides.h): which one is live, whether that stands half-way, and where the
+    other one's files lie: {name: kept name}. None: nobody ever did."""
+    p = at(card, SIDES); d = p.read_bytes() if p else b''; best = None
+    for i in (0, 8192):
+        r = d[i:i + 3072]
+        if len(r) < 3072 or r[:8] != b'PLSIDES1' or zlib.crc32(r[:3068]) != struct.unpack_from('<I', r, 3068)[0] or not 0 < r[16] <= 12: continue
+        if best is None or struct.unpack_from('<I', r, 8)[0] > struct.unpack_from('<I', best, 8)[0]: best = r
+    if best is None: return None
+    text = lambda q, n: best[q:q + n].split(b'\0')[0].decode('ascii', 'replace').lstrip('/')
+    pairs = {text(q + 2, 64): text(q + 66, 70) for q in range(428, 428 + 136 * best[16], 136)}
+    return dict(twilight=best[12] == 1, moving=best[14] != 0, other=pairs)
+def bring_home(card, l, s):
+    """Porchlight's files under their own names again, as the DSi does it, but by renaming. It may be cut off at any place: the next run goes on from what it finds."""
+    for n, o in s['other'].items():
+        if n == SETTINGS: mine = lambda p: p is not None and b'GAME_SFX' in p.read_bytes()
+        elif n in l['files']: mine = lambda p, f=l['files'][n]: p is not None and sum_of(p) in ours(f)
+        else: continue
+        here, kept, aside = at(card, n), at(card, o), at(card, o + '.x')
+        if here is not None and mine(here) or not mine(kept):
+            if aside is not None and kept is None: aside.rename(aside.with_name(aside.name[:-2]))      # cut off right before the last step
+            continue
+        if here is not None: here.rename(kept.with_name(kept.name + '.x'))
+        home = card.joinpath(*inside(n)); name = kept.name; folder = kept.parent; kept.rename(home); aside = has(folder, name + '.x')
+        if aside is not None: aside.rename(folder / name)
+    write(card, SIDES, bytes(16384))
+def kept_now(card, l, s):
+    """The other menu may have been brought up to date while it was the live one: what is kept of it is that, from now on."""
+    for n, o in s['other'].items():
+        f = l['files'].get(n); p = at(card, o)
+        if f and f['was'] is not None and p is not None and not s['twilight'] and sum_of(p) not in ours(f) | {f['was']} and not broken(p, {}): f['was'] = sum_of(p)
+def settle(card, l):
+    """Before Setup changes anything: one card, one menu under the names, and the list true."""
+    s = sides(card)
+    if s is None or l is None: return
+    if s['moving']: raise Fail(HALF)
+    if s['twilight']: bring_home(card, l, s); s['twilight'] = False
+    kept_now(card, l, s)
+    if l['state'] == 'done': write_list(card, l)
+def update_parts(card):
+    """What the DSi's own updates made below update/: names that are known, nothing else."""
+    own = []; top = card.joinpath(*inside(UPDATE[:-1]))
+    for folder, name in (('', r'(mark\.bin|news\.txt|wifi\.bin|whatsnew\.bin)'), ('in/', r'[0-3]\d\.new'), ('old/', r'[0-3]\d\.old')):
+        d = top / folder if folder else top
+        if d.is_dir(): own += [UPDATE + folder + x.name for x in sorted(d.iterdir()) if x.is_file() and re.fullmatch(name, x.name.lower())]
+    return own
+
 # ---- the card
 def read_list(card):
     p = at(card, LIST)
@@ -191,7 +276,7 @@ def read_list(card):
         places = l.get('places', [])
         if not isinstance(places, list) or any(not isinstance(n, str) or n not in PLAYED for n in places):
             raise ValueError('paused game files')
-        return l
+        return followed(card, l)
     except (OSError, ValueError, KeyError, AssertionError, TypeError, AttributeError): raise Fail('Porchlight\'s own list on the card ("%s") is damaged. Put the official TWiLight Menu++ on the card again, then delete the folder "%s".' % (LIST, SETUP))
 def write_list(card, l): write(Path(card), LIST, json.dumps(l, indent=1, ensure_ascii=False).encode())
 def ours(f): return {f['is'], f.get('before')} - {None}
@@ -209,10 +294,10 @@ def missing_official(card, official, k):
     names = [p.relative_to(official).as_posix() for p in sorted(Path(official).rglob('*')) if p.is_file() and not p.name.startswith('.')]
     if any(sum_of(at(official, n)) != s for n, s in k['official']['programs'].items()): raise Fail('The folder "%s" is not %s, unpacked. %s' % (official, k['official']['name'], k['official']['how']))
     return [n for n in names if at(card, n) is None]
-def plan(card, k, official, l):
+def plan(card, k, official, l, names={}):
     """What a run would write: (official files still missing, {name: bytes}, {name: sum on the card now}, bytes needed)."""
     miss = missing_official(card, official, k) if at(card, '_nds/TWiLightMenu/dsimenu.srldr') is None or l is None else []
-    new = finished(card, k, official); now = {n: sum_of(at(card, n)) for n in new}
+    new = finished(card, k, official); now = {n: sum_of(at(card, names.get(n, n))) for n in new}
     need = sum(at(official, n).stat().st_size for n in miss) + sum(size for n, size in WORK.items() if at(card, n) is None); big = 0
     moving = {f['to'] for f in k['files'] if f.get('changes')}
     for n, d in new.items():
@@ -252,12 +337,15 @@ def waiting_games(card, replacement=None):
     return count
 
 def look(card, kit=None, official=None):
-    card = Path(card); r = dict(state='empty', version='', free=shutil.disk_usage(card).free, needed=0, problems=[], notes=[]); l = None
+    card = Path(card); r = dict(state='empty', version='', free=shutil.disk_usage(card).free, needed=0, problems=[], notes=[]); l = None; names = {}
     if at(card, '_nds/TWiLightMenu/main.srldr'): r['state'] = 'twilight'
     try: l = read_list(card)
     except Fail as e: r['state'] = 'half'; r['problems'].append(str(e)); return r
     if l:
-        r['version'] = l['version']; same = all(at(card, n) if f.get('changes') else sum_of(at(card, n)) == f['is'] for n, f in l['files'].items())
+        s = sides(card); names = s['other'] if s and s['twilight'] else {}
+        r['version'] = l['version']; same = all(at(card, n) if f.get('changes') else sum_of(at(card, names.get(n, n))) == f['is'] for n, f in l['files'].items())
+        if s and s['moving']: r['state'] = 'half'; r['problems'].append(HALF); return r
+        if names: r['notes'].append('This card is switched to TWiLight Menu++ now. Setup switches it back to Porchlight.')
         r['state'] = 'ours' if l['state'] == 'done' and same else 'half'
         if l['state'] == 'done' and not same: r['notes'].append('Some of Porchlight\'s files were changed or replaced since it was put on, for example by an update of TWiLight Menu++.')
     p = at(card, SETTINGS)
@@ -266,7 +354,8 @@ def look(card, kit=None, official=None):
         if theme and theme[0] not in ('0', '1', '4', '5'): r['notes'].append('The card is set to another look, where Porchlight does not show. On the DSi open Settings and set "Menu style" to "Porchlight (DSi)".')
     if kit:
         try:
-            k = read_kit(kit); r['needed'] = plan(card, k, official, l)[3]
+            k = read_kit(kit); r['needed'] = plan(card, k, official, l, names)[3]; mine = l and at(card, LISTED) and own_version(at(card, LISTED).read_bytes()); its = next((own_version((k['at'] / 'files' / f['from']).read_bytes()) for f in k['files'] if f['to'] == LISTED), None)
+            if mine and its and mine[1] > its[1]: r['notes'].append('This card already has a newer Porchlight: %s. This download is %s.' % (mine[0].replace('-', ' '), its[0].replace('-', ' ')))
             if r['needed'] and r['free'] < r['needed'] + ROOM: r['problems'].append('There is not enough room on the card: %.0f MB more are needed.' % max(1, (r['needed'] + ROOM - r['free']) / 1e6))
         except Fail as e: r['problems'].append(str(e))
     return r
@@ -286,7 +375,7 @@ def _folder(card, name):
         p = has(p, x) or p / x
         if not p.is_dir(): p.mkdir(); p.with_name('._' + p.name).unlink(missing_ok=True)      # a Mac's hidden companion
 def install(card, kit, say, official=None):
-    card = Path(card); k = read_kit(kit); still = _still(card); tell = say; say = lambda text: still(tell, text); say('Checking the card and the download'); l = read_list(card)
+    card = Path(card); k = read_kit(kit); still = _still(card); tell = say; say = lambda text: still(tell, text); say('Checking the card and the download'); l = read_list(card); settle(card, l)
     miss, new, now, need = plan(card, k, official, l)
     if need and shutil.disk_usage(card).free < need + ROOM: raise Fail('There is not enough room on the card: %.0f MB more are needed. Nothing was changed.' % max(1, (need + ROOM - shutil.disk_usage(card).free) / 1e6))
     for i, n in enumerate(miss): say('Putting TWiLight Menu++ on the card (%d of %d)' % (i + 1, len(miss))); copy(card, n, at(official, n))
@@ -294,12 +383,13 @@ def install(card, kit, say, official=None):
         for p in sorted(Path(official).rglob('*')):                       # its empty folders too
             if p.is_dir(): _folder(card, p.relative_to(official).as_posix())
         now = {n: sum_of(at(card, n)) for n in new}
+    cut = bool(l) and changing(card)                                      # an update stopped in the middle: what is neither this version's nor that one's is still ours
     old = l['files'] if l else {}; files = {}; moving = {f['to'] for f in k['files'] if f.get('changes')}
     for n, d in new.items():
         f = old.get(n); mine = ours(f) if f else set()
         if f and n in moving: mine |= {now[n]}                            # whatever the menu wrote into it
         # what was there before us: what the list says, unless somebody put another file there since; a file of ours that went bad is no such file
-        bad = f and now[n] is not None and now[n] not in mine | {f['was'], sha(d)} and broken(at(card, n), f) and (f['was'] is None or sum_of(at(card, KEPT + n)) == f['was'])
+        bad = f and now[n] is not None and now[n] not in mine | {f['was'], sha(d)} and (cut or broken(at(card, n), f)) and (f['was'] is None or sum_of(at(card, KEPT + n)) == f['was'])
         was = f['was'] if f and (bad or now[n] is None or now[n] in mine | {f['was'], sha(d)}) else None if now[n] == sha(d) and not f else now[n]
         files[n] = dict({'is': sha(d), 'size': len(d), 'was': was}, **({'before': f['is']} if f and f['is'] != sha(d) else {}), **({'changes': True} if n in moving else {}))
     todo = [n for n in WORK if at(card, n) is None]; loader = new['_nds/nds-bootstrap-nightly.nds']
@@ -315,6 +405,9 @@ def install(card, kit, say, official=None):
     for n, f in files.items():
         if f['was'] is None or sum_of(at(card, KEPT + n)) == f['was']: continue
         p = at(card, n)
+        if now[n] != f['was']:                                             # the kept copy is gone, and under its name lies ours: taking Porchlight off says what to do then, and putting it on does not need it
+            p = at(official, n) if official else None
+            if sum_of(p) != f['was']: continue
         if sum_of(p) != f['was']: still(lambda text: None, ''); raise Fail('"%s" changed while this ran. Please run it again.' % n)
         if copy(card, KEPT + n, p) != f['was']: still(lambda text: None, ''); raise Fail('This card is not reliable: "%s" came back different the second time. It may be worn out, so copy your saves to the computer now.' % n)
     if todo: say('Making room for the games\' work files')
@@ -330,6 +423,7 @@ def install(card, kit, say, official=None):
     todo = [n for n in PAUSED if at(card, n) is None]
     if shutil.disk_usage(card).free > sum(PAUSED[n] for n in todo) + SPARE:
         for i, n in enumerate(todo): say('Making room for paused games (%d of %d)' % (i + 1, len(todo))); write(card, n, bytes(PAUSED[n]))
+    drop(card, ENTRY, STAY)                                               # the old start program's copy: the DSi makes a new one at the next switch
     for f in files.values(): f.pop('before', None)
     write_list(card, dict(what='Porchlight: what it put on this card. Needed to take it off again.', version=k['version'], state='done', files=files, **extra)); drop(card, PART, STAY)
     say('Done')
@@ -338,7 +432,7 @@ def _back(card, n, f):
     """One file as it was before us. None, or a sentence when it was left alone."""
     now = sum_of(at(card, n))
     if now == f['was']: return None
-    if now is not None and not f.get('changes') and now not in ours(f) and not broken(at(card, n), f): return '"%s" was changed after Porchlight was put on, so it stays as it is.' % n
+    if now is not None and not f.get('changes') and now not in ours(f) | {sha(NONE)} and not broken(at(card, n), f): return '"%s" was changed after Porchlight was put on, so it stays as it is.' % n
     if f['was'] is None: drop(card, n, STAY); return None
     kept = at(card, KEPT + n)
     if sum_of(kept) != f['was']: raise Fail('The kept copy of "%s" is missing or damaged. Put the official TWiLight Menu++ on the card again as its guide says; your games, saves and settings stay.' % n)
@@ -346,6 +440,10 @@ def _back(card, n, f):
 def undo(card, say):
     card = Path(card); still = _still(card); tell = say; say = lambda text: still(tell, text); say('Checking the card'); l = read_list(card)
     if l is None: raise Fail('Porchlight is not on this card.')
+    if changing(card): raise Fail('An update was cut off on this card. Put it in the DSi and start it once, then run this again.')
+    settle(card, l)
+    if LISTED in l['files']:                                               # first of all, before anything is written: a name that was cut off may lead to room that looks free
+        for n in (*update_parts(card), UPDATE + 'in/none', UPDATE + 'old/none'): drop(card, n, (*STAY, UPDATE[:-1]))      # none: only when the folder is empty
     l['state'] = 'half'
     try: write_list(card, l)
     except Fail: pass                                                     # a full card: the list as it is does as well
@@ -362,6 +460,8 @@ def undo(card, say):
             drop(card, p.relative_to(card).as_posix(), STAY)
     if l.get('created_settings') is True and sum_of(at(card, SETTINGS)) == sha(FIRST):
         drop(card, SETTINGS, STAY)
+    if at(card, THEIRS): copy(card, SETTINGS, at(card, THEIRS))              # its own settings, as it left them
+    for n in (THEIRS, SIDES, ENTRY): drop(card, n, STAY)
     if l.get('cache'): drop(card, CACHE + '/none', STAY)                   # only when it is empty
-    for n in l['files']: drop(card, KEPT + n, STAY)
+    for n in (*l['files'], '_nds/nightly.new'): drop(card, KEPT + n, STAY)        # the last: half a copy, when the power went away while the DSi made it
     drop(card, PART, STAY); drop(card, LIST, STAY); say('Done'); return [x for x in left if x]

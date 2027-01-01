@@ -278,6 +278,9 @@ bank = struct.unpack("<I", (ARM9.parent / "nitrofiles/sound/endings.bin").read_b
 if not told or {int(told[1]), int(told[2])} != {bank}: sys.exit("nav_ending_test: FAIL: endings.bin has %d sounds, Home asks for %s: all of them stay silent" % (bank, told and told.groups()))
 for f in ("navEnding.h", "navPull.h", "homeEnding.cpp"):   # a Close or a Switch never goes to pieces
     if "navPoof" in (ARM9 / "source" / f).read_text() or "burst(" in (ARM9 / "source" / f).read_text(): sys.exit("nav_ending_test: FAIL: " + f + " has the poof again")
+for f in ("homeEnding.cpp", "menuPrintClose.twl.cpp"):     # both that play a Close bring all the case is painted from: without the tray one sees through it (1 Jan 2027, on a DSi)
+    lacks = [p for p in ("card", "sleeve", "booklet", "plastic") if not re.search(r"\bart\.%s = " % p, (ARM9 / "source" / f).read_text())]
+    if lacks: sys.exit("nav_ending_test: FAIL: %s closes a case without its %s" % (f, ", ".join(lacks)))
 with tempfile.TemporaryDirectory() as d, ThreadPoolExecutor(3) as pool:
     real = pool.submit(build, d, "real"); bad = {n: pool.submit(build, d, n, h) for n, h in MUTANTS.items()}
     r = real.result(); print(r.stdout + r.stderr[-2000:], end="")

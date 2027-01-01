@@ -125,6 +125,7 @@ bool navConsoleEventTake(NavConsoleEvent &out) {
     out = consoleQueue.front(); consoleQueue.pop_front(); return true;
 }
 int hudStatusVBlank() { return 0; }
+#define KEY_SELECT 4                  // the bit does not matter here: only that a key's number can be compared with it
 __LAYER__
 
 u16 themealphablend(const u16 fg, const u16 bg, const u8 alpha) { if (!tc().useAlphaBlend()) return fg; return alphablend(fg, bg, alpha); }

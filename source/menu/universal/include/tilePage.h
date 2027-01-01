@@ -83,6 +83,9 @@ constexpr int Bar = 170, Tiles = 768, RoomBytes = 256 * 40;              // the 
 // ---- main loop
 bool open(TileTable &, const TileLook &, int first = 0);                 // everything the first picture needs is written; false: no memory
 void show(bool fromRow = false, unsigned keys = 0);                                         // from the next refresh on the page moves and answers. fromRow: it comes in from the right first, while the row goes. keys: pressed before it was there
+#ifndef HOME_GUEST
+bool unfolds(int &top, int &high);                                       // before show(): the page does not come in from the side, it stands in its place and is uncovered there. Where its first tile lies on the screen; false: it is no page of text
+#endif
 bool leave();                                                            // the same way back; pass() goes on until hasLeft(). false: something moves, it has to go at once
 bool hasLeft();
 void chosen(u8 *words, u8 *values);                                     // the words of the line in the frame, as they stand on its tile, into 24 rows of 256 dots each: 4 * group + 1 .. 3, the screen's columns

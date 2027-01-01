@@ -110,6 +110,9 @@ inline bool startsTheCard(const char *folder, const char *name, bool isDirectory
 	if (isDirectory && colon && (!colon[1] || strcmp(colon + 1, "/") == 0) && strcasecmp(name, NavFileOps::DeletedFolder) == 0) return true;
 	if (showHidden || !colon || (colon[1] && strcmp(colon + 1, "/") != 0))
 		return false;
+#ifndef HOME_GUEST
+	if (!isDirectory && strcasecmp(name, "Porchlight.nds") == 0) return true;      // the way back from the other menu (porchlight/porchOther.twl.cpp), until it is cleared away
+#endif
 	if (!isDirectory) {
 		for (const char *const starts : {"BOOT.NDS", "ntrboot.nds", "LAUNCHER.nds", "UNLAUNCH.DSI"}) if (strcasecmp(name, starts) == 0) return true;
 		return false;

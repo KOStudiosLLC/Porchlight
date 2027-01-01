@@ -157,6 +157,9 @@ bool TileTextPage::whole(int d) const {
 	return true;
 }
 const u16 *TileTextPage::row(int r) const { const Strip &s = kept->strips[r & (Strips - 1)]; return s.row == r ? s.map : nullptr; }
+#ifndef HOME_GUEST
+static_assert(TileTextSheet::A == KEY_A);
+#endif
 TileEvent TileTextPage::keys(unsigned pad, unsigned fresh, int x, int y) {
 	TileEvent e;
 	if (told) { if (!fresh) return e; told = leaving = false; trim = 0; }      // nobody has taken it away: it goes on
@@ -166,7 +169,11 @@ TileEvent TileTextPage::keys(unsigned pad, unsigned fresh, int x, int y) {
 		leaving = true; trim = past * 2 > every ? every - past : -past;
 	}
 	if (leaving) { if (shown == way.down() + trim) { told = true; e.did = TileDid::Back; } return e; }
-	if (const unsigned other = fresh & (KEY_X | KEY_Y | KEY_START | KEY_SELECT)) { e.did = TileDid::Key; e.keys = other; }
+	unsigned mine = KEY_X | KEY_Y | KEY_START | KEY_SELECT;
+#ifndef HOME_GUEST
+	if (!does.empty()) mine |= KEY_A;
+#endif
+	if (const unsigned other = fresh & mine) { e.did = TileDid::Key; e.keys = other; }
 	const bool touches = pad & KEY_TOUCH;
 	if (touches && !penOn) { penX = x; penY = y; penBeside = !(y >= look.top && y < TilePage::Bar && x >= look.col * 8 && x < (look.col + look.cols) * 8); }
 	if (!touches && penOn && penBeside && e.did == TileDid::Nothing) { e.did = TileDid::Pen; e.x = penX; e.y = penY; }

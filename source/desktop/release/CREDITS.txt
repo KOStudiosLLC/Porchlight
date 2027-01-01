@@ -1,4 +1,4 @@
-Porchlight Beta 4
+Porchlight @VERSION@
 Published by KO Studios
 
 Porchlight is an independent modification of TWiLight Menu++ and

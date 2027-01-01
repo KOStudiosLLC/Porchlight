@@ -2644,6 +2644,9 @@ static std::string navLaunchWarningHint() {
 // stopped its music and saved; it says so on its own sheet and restarts on A.
 // (Before lane L: "Start failed. Error 1" in bare text and a halt.)
 [[noreturn]] static void navStartFailed(const char *what, int err);
+#ifndef HOME_GUEST
+[[noreturn]] static void navNoSwitch(bool old);
+#endif
 
 // A card that needs a check stays as it is: no other program that writes to it is opened. Said, and the menu goes on.
 static bool navCardLooksOnly();
@@ -2730,7 +2733,7 @@ int launchUpdates(const char *how) {
 }
 #ifdef WIDE_TILES
 // From "Your DSi": out to black as for the lid, because that program comes out of black.
-static void leaveToUpdates(bool unseen = false) {      // unseen: Home has been left for it, and its press was heard there
+static void leaveToUpdates(bool unseen = false, const char *how = "page") {      // unseen: Home has been left for it, and its press was heard there
 	extern bool fadeSleep;
 	if (navCardLooksOnly()) return;
 	if (!unseen) snd().playSelect();
@@ -2742,7 +2745,17 @@ static void leaveToUpdates(bool unseen = false) {      // unseen: Home has been 
 	snd().fadeOutStream();
 	for (int black = 0; black < 10; black += screenFadedOut()) bgOperations(true);      // screenFadedOut() is a little before the end
 	pageUnderCover();
-	const int err = launchUpdates("page");
+#ifndef HOME_GUEST
+	if (!how) {                                           // the other menu of this card: BOOT.NDS brings it
+		extern void bootAgain(void);
+		const int no = porchUpdatesOther(1);
+		if (no) navNoSwitch(no == 1);
+		bootAgain();
+	}
+	const int err = launchUpdates(how);
+#else
+	const int err = launchUpdates(how);
+#endif
 	fadeSleep = false;
 	navStartFailed("the updates", err);
 }
@@ -5060,6 +5073,13 @@ bool YourDsi::goes(int out) {
 	case PausedGames: filmStops(); quickSwapFromRow(); return true;      // the page goes, and the choice comes in its place
 #endif
 	case System: case Menu: case Card: case Gba: case Manual: case More: case Update: break;
+#ifndef HOME_GUEST
+	case Twilight: break;
+#endif
+
+#ifndef HOME_GUEST
+	case Take: break;
+#endif
 	default: return false;
 	}
 #if defined(HOME_GUEST_HW) && defined(COLD_TILES)
@@ -5092,7 +5112,10 @@ bool YourDsi::goes(int out) {
 	else if (out == Gba) launchGba();
 	else if (out == Manual) launchManual();
 #if PORCH_UPDATES
-	else if (out == Update) leaveToUpdates();
+	else if (out == Update || out == Take) leaveToUpdates(false, out == Take ? "take" : "page");
+#ifndef HOME_GUEST
+	else if (out == Twilight) leaveToUpdates(false, nullptr);
+#endif
 #endif
 	else launchSettings();
 	TilePages::drop();                                  // it did not go, and nothing covered the screens
@@ -5111,15 +5134,12 @@ static void yourDsiSorts(SwitchState scrn, std::vector<std::vector<DirEntry>> &d
 	YourDsi::writeLater();
 }
 static void navFileOpsShows(SwitchState scrn, std::vector<std::vector<DirEntry>> &contents);
-#if HOME_UPDATES
-// The lines "Automatic updates" and "Check for updates". The menu fills them in as it looks for updates (porchlight/porchUpdates.twl.cpp), and does here what they lead to.
-static void homeUpdatesLines() {
+#if HOME_UPDATES && defined(PORCH_ONLINE)
+// "Check for updates" in Home (pages/pageYourDsi.cpp): only with the updates program on the card.
+__attribute__((noinline)) static void homeUpdatesServer() {
 	static bool done = false; if (done) return;
 	done = true;
-	YourDsi::parts.updates = [] { return (int)ms().updates; }; YourDsi::parts.updatesChoose = [](int n) { ms().updates = n; };
-#ifdef PORCH_ONLINE
 	YourDsi::parts.server = !access("sd:/_nds/TWiLightMenu/updates.srldr", F_OK);
-#endif
 }
 #endif
 // TilePages::out(), or NotThere: today's list has to come.
@@ -5127,11 +5147,14 @@ static int yourDsi(SwitchState scrn, std::vector<std::vector<DirEntry>> &dirCont
 	slot1Silent = false;
 	yourDsiOrder = {false, YourDsi::sort(0), ms().sortMethod};
 	yourDsiFolder = {&dirContents[scrn]};
-#if HOME_UPDATES
-	homeUpdatesLines();                                // (else it was done while the row rested)
+#if HOME_UPDATES && defined(PORCH_ONLINE)
+	homeUpdatesServer();                               // (else it was done while the row rested)
 #endif
 #if QUICK_SWAP && defined(HOME_GUEST_HW)
 	homePageMakeRoom();      // both SELECT and the touch bar
+#endif
+#if PORCH_UPDATES && !defined(HOME_GUEST)
+	YourDsi::parts.twilight = porchUpdatesOther;
 #endif
 	const int out = YourDsi::show();
 #ifndef HOME_GUEST
@@ -5198,6 +5221,14 @@ LIST_GATE bool selectMenu(SwitchState scrn, std::vector<std::vector<DirEntry>> &
 #endif
 #ifdef WIDE_TILES
 	if (!askedOn && yourDsiHere()) {
+#ifndef HOME_GUEST
+		// A notice stands that asks for something: SELECT does that, and it opens out of the notice.
+		if (!YourDsi::moreAsked) switch (hudNoticeTake()) {
+			case NoticeDoes::News: YourDsi::newsAsked = true; snd().playSelect(); break;
+			case NoticeDoes::Update: YourDsi::offerAsked = true; snd().playSelect(); break;
+			case NoticeDoes::Nothing: break;
+		}
+#endif
 		const int out = yourDsi(scrn, dirContents);
 		if (out != YourDsi::NotThere) return HG_GUEST_VALUE(false, true) && out == YourDsi::Card;
 #ifdef HOME_GUEST_HW
@@ -7056,6 +7087,16 @@ static void navStartFailedBack(const char *line) {
 	for (int i = 0; i < 40; i++) bgOperations(true);
 }
 
+#ifndef HOME_GUEST
+[[noreturn]] static void navNoSwitch(bool old) {
+	navStartFailedBack("Couldn't switch to the other menu");
+#ifdef WIDE_TILES
+	if (pageShow(pageNoSwitch(old), -1, true) < 0)
+#endif
+	navFileOpsQuestion("Couldn't switch to TWiLight Menu++.", {}, {}, {}, u"\uE000 Restart");
+	navRestartConsole();
+}
+#endif
 [[noreturn]] static void navStartFailed(const char *what, int err) {
 	char line[160];
 	snprintf(line, sizeof(line), NAV_REFUSES && err == LAUNCH_REFUSED ? "Couldn't open %s.\n(Error %d)\nTry turning your DSi off and on."
@@ -9392,8 +9433,8 @@ std::string browseForFile(const std::vector<std::string_view> extensionList) {
 #ifdef WIDE_TILES
 				if (!held && !physicalKeysHeld && !fileOpsBusy && !navTransitionActive() && !navInputPending() && !navCardBudgetTaken() && !cardRunBusy() && vblankCount - sfxRestVb > 20
 				    && !navFoldersWait() && CURPOS + PAGENUM * 40 < (int)dirContents[scrn].size()) {
-#if HOME_UPDATES
-					homeUpdatesLines();
+#if HOME_UPDATES && defined(PORCH_ONLINE)
+					homeUpdatesServer();
 #endif
 					if (gameTilesFor(CURPOS)) gameTilesAhead(navSlotPath(CURPOS), dirContents[scrn].at(CURPOS + PAGENUM * 40).name);
 					if (folderTilesFor(CURPOS)) folderTilesAhead(dirContents[scrn].at(CURPOS + PAGENUM * 40).name);
@@ -10072,7 +10113,6 @@ std::string browseForFile(const std::vector<std::string_view> extensionList) {
 			auto releasePresentation=[&] {
 				if (leadsNowhere) return;
 #ifdef WIDE_TILES
-				if (navSelectMenuRequested && !selectOn && yourDsiHere()) return;      // the same under "Your DSi"
 				const bool tiles = (pressed & KEY_Y) && !(held & ~KEY_Y), boxComes = tiles && gameTilesFor(CURPOS) && gameTilesBoxComes(navSlotPath(CURPOS));
 				if (tiles && !boxComes && (gameTilesFor(CURPOS) || folderTilesFor(CURPOS))) return;   // its page comes over the row alone: what stands above goes on
 #else
@@ -10088,7 +10128,7 @@ std::string browseForFile(const std::vector<std::string_view> extensionList) {
 				// Not where the page has to be read first: the press would show nothing at all until then.
 				const bool withPage = boxComes || ((pressed & KEY_Y) && navEarlyStarted() == KEY_Y);
 				if (withPage) gamePreviewReleaseHeld();
-				gamePreviewRelease(moves || (pressed & (KEY_Y | KEY_B | KEY_SELECT | KEY_X | HG_GUEST_VALUE(0, KEY_A))), !moves);
+				gamePreviewRelease(moves || navSelectMenuRequested || (pressed & (KEY_Y | KEY_B | KEY_SELECT | KEY_X | HG_GUEST_VALUE(0, KEY_A))), !moves);
 				gamePreviewExitHold(withPage ? 30 : 0);   // until Details has read its box; it says when
 				sfxRestFrames=0;sfxRestVb=vblankCount;sfxClipStarted=sfxPreviewStarted=false;
 				if((pressed&KEY_A) && !HG_GUEST_VALUE(false, true))gameSfxDuck();else gameSfxRelease();

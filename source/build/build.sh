@@ -49,7 +49,10 @@ cp -R "$S/start" "$out/start-src" 2>/dev/null || true
 if [ -n "${SOUNDS:-}" ]; then for x in startair.bin:start-src porchClick.h:menu/romsel_dsimenutheme/arm9/start-picture/porch mothSounds.h:menu/romsel_dsimenutheme/arm9/start-picture/porch V1.snd:loader/retail/beadsound; do [ ! -d "$out/${x#*:}" ] || cp "$SOUNDS/${x%:*}" "$out/${x#*:}/"; done; fi
 
 step "menu and Home"
-JOBS=$J quiet "$out/menu.log" bash "$S/build/menu.sh" "$m" "$out/built-menu" HG_HARDWARE_SESSION=1 HG_SAYS_ABI_MINOR=9 WIDE_TILES=1 HOME_WRITES=1 QUICK_SWAP=1 $([ ! -d "$m/romsel_dsimenutheme/arm9/start-picture" ] || echo START_PICTURE=1)
+# Porchlight's own updates: the page they come from is one line in build/updates-page; whose are taken stands in menu/romsel_dsimenutheme/arm9/source/porchlight/porchKeys.h.
+page=$(cat "$S/build/updates-page"); [[ "$page" =~ ^[a-z0-9.-]+$ ]] || die "build/updates-page names no page"
+updates=(PORCH_UPDATES=1 UPDATES_PAGE="$page"); [ -z "${TRIAL_KEY:-}" ] || updates+=(PORCH_TEST_KEY=1)      # TRIAL_KEY=1: updates signed with the key everybody has. Such a kit does not pass the check at the end
+JOBS=$J quiet "$out/menu.log" bash "$S/build/menu.sh" "$m" "$out/built-menu" "${updates[@]}" HG_HARDWARE_SESSION=1 HG_SAYS_ABI_MINOR=9 WIDE_TILES=1 HOME_WRITES=1 QUICK_SWAP=1 $([ ! -d "$m/romsel_dsimenutheme/arm9/start-picture" ] || echo START_PICTURE=1)
 
 step "Settings and Manual"
 "$PY" -B - "$S/installer" "$OFFICIAL" "$m/manual/nitrofiles" <<'P'
@@ -60,9 +63,12 @@ for n, (a, b) in kit.files_in(d).items():
 P
 quiet "$out/pages.log" "$PY" -B "$m/tools/manual-page/draw.py" "$m/manual/nitrofiles/pages"
 for p in settings manual; do                                                              # the sounds' header comes too late for a first run, and the ones made from the files in data/ for a second one, if the computer is busy: only the third counts
-  (cd "$m/$p"; for n in 1 2; do make -k all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J" > "$out/$p.first$n.log" 2>&1 || true; done
-   quiet "$out/$p.log" make all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J")
+  (cd "$m/$p"; for n in 1 2; do make -k all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" "${updates[@]}" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J" > "$out/$p.first$n.log" 2>&1 || true; done
+   quiet "$out/$p.log" make all PATH="$PATH" GIT_VER="Porchlight $VERSION" CALICO="$DSI_CALICO" "${updates[@]}" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" -j"$J")
   [ -s "$m/$p/$p.nds" ] || die "no $p.nds"; done
+
+step "updates"
+quiet "$out/updates.log" make -C "$m/updates" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" CALICO="$DSI_CALICO" "${updates[@]}"; [ -s "$m/updates/updates.nds" ] || die "no updates.nds"
 
 step "loader"                                                                             # one part after the other: its parts take files from each other without saying so
 l=$out/loader; up=${UPSTREAM:-$out/upstream}; [ -n "${UPSTREAM:-}" ] || git clone -q https://github.com/DS-Homebrew/nds-bootstrap "$up"
@@ -82,13 +88,14 @@ step "kit"
 n=$out/_nds; mkdir -p "$n/TWiLightMenu/gameinfo" "$n/nds-bootstrap/home"
 cp "$m/settings/settings.nds" "$n/TWiLightMenu/settings.srldr"; cp "$m/manual/manual.nds" "$n/TWiLightMenu/manual.srldr"
 cp "$out/title/main.srldr" "$n/TWiLightMenu/main.srldr"
+cp "$m/updates/updates.nds" "$n/TWiLightMenu/updates.srldr"
 home=$n/nds-bootstrap/home
 cp "$l/retail/homehop/homehop.bin" "$home/" || die "quick swap program missing from loader build"
 cp "$out/built-menu/guest.hgi" "$home/"
 "$PY" -B "$m/tools/home-guest/pack_pieces.py" "$home/guest.hgi" "$out/built-menu/files/guest/cold" "$home/pieces.bin" || die "packing Home pages"
 "$PY" -B "$m/tools/groups/groups.py" "$n/TWiLightMenu/gameinfo/groups.bin" || die "building the public genre table"
 cp "$S"/facts/library{.pack,-credits.md} "$out/versions.bin" "$n/TWiLightMenu/gameinfo/"
-"$PY" -B - "$S/installer" "$out" "$OFFICIAL" "$VERSION" "${SOUNDS:-}" <<'P'
+DESK=${TRIAL_KEY:+1} "$PY" -B - "$S/installer" "$out" "$OFFICIAL" "$VERSION" "${SOUNDS:-}" <<'P'
 import sys; from pathlib import Path
 here, out, official, version, sounds = sys.argv[1:]; sys.path.insert(0, here); import kit as K, make_kit as M
 out = Path(out); n = out / '_nds'; have = {x: (Path(official) / x).read_bytes() for x in M.SOURCES}; b = '_nds/nds-bootstrap-nightly.nds'
@@ -99,5 +106,5 @@ if sounds: menu = K.with_files(menu, {'sound/' + n: Path(sounds, n).read_bytes()
 M.make(n, official, out / 'kit', version)
 P
 (cd "$out/kit" && find . -type f ! -name SHA256SUMS | LC_ALL=C sort | while IFS= read -r f; do shasum -a 256 "$f"; done > "$out/SUMS" && mv "$out/SUMS" SHA256SUMS)
-"$PY" -B "$S/installer/make_kit.py" --check "$out/kit" "$OFFICIAL" || die "this kit must not go out"
+step "the kit is whole but for its signed list: installer/make_update.py makes that, installer/make_kit.py --list puts it in, --check says whether it may go out"
 step "ready: $out/kit"

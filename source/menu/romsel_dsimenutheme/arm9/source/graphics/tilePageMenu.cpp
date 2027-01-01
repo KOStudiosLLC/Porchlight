@@ -15,6 +15,7 @@
 #include "fontHandler.h"
 #include "ThemeTextures.h"
 #include "../iconTitle.h"
+#include "../navHudNotice.h"
 #include "../navTrace.h"
 #include "../sound.h"
 #include "common/systemdetails.h"
@@ -121,6 +122,11 @@ struct RowWay {
 		Thread worker; bool works = false; volatile bool stop = false; alignas(8) u8 stack[6144];      // what is drawn for the next refresh comes before anything the menu does meanwhile
 	};
 	bool pictured = false, tabbed = false; int sunk = 0, tile = 0, label = -1, opens = 0;                            // the row's tile and the picture on it had given so many dots when they were written down; its texture
+#ifndef HOME_GUEST
+	bool whole = false;                                // the key goes with the row: this page has nothing that could come out of it
+#else
+	static constexpr bool whole = false;
+#endif
 	std::unique_ptr<Moves> moves; bool grows = false;  // grows: the key becomes the frame little by little, else it does so at the end
 };
 struct BoxWay {                                        // from page to page: the words of the title box and of the bar, before and after
@@ -136,6 +142,9 @@ struct Worn {                                          // what a page needs whil
 	std::u16string barDoes, barBack;
 	std::unique_ptr<RowWay> way; std::u16string one, two;                            // the title box's words as they stand
 	std::unique_ptr<BoxWay> turn;
+#ifndef HOME_GUEST
+	struct Pill *pill = nullptr;                       // the notice this page opens out of
+#endif
 } *w = nullptr;
 constexpr bool Ways = true;                            // from the row into a page and back it moves
 RowWay *wayNow() { return Ways && w ? w->way.get() : nullptr; }
@@ -424,6 +433,125 @@ int eased(int from, int to, int f, int n) {            // of n refreshes f are o
 int sizeOf(int t) { static const u8 in[] = {0, 1, 2, 3, 4, 5, 6, 7, 7, 8}, back[] = {8, 6, 4, 3, 2, 1, 1, 9, 9, 0}; return (w->way->back ? back : in)[std::clamp(t, 0, 9)]; }
 int sized(int from, int to, int size) { static const u8 much[] = {0, 32, 60, 82, 100, 116, 128, 146, 158, 14}; return from + ((to - from) * much[size] * 2 + (to < from ? -158 : 158)) / 316; }
 int boxEnd(int t) { return sized(tileLookWide(*kept), kept->boxEnd, sizeOf(t)); }      // the box's last line in this refresh
+#ifndef HOME_GUEST
+// ---- out of a notice
+// The notice has fallen off the top screen (navHudNotice.cpp) and comes in here at the same speed. The row makes way, as for any page. It passes the title box and leaves
+// the page's title there, comes to rest where the page's first tile lies, and becomes that tile: as wide and as high, in its shape and its colours. Then it clears, the words
+// stand in it, and the tiles below come out from under it. (The wallpaper is sprites, and no sprite is mixed with another one: whatever clears has the page's layer behind it, dot for dot.) The page's layer lies in its place from the first refresh on, seen through a window only. Back is the usual way.
+// Most of its pictures are there once and are turned over for the other sides; they lie where the page's frame has its own, which a page of text does not show, and in what the
+// way from the row takes for its key.
+struct Pill {
+	static constexpr int Lands = 9, Opens = 5, Grown = 8, Clears = 11, Clear = 8, Last = Clears + Clear, Round = 5, Body = 136, Edge = 137, Word = 138, Side = 139, Tile = 140, Room = 48;      // Tile: 16 colours, the tile's own in the end
+	static constexpr u8 radius[Round] = {16, 12, 9, 6, 4};
+	int w, h, left, right, top, high;                  // the notice; the page's first tile
+	u16 from[2], to[2];                                // body and edge, the notice's and the tile's
+	int room = -1, side = 0;                           // side: the tile's colour at its left edge
+	int at = 0; volatile bool over = false;            // its refreshes; nothing of it is left on the screen
+	struct Shows { u8 left = 0, right = 0, top = 0, bottom = 0, clear = 0; bool on = false; } next;      // for the blank
+	int y(int t) const { return eased(-h, top, t, Lands); }
+};
+enum : int { PillEdge = 5, PillWords, PillSide = PillWords + 3, PillTop = 10, PillLow, PillTopEdge, PillLowEdge };
+int pillUnit(int k) { return k < 5 ? room[0] + k * 16 : k < 10 ? room[1] + (k - 5) * 16 : k == PillTop ? room[2] + 64 : w->pill->room + (k - PillLow) * 16; }      // the corners; the edge between them, the words, the narrow sides; the tile's own corners and edges
+void pillDraws(const Pill &p, const NoticePill &n, u32 *room64) {
+	u8 *const dots = reinterpret_cast<u8 *>(room64);
+	const auto give = [&](int unit, int wide, int high, auto &&dot) {
+		u8 *at = dots; for (int y = 0; y < high; y += 8) for (int x = 0; x < wide; x += 8) for (int i = 0; i < 64; ++i) *at++ = dot(x + (i & 7), y + (i >> 3));
+		tonccpy(d2RoomAt(unit), dots, wide * high);
+	};
+	for (int k = 0; k < Pill::Round; ++k) give(pillUnit(k), 64, 32, [&](int x, int y) -> u8 {
+		const int r = Pill::radius[k]; if (y >= 16) return 0;
+		const auto in = [&](int inset) { const int c = r - inset, dx = 2 * (r - x) - 1, dy = 2 * (r - y) - 1; return x >= inset && y >= inset && (x >= r || y >= r || dx * dx + dy * dy <= 4 * c * c); };
+		return !in(0) ? 0 : in(1) ? Pill::Body : Pill::Edge;
+	});
+	give(pillUnit(PillEdge), 64, 32, [](int, int y) -> u8 { return y >= 16 ? 0 : y ? Pill::Body : Pill::Edge; });
+	for (int k = 0; k < 3; ++k) give(pillUnit(PillWords + k), 64, 32, [&](int x, int y) -> u8 {
+		const int X = k * 64 + x; if (X < 3 || X >= p.w - 3 || y < 2 || y >= p.h - 2) return 0;
+		const auto edge = [&](int x, int y) { const int r = p.h / 2, c = x < r ? r : x >= p.w - r ? p.w - r - 1 : x, dx = x - c, dy = y - r; return dx * dx + dy * dy > (r - 2) * (r - 2); };      // the notice's own edge is in the same colour
+		return !edge(X, y) && (n.tiles[k * 1024 + ((y / 8) * 8 + x / 8) * 32 + (y % 8) * 4 + (x % 8) / 2] >> ((x & 1) * 4) & 15) == 2 ? Pill::Word : 0;
+	});
+	// The tile's: a dot is there where the tile has one on both sides, for the right one is the left one turned over.
+	const auto dot = [](int x, int row) -> u8 {
+		const auto at = [row](int x) { return look.tile[row * look.cols + (x >> 3)] >> ((x & 7) * 4) & 15; };
+		const int v = at(x); return v && at(look.cols * 8 - 1 - x) ? Pill::Tile + v : 0;
+	};
+	const auto side = [&](int x, int) -> u8 { const u8 v = dot(x, look.centre); return v && !x ? Pill::Side : v; };
+	give(room[2], 64, 64, [&](int x, int) -> u8 { return dot(64 + x, look.centre); }); give(room[2] + 32, 64, 64, side); give(pillUnit(PillSide), 16, 32, side);
+	const bool cut = p.top + p.high >= TilePage::Bar;      // it goes on behind the bar: no lower edge
+	const auto top = [](int y) { return std::min<int>(y, look.centre); }; const auto low = [cut](int y) { const int below = 31 - y; return !cut && below < look.high - 1 - look.centre ? look.high - 1 - below : look.centre; };
+	give(pillUnit(PillTop), 64, 32, [&](int x, int y) -> u8 { return y < 16 ? dot(x, top(y)) : 0; });
+	give(pillUnit(PillTopEdge), 64, 32, [&](int x, int y) -> u8 { return y < 16 ? dot(64 + x, top(y)) : 0; });
+	give(pillUnit(PillLow), 64, 32, [&](int x, int y) -> u8 { return y >= 16 ? dot(x, low(y)) : 0; });
+	give(pillUnit(PillLowEdge), 64, 32, [&](int x, int y) -> u8 { return y >= 16 ? dot(64 + x, low(y)) : 0; });
+}
+bool pillTake() {                                      // the page is written, the row has not moved yet
+	NoticePill n; if (!hudNoticePill(n)) return false;
+	int top, high;
+	std::unique_ptr<u32[]> dots(new (std::nothrow) u32[64 * 64 / 4]); Pill *const p = dots ? new (std::nothrow) Pill : nullptr; if (!p) return false;
+	if ((p->room = d2RoomTake(Pill::Room, nullptr)) < 0 || !TilePage::unfolds(top, high)) { d2RoomBack(p->room, Pill::Room); delete p; return false; }
+	p->w = std::max(84, n.w); p->h = 32; p->left = look.col * 8; p->right = (look.col + look.cols) * 8; p->top = top; p->high = std::clamp(std::min(high, TilePage::Bar - top), 32, TilePage::Bar);
+	int often[16] = {}, face = 1; for (int i = 0; i < look.cols; ++i) for (u32 v = look.tile[look.centre * look.cols + i]; v; v >>= 4) ++often[v & 15];
+	for (int i = 1; i < 16; ++i) if (often[i] > often[face]) face = i;
+	u32 first = 0; for (int i = 0; i < look.cols && !first; ++i) first = look.tile[look.centre * look.cols + i];
+	while (first && !(first & 15)) first >>= 4;
+	p->side = look.tile[look.centre * look.cols] & 15; p->from[0] = n.body; p->from[1] = n.ink; p->to[0] = kept->layer[face]; p->to[1] = kept->layer[first & 15];
+	w->pill = p; pillDraws(*p, n, dots.get()); return true;
+}
+void pillInks(const Pill &p, int t, bool tile) {      // tile: it has the tile's shape already
+	const int n = std::clamp(t - Pill::Opens, 0, 8), away = std::clamp(t - Pill::Opens + 1, 0, 5); u16 *const c = w->colours;
+	c[Pill::Body] = between(p.from[0], p.to[0], n, 8); c[Pill::Edge] = between(p.from[1], p.to[1], n, 8); c[Pill::Word] = between(p.from[1], c[Pill::Body], away, 5);
+	// Flat first, like the notice. What the tile's colours have more or less than its face comes last: two that are one step apart never change places on the way.
+	const int much = std::clamp(t - Pill::Opens - 3, 0, 6);
+	for (int i = 1; i < 16; ++i) {
+		u16 to = 0; for (int s = 0; s < 15; s += 5) to |= std::clamp((c[Pill::Body] >> s & 31) + ((kept->layer[i] >> s & 31) - (p.to[0] >> s & 31)) * much / 6, 0, 31) << s;
+		c[Pill::Tile + i] = to;
+	}
+	c[Pill::Side] = tile ? c[Pill::Tile + p.side] : c[Pill::Edge];
+	d2OwnColours(c);
+}
+void pillGoes() {                                      // one refresh of it, over everything the scene has
+	Pill &p = *w->pill; const int t = ++p.at;
+	if (t > Pill::Last) { p.next.on = false; p.over = true; return; }
+	const int much = eased(0, 256, t - Pill::Opens, Pill::Grown), w0 = 128 - p.w / 2, y = p.y(t);
+	const auto way = [much](int from, int to) { return from + ((to - from) * much + (to < from ? -128 : 128)) / 256; };
+	const int l = way(w0, p.left), r = way(w0 + p.w, p.right); int high = way(p.h, p.high); const bool fades = t > Pill::Clears;
+	const int k = fades ? int(Pill::Round) : std::clamp(much * (Pill::Round + 1) / 256, 0, int(Pill::Round)); if (k < 2 && high < 40) high = 32;      // so little is filled out of the eight rows above it: they have to be straight
+	const int b = y + high, gap = high - 32, clear = std::clamp(t - Pill::Clears, 0, Pill::Clear);
+	const auto across = [&](int y, int h, int end, int mid, int flip) {      // from its left edge to its right one, in pieces of 64
+		d2OwnPart(l, y, 64, h, end, flip, fades); int x = l + 64;
+		for (; x + 64 < r; x += 64) d2OwnPart(std::min(x, r - 80), y, 64, h, mid, flip, fades);
+		d2OwnPart(r - 64, y, 64, h, end, flip | 1, fades);
+	};
+	pillInks(p, t, k == Pill::Round);
+	if (gap >= 32) {                                   // between the corners; what comes later lies on top
+		int at = y + 16; const int end = b - 16;
+		while (at < end) { const int left = end - at, h = left >= 64 ? 64 : 32; if (h > left) at = end - h; across(at, h, room[2] + 32, room[2], 0); at += h; }
+	} else if (gap > 0) {
+		for (int x = l + 16; ; x += 64) { const bool last = x + 64 >= r - 16; d2OwnPart(last ? r - 80 : x, y + high / 2 - 16, 64, 32, room[2], 0, fades); if (last) break; }
+		for (int at = y + 16, end = b - 16; at < end;) { const int left = end - at, h = left >= 32 ? 32 : left >= 16 ? 16 : 8; if (h > left) at = end - h; d2OwnPart(l, at, 16, h, pillUnit(PillSide), 0, fades); d2OwnPart(r - 16, at, 16, h, pillUnit(PillSide), 1, fades); at += h; }
+	}
+	if (k < Pill::Round) { across(y, 32, pillUnit(k), pillUnit(PillEdge), 0); across(b - 32, 32, pillUnit(k), pillUnit(PillEdge), 2); }
+	else { across(y, 32, pillUnit(PillTop), pillUnit(PillTopEdge), 0); across(b - 32, 32, pillUnit(PillLow), pillUnit(PillLowEdge), 0); }
+	if (t < Pill::Opens + 4) for (int k = 0; k * 64 < p.w; ++k) d2OwnPart(128 - p.w / 2 + k * 64, y, 64, 32, pillUnit(PillWords + k), 0, false);
+	Pill::Shows s; s.on = true; s.clear = clear * 16 / Pill::Clear;
+	if (fades) {                                       // before that nothing of the page is seen
+		s.left = std::max(0, l); s.right = std::min(255, r); s.top = std::clamp(y, 0, 191); s.bottom = std::clamp(eased(b, TilePage::Bar + 1, clear, Pill::Clear), 0, 191);
+	}
+	p.next = s;
+}
+void pillShows() {                                     // the blank that shows that scene
+	const Pill::Shows &s = w->pill->next;
+	if (!s.on) { REG_DISPCNT &= ~DISPLAY_WIN0_ON; REG_BLDCNT = BLEND_DST_BACKDROP; REG_BLDALPHA = 0; return; }
+	WIN0_X0 = s.left; WIN0_X1 = s.right; WIN0_Y0 = s.top; WIN0_Y1 = s.bottom;
+	WIN_IN = (WIN_IN & 0xFF00) | 0x3F; WIN_OUT = (WIN_OUT & 0xFF00) | (0x3F & ~2);      // outside of it the page's layer is not there
+	REG_BLDCNT = BLEND_DST_BG0 | BLEND_DST_BG1 | BLEND_DST_BG2 | BLEND_DST_BG3 | BLEND_DST_BACKDROP; REG_BLDALPHA = (16 - s.clear) | s.clear << 8;      // (no layer is a first one: the pill's pieces alone are mixed)
+	REG_DISPCNT |= DISPLAY_WIN0_ON;
+}
+void pillEnds() {                                      // the main loop
+	Pill *const p = w->pill; if (!p) return;
+	const int irq = enterCriticalSection(); w->pill = nullptr; leaveCriticalSection(irq);
+	REG_DISPCNT &= ~DISPLAY_WIN0_ON; REG_BLDCNT = BLEND_DST_BACKDROP; REG_BLDALPHA = 0; d2RoomBack(p->room, Pill::Room); delete p;
+}
+#endif
 bool rowKeeps() {                                      // the row stands, with nothing over it, and is written down
 	if (d2BaseDimNow() || ms().theme != TWLSettings::EThemeDSi || ms().macroMode) return false;
 #ifdef HOME_GUEST_HW
@@ -554,7 +682,7 @@ bool wayTake(bool back) {
 	m.end = back ? kept->boxEnd : tileLookWide(*kept);
 	if (!picturesThere(back || still ? nullptr : to, HG_GUEST_VALUE(nullptr, back ? to : nullptr))) { if (pictures && !pictures->whole) pictures.reset(); y.moves.reset(); return false; }
 	m.row = pictures->row; m.page = pictures->page;
-	y.grows = kept->grows && room[2] >= 0 && (m.room = d2RoomTake(RoomUnits, nullptr)) >= 0;
+	y.grows = !y.whole && kept->grows && room[2] >= 0 && (m.room = d2RoomTake(RoomUnits, nullptr)) >= 0;
 	rowMeasure(); y.home = (y.own || y.pictured) && !TilePage::line();
 	if (!back) wayMark(4);
 	if (y.grows) {
@@ -589,6 +717,9 @@ void wordsGo(const TileScene &s) {                     // the words of the title
 	const auto ofPage = [&](int top, int rows, int right, int down, int c0 = 0, int c1 = 256) { if (rows > 0) b[n++] = {y.page + top * 256, std::min(rows, w->rows - top), top + down, c0, c1, right}; };
 	if (a >= TileScene::Gone) ofPage(0, w->rows, 0, 0);
 	else if (a <= 0) ofRow(RowWay::Top, RowWay::Low - RowWay::Top, 0, 0);
+#ifndef HOME_GUEST
+	else if (w->pill) { ofRow(RowWay::Top, RowWay::Low - RowWay::Top, -a, part(0, -27, a)); ofPage(0, std::clamp(w->pill->y(t), 0, w->rows), 0, 0); }      // it is left behind by the notice on its way down
+#endif
 	else if (!y.own) { ofRow(RowWay::Top, RowWay::Low - RowWay::Top, -a, part(0, -27, a)); ofPage(0, w->rows, TileScene::Gone - a, 0); }
 	else {                                             // the title goes up into the short box, the maker's line with it, and the line above leaves behind the upper edge
 		const NavRowTitle &r = y.title; const Heading &h = w->head; const bool two = r.lines > 1;
@@ -637,6 +768,13 @@ void rowGoes(const TileScene &s) {                     // the row's last scene, 
 	const D2Row::Piece *word = nullptr; for (int i = 0; i < y.row.n; ++i) if (y.row.is[i].owner == y.label) word = &y.row.is[i];
 	const auto onTile = [](const D2Row::Piece &p) { return p.w == 32 && p.h == 32 && p.y >= 88 && p.x >= 104 && p.x <= 120; };
 	for (int i = 0; i < y.row.n; ++i) if (onTile(y.row.is[i])) game = &y.row.is[i];
+#ifndef HOME_GUEST
+	if (y.whole) {
+		for (int i = 0; i < y.row.n; ++i) { const D2Row::Piece &p = y.row.is[i]; if (p.x < 88 || p.x + p.w > 168 || p.y + p.h > 88 || !moves || (!tip && end == tileLookWide(*kept))) d2RowPiece(p, -a, p.owner == y.tile || onTile(p) ? up : 0); }
+		if (moves && tip) { const int pull = sized(0, kept->tipHigh, sizeOf(s.at)); tipAt(kept->tipY + end - kept->boxEnd - pull, pull); }
+		return;
+	}
+#endif
 	const auto with = [&](const D2Row::Piece &p) { return &p == game || (onTile(p) && (!y.pictured || (!size && (!y.tabbed || (p.owner == game->owner && p.u == game->u && p.v == game->v))))); };      // the picture's shadow goes with it, and so does the picture where the row draws it a second time; a folder's cards stay on the tile when only the picture flies
 	const int toX = w->iconX, toY = w->iconY;
 	const auto flies = [&](D2Row::Piece p) {
@@ -688,7 +826,15 @@ bool TileHost::pageLeaves() {
 	y->on = y->back = false; wayEnds(); return false;
 }
 static void wordsClear() { clearText(false); FontGraphic::textTouched[0] = true; updateText(false); }      // seen at the next refresh, with the box in its other size
+#ifndef HOME_GUEST
+static bool outOfNotice = false;
+void tilePageOutOfNotice() { outOfNotice = true; }
+bool tilePageUp() { return stage != Off; }
+#endif
 bool tilePageOpen(TileTable &table, int withIcon, int first) {
+#ifndef HOME_GUEST
+	const bool notice = std::exchange(outOfNotice, false);
+#endif
 	wayMark(0); if (stage != Off || !(kept = themeLookNow()) || !(w = new (std::nothrow) Worn)) return false;
 	wayMark(1);
 	tileLookOf(*kept, look);
@@ -701,7 +847,17 @@ bool tilePageOpen(TileTable &table, int withIcon, int first) {
 	wayMark(3);
 	if (good && row) {
 		inks();
-		if (wayTake(false)) { wayMark(5); wordsDue = -1; w->way->on = true; TilePage::show(true, sooner); stage = On; sunk = 0; return true; }
+#ifndef HOME_GUEST
+		if (notice && pillTake()) w->way->whole = true;
+#endif
+		if (wayTake(false)) { wayMark(5); wordsDue = -1;
+#ifndef HOME_GUEST
+			for (int i = 0; w->pill && i < 24 && !hudNoticeFell(); ++i) swiWaitForVBlank();      // it is still on the top screen
+#endif
+ w->way->on = true; TilePage::show(true, sooner); stage = On; sunk = 0; return true; }
+#ifndef HOME_GUEST
+		pillEnds();
+#endif
 		inksBack(); w->way.reset();
 	}
 	if (good && !shortBox(ThemeTextures::beginBgMainModify())) { TilePage::close(); good = false; }
@@ -738,9 +894,17 @@ bool tilePageAhead() {
 #endif
 }
 int tilePageSinks() { return sunk; }
-TileEvent tilePagePass() { wayWork(); return TilePage::pass(); }
+TileEvent tilePagePass() {
+#ifndef HOME_GUEST
+	if (stage == On && w->pill && w->pill->over && !w->pill->next.on) { swiWaitForVBlank(); pillEnds(); }
+#endif
+	wayWork(); return TilePage::pass();
+}
 void tilePageClose() {
 	if (stage != On) return;
+#ifndef HOME_GUEST
+	pillEnds();
+#endif
 	if (RowWay *const y = wayNow(); y && y->on && y->back && TilePage::hasLeft()) {      // the row stands there already, as its last scene
 		for (int i = 0; i < 10 && wayWork(); ++i) swiWaitForVBlank();
 		swiWaitForVBlank(); stage = Off;
@@ -781,10 +945,14 @@ unsigned tilePagePad(unsigned pad) {
 		static unsigned was = 0; if (sunk) sooner |= pad & ~was & KEY_B; was = pad;
 		return pad;
 	}
-	if (stage != On) return 0;
+#ifndef HOME_GUEST
+	if (stage == On && w->pill) return pad & KEY_SELECT;      // the page is being uncovered: what is held then counts as soon as it is
+#endif
+	const unsigned select = pad & KEY_SELECT;          // not the page's alone: who tells a tap from SELECT held for the brightness has to see it for as long as it is down
+	if (stage != On) return select;
 	static touchPosition pen;
 	if (pad & KEY_TOUCH) touchRead(&pen);
-	return TilePage::keys(pad, pen.px, pen.py);
+	return TilePage::keys(pad, pen.px, pen.py) | select;
 }
 static bool drawn = false, held = false;               // the scene that waits has the page; it goes on waiting, for the box's edge of its refresh is not written yet
 bool tilePageHolds() {
@@ -813,10 +981,17 @@ bool tilePageFrame(bool &again) {
 		if (s.at == 1 && !y->back) { navFooterAside(true); wayMark(6); }      // (its sprites are away with the next blank, which shows this scene)
 		keyTakes(s);
 		if (s.at) wordsGo(s);
-		if (s.row < TileScene::Gone) { d2Begin(); rowGoes(s); d2End(); drawn = was = true; again = false; y->at = s.at; return true; }
+		if (s.row < TileScene::Gone) { d2Begin(); rowGoes(s);
+#ifndef HOME_GUEST
+			if (w->pill) pillGoes();
+#endif
+			d2End(); drawn = was = true; again = false; y->at = s.at; return true; }
 		if (!y->back) { y->on = false; w->pageOld[0] = w->pageOld[1] = true; }      // it stands: a refresh early where the last step is no whole dot
 		y->at = y->back ? s.at : TileScene::Refreshes;
 	}
+#ifndef HOME_GUEST
+	if (w->pill && !w->pill->over) again = true;
+#endif
 	if (s.changed || !drawn || again || wordsDue >= 0) {
 		d2Begin();
 		if (!TilePage::turning()) icon = iconNext;
@@ -829,6 +1004,9 @@ bool tilePageFrame(bool &again) {
 		if (tilePageAlso) tilePageAlso();
 #endif
 		if (s.wordY < 192) for (int k = 0; k < 4; ++k) d2OwnSprite(s.wordX + k * 64, s.wordY, 64, 32, room[2] + k * 16);
+#ifndef HOME_GUEST
+		if (w->pill && !w->pill->over) pillGoes();
+#endif
 		d2End();
 		drawn = true;
 	}
@@ -838,6 +1016,9 @@ bool tilePageFrame(bool &again) {
 bool tilePageBlank() {
 	if (!drawn) return false;
 	TilePage::blank();
+#ifndef HOME_GUEST
+	if (w->pill) pillShows();
+#endif
 	if (RowWay *const y = wayNow(); y && y->moves && y->moves->lines) { d2BaseLines(y->moves->to, y->moves->which); y->moves->lines = false; }
 #ifdef TILE_COUNTS
 	{ const u32 at = REG_VCOUNT < 192 ? REG_VCOUNT + 263 : REG_VCOUNT; u32 &most = tileCount.showLine[tileCount.mode]; most = std::max(most, at); }

@@ -1,5 +1,7 @@
 # What was changed, and when
 
+**Porchlight Beta 5 by KO Studios.** Updates over Wi-Fi: Porchlight finds a new version, fetches it and puts it in at the next start. If that one does not start well, the old one comes back. Notifications open what they tell about. The game preview stops while Your DSi is open. The TWiLight Menu++ from before can stay on the same card, and the DSi switches between the two.
+
 **Porchlight Beta 4 by KO Studios.** Fixes for sound after a pause, for homebrew, for DS games set to DSi mode, for Quick Swap and for manuals made on a Mac. Setup makes cartridge labels. A plain zip for people who copy files to the card by hand.
 
 **Porchlight Beta 3 by KO Studios.** Fixes for pausing, Home and Setup, found while playing on a real DSi.

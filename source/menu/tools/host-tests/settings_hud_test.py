@@ -140,6 +140,7 @@ def source_guard():
 
 PRE = r'''
 // ---- settings_hud_test.py: shared surroundings, before the menu layer -------
+#define KEY_SELECT 0x4000
 #define HUD_LAYER_HOST_HAS_CRITICAL
 #define HUD_LAYER_HOST_HAS_MAIN_DISPCNT
 #include <cstdint>
@@ -184,7 +185,6 @@ int screenBrightness = 31;
 // The keys, as on the device: REG_KEYINPUT reads low for a held key. Only
 // SELECT matters here (the end-press pill pick, law L10); the value is the
 // libnds bit.
-#define KEY_SELECT 0x4000
 volatile uint32_t REG_KEYINPUT = 0x1FFFF;   // every key released
 void tonccpy(void *d, const void *s, size_t n) { memcpy(d, s, n); }
 '''

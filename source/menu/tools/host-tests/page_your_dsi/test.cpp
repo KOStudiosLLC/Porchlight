@@ -81,6 +81,7 @@ void TileHost::pageClose() { up = nullptr; }
 void TileHost::sound(TileDid) {}
 
 static int rowNew = 0; void YourDsi::rowIsAnew() { ++rowNew; } TileGo YourDsi::more() { return TileGo::open(tileSay(u"more", u"")); }      // pageMore.cpp
+static bool fresh = false; bool YourDsi::newsUnread() { return fresh; } TileGo YourDsi::newsOpens() { fresh = false; return TileGo::open(tileSay(u"news", u"")); } std::string YourDsi::newsOf() { return "Beta 6"; }      // the same
 static std::string one(int i) { TileLine l; up->line(i, l); std::string o = plain(l.word); if (!l.value.empty()) o += "=" + plain(l.value) + (l.on ? "*" : "") + (l.turns ? "~" : ""); if (!l.say.empty()) o += "(" + plain(l.say) + ")"; return o + "[" + plain(l.does) + "]"; }
 static std::string page() { if (!up) return "-"; std::string o = plain(up->title) + "/" + plain(up->name) + "/" + plain(up->back); for (int i = 0; i < up->lines() && i < 90; ++i) o += " | " + one(i); return o; }
 static int find(const std::string &word) {
@@ -137,6 +138,9 @@ int main() {
 		with("an update waits, the card refuses", true, {u"0.3", u"", u""}, true); more("Clock"); refuses = EIO; CHECK(press("Update available")); SAYS("Couldn't save your changes/Check your SD card on a computer/Back | Try again[OK]"); refuses = 0;
 		with("nothing new, a server", false, {}, true); CHECK(one(0) == "Theme=white[Open]" && at_("Check for updates") == "Check for updates[Open]" && !press("Check for updates") && TilePages::out() == YourDsi::Update && !saves);
 		with("nothing new, no server", false, {}, false); CHECK(one(0) == "Theme=white[Open]" && page().find("pdate") == std::string::npos);
+		// an update has gone in: "What's new" is the first line until it has been opened once, behind a version that waits
+		fresh = true; with("what's new", false, {}, true); CHECK(one(0) == "What's new=Beta 6[Open]" && one(1) == "Theme=white[Open]"); CHECK(press("What's new")); SAYS("news//Back"); back(); CHECK(one(0) == "Theme=white[Open]" && page().find("What's new") == std::string::npos);
+		fresh = true; with("what's new, and the next one waits", true, {u"0.3", u"", u""}, true); CHECK(one(0) == "Update available=0.3[Open]" && one(1) == "What's new=Beta 6[Open]"); fresh = false;
 		with("a damaged file", true, {u"", u"Update file is damaged", u"Copy it to your SD card again"}, true); CHECK(one(0) == "Couldn't install update[Open]" && at_("Check for updates") == "Check for updates[Open]"); CHECK(press("Couldn't install update")); SAYS("Update file is damaged/Copy it to your SD card again/Back"); back(); CHECK(TilePages::isOpen());
 		with("one that may be tried again", true, {u"", u"SD card full", u"Free up 12 MB", true}, false); press("Couldn't install update"); SAYS("SD card full/Free up 12 MB/Back | Try again[OK]"); CHECK(!key(TileDid::Press, 0) && TilePages::out() == YourDsi::Update);
 	}

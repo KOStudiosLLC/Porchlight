@@ -15,4 +15,5 @@ int porchUpdatesLidDue(void) { return there() ? porchTwlLidDue() : 0; }
 const char *porchUpdatesLid(int pictures) { return there() ? porchTwlLid(pictures) : nullptr; }
 int porchUpdatesOnTrial(void) { return there() ? porchTwlOnTrial() : 0; }
 int porchUpdatesGoesIn(int asks) { return there() ? porchTwlGoesIn(asks) : 0; }
+int porchUpdatesOther(int asks) { return there() ? porchTwlOther(asks) : asks; }
 }

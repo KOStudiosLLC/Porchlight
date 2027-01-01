@@ -11,7 +11,7 @@ WORD = r'"((?:[^"\\]|\\.)*)"'
 
 def lines(text):
     """(line number, words) of all that is handed to a notice: in the call itself, and the refusals' two lines."""
-    for m in re.finditer(r'\b(?:hudNotice|navOrderNotice)\s*\(', text):
+    for m in re.finditer(r'\b(?:hudNotice|hudNoticeAsks|navOrderNotice)\s*\(', text):
         depth, i = 0, m.end() - 1
         while True:
             depth += (text[i] == '(') - (text[i] == ')'); i += 1

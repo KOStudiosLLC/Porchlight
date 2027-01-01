@@ -1,11 +1,11 @@
 #pragma once
-// porchKeys.h - whose updates are taken. No key has been made yet: a build without PORCH_TEST_KEY takes none at all.
-// The test key's other half is known to everybody (tools/make_update.py). tools/no-test-key.py refuses a release that holds it.
+// porchKeys.h - whose updates are taken: those signed with KO Studios' key. Its other half was made inside a YubiKey and never leaves it (tools/yubikey.py).
+// The test key's other half is known to everybody (tools/make_update.py). make_kit.py --check refuses a release that holds it.
 #include "porchUpdate.h"
 #if PORCH_TEST_KEY
 static const PorchUpdate::Key kKeys[] = {{{0xfd, 0xc5, 0xe6, 0x45, 0xfc, 0x59, 0xd5, 0x96, 0xb1, 0xe0, 0xa8, 0xfa, 0xec, 0x53, 0xdc, 0x68, 0x2b, 0xf1, 0x48, 0x27, 0xd9, 0xec, 0x1a, 0x38, 0xf9, 0x95, 0x3a, 0xf7, 0xe3, 0x21, 0x37, 0xb0}, true}};
 static constexpr unsigned kKeyCount = 1;
 #else
-static const PorchUpdate::Key kKeys[1] = {};
-static constexpr unsigned kKeyCount = 0;
+static const PorchUpdate::Key kKeys[] = {{{0x00, 0xb5, 0x08, 0xbe, 0x08, 0x11, 0xc5, 0xc2, 0x1b, 0xff, 0x84, 0x21, 0xaf, 0x78, 0x5e, 0x36, 0xa3, 0x99, 0x0c, 0x1b, 0x95, 0x19, 0xa3, 0x61, 0x7c, 0xbe, 0x9f, 0xe4, 0x4a, 0x84, 0x46, 0xe7}, false}};
+static constexpr unsigned kKeyCount = 1;
 #endif

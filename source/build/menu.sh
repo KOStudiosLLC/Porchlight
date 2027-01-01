@@ -33,7 +33,13 @@ stale="$(find arm7 arm9 -name '*.d' -path '*/build*' -exec grep -l '/romsel_dsim
   grep -ohE '/[^ :]*/romsel_dsimenutheme/' "$d" | grep -vF "$clone/" >/dev/null && echo "$d" || true; done | wc -l | tr -d ' ')" || true
 [[ "$stale" == 0 ]] || die "$stale dependency lists name another clone: set arm7/build and arm9/build* aside and build anew"
 step "arm7";  run make -j"$jobs" makearm7 CALICO="$DSI_CALICO" "$@"
-step "arm9";  run make -j"$jobs" makearm9 CALICO="$DSI_CALICO" "$@"
+step "arm9"
+# The start needs some room behind the menu's end. Where that end leaves too little, tools/start-room.py says how many bytes to put before it, and only then it is made a second time.
+if ! make -j"$jobs" makearm9 CALICO="$DSI_CALICO" "$@" >>"$log" 2>&1; then
+  pad="$(sed -n 's/.*Build again with START_PAD=\([0-9]*\)\..*/\1/p' "$log" | tail -1)"
+  [[ -z "$pad" ]] || { set -- "$@" START_PAD="$pad"; touch arm9/source/startMark.cpp; }
+  run make -j"$jobs" makearm9 CALICO="$DSI_CALICO" "$@"
+fi
 step "hardware guest (stage 1b)"
 run make -j"$jobs" -C arm9 HOME_GUEST=1 HOME_GUEST_HW=1 CALICO="$DSI_CALICO" LEGACY_BOOT_HELPER="$DSI_BOOT_HELPER" "$@"
 run python3 ../tools/home-guest/pack_guest.py arm9/romsel_dsimenutheme-guesthw.elf romsel_dsimenutheme-guesthw.hgi

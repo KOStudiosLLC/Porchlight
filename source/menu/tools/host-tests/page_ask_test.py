@@ -6,9 +6,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[1]; MENU = ROOT / 'romsel_dsimenutheme/arm9'
 exec(re.search(r'^def advances.*?^    return out$', (HERE / 'start_note_test.py').read_text(), re.S | re.M).group(0))     # a font file's widths, as that test reads them
 adv = advances((ROOT / 'romsel_dsimenutheme/nitrofiles/graphics/font/ds.nftr').read_bytes())
-# The old words go first: TilePage::open() writes the page's own into the hidden page of letters, and a page that is emptied after that has no title and no bar.
+# TilePage::open() writes the page's own words into the hidden page of letters: nothing may empty that page in here, before it (the row still shows) or after it (a page with no title and no bar).
 host = (MENU / 'source/graphics/tilePageMenu.cpp').read_text(encoding='utf-8'); host = host[host.index('\nbool tilePageOpen('):]; host = host[:host.index('\n}\n')]
-assert host.count('wordsClear()') == 1 and host.index('wordsClear()') < host.index('!row') + 60 and host.index('wordsClear()') < host.index('TilePage::open(table'), 'tilePageOpen: the old words go before the page writes its own'
+assert host.count('TilePage::open(table') == 1 and not re.search(r'wordsClear\(|clearText\(', host), 'tilePageOpen: nothing empties the page of letters the new words are written into'
 with tempfile.TemporaryDirectory() as d:
     d = Path(d); (d / 'pages').mkdir(); (d / 'graphics').mkdir()
     for f in ('pageAsk.cpp', 'pageAsk.h'): shutil.copy(MENU / 'source/pages' / f, d / 'pages')

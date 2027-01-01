@@ -106,9 +106,9 @@ def quiet_gate_problems(browse):
     budget = call_args(code, sites[0].start()).split(',', 1)[-1].strip()
     # The tile may also start once the row itself has rested half a second: its face is what the player looks at,
     # and the object above it (which the gate waits for) can turn for seconds.
-    # Or beside the folder that comes back out of B by itself: no card read holds that one up.
+    # Or beside the folder that comes back out of B by itself: no card read holds that one up. Or as soon as one stands up there.
     own = re.search(r'const bool (\w+)\s*=\s*' + re.escape(name) + r'\s*\|\|\s*\(\s*navIdle\s*&&\s*!navTransitionActive\(\)\s*&&\s*'
-                    r'\(vblankCount - sfxRestVb >= (\d+)\s*\|\|\s*navObjectFolderReturns\(\)\)\s*\)\s*;', code)
+                    r'\(vblankCount - sfxRestVb >= (\d+)\s*\|\|\s*navObjectFolderReturns\(\)(?:\s*\|\|\s*navObjectFolderStands\(\))?\)\s*\)\s*;', code)
     held = own.group(1) if own and int(own.group(2)) >= 30 else name
     if not re.match(re.escape(held) + r'\s*&&', budget):
         problems.append('the tile reads are gated by "%s", not the quiet gate "%s"' % (budget, name))

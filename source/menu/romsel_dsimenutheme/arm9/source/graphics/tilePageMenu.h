@@ -6,6 +6,10 @@
 #include "tilePage.h"
 #include <string>
 bool tilePageOpen(TileTable &, int icon, int first = 0);   // icon: the row's tile whose little picture stands in the box, -1: none. false: no memory, and nothing has changed
+#ifndef HOME_GUEST
+void tilePageOutOfNotice();              // the next page opens out of the notice that was taken (navHudNotice.h, hudNoticeTake()), if it is a page of text and the row stands behind it; else as always
+bool tilePageUp();                       // one is open, or on its way: the row's keys are not the row's
+#endif
 TileEvent tilePagePass();                // once a pass
 void tilePageClose();
 void tilePageRowNamed(const std::string &folder);   // the folder in the row's title box has another name now: on the way back the box says that one
@@ -31,4 +35,5 @@ static inline unsigned tilePagePad(unsigned pad) { return pad; }
 static inline int tilePageSinks() { return 0; }
 static inline bool tilePageFrame(bool &) { return false; }
 static inline void tilePageIsr() {}
+static inline bool tilePageUp() { return false; }
 #endif

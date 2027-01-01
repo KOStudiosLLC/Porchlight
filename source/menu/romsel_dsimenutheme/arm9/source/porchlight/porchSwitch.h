@@ -20,15 +20,15 @@
 
 namespace PorchSwitch {
 
-constexpr unsigned kSector = 512, kFiles = 15;
-constexpr uint8_t kVersion = 1;                 // of the mark, and what a starter that can do this writes into it
+constexpr unsigned kSector = 512, kPart = 4, kFiles = 31;       // kPart: sectors of a mark, and of a table of names. 31 files: a mask has a bit for each, and one to spare
+constexpr uint8_t kVersion = 2;                 // of the mark, and what a starter that can do this writes into it
 constexpr uint32_t kMarkBytes = 32768, kMarkSecond = 16384, kNamesAt = 4096;       // the names lie behind each of the two places, at kNamesAt from it
 #define PORCH_UPDATE "/_nds/TWiLightMenu/update"
 constexpr const char *kMarkFile = PORCH_UPDATE "/mark.bin";
 constexpr const char *kStarterFile = "/BOOT.NDS";
-constexpr const char *kStarterSign = "changes over 1: forward, undone, back";   // stands in a BOOT.NDS that can
+constexpr const char *kStarterSign = "changes over 2: forward, undone, back";   // stands in a BOOT.NDS that can. 1 (Beta 1 to 4, which had no updates): 15 files, two sectors each. Nothing of the one reads the other's mark
 
-// ---- The names: which files a version is made of. One table is two sectors.
+// ---- The names: which files a version is made of. One table is kPart sectors.
 enum Kind : uint8_t { Plain, Program, HomeImage };      // Program: a DS header with a checksum. HomeImage: 'HGI1' and its own length
 struct Name { uint8_t kind; char path[63]; };           // the path from the card's root, "/_nds/..."; empty: a place no version here uses
 struct Names {
@@ -37,8 +37,8 @@ struct Names {
 	uint32_t crc;                                   // over everything else, spare included
 	Name file[kFiles];
 };
-static_assert(sizeof(Name) == 64 && sizeof(Names) == 1024, "two sectors");
-constexpr uint8_t kNamesMagic[8] = {'P', 'L', 'N', 'A', 'M', 'E', 'S', '1'};
+static_assert(sizeof(Name) == 64 && sizeof(Names) == kPart * kSector, "kPart sectors");
+constexpr uint8_t kNamesMagic[8] = {'P', 'L', 'N', 'A', 'M', 'E', 'S', '2'};
 // A file with just this in it: that version has no such file. So nothing is ever empty that should not be, and no entry has to be made or removed at a start.
 constexpr char kNone[] = "PLNONE1\n";
 constexpr unsigned kNoneBytes = sizeof kNone - 1;
@@ -299,16 +299,16 @@ struct Record {
 	uint8_t busy;                           // files below update/ may have been in the middle of being written or removed
 	uint8_t count, namesIn;                 // how many files, and in which of the two places their names stand
 	uint32_t namesCrc;
-	uint16_t inMask, oldMask, beforeMask;   // files that differ from the live ones; bit = place in the names
-	uint8_t stood, kept;                    // on trial: 1 the page stood and the keys were read, 2 and it has had its second start. kept: at rest, and update/in is whole all the same (keep())
+	uint32_t inMask, oldMask, beforeMask;   // files that differ from the live ones; bit = place in the names
+	uint8_t stood, kept, none[2];           // on trial: 1 the page stood and the keys were read, 2 and it has had its second start. kept: at rest, and update/in is whole all the same (keep())
 	uint32_t liveId, oldId, inId, beforeId, badId;          // numbers of versions; 0: not known
 	uint8_t index[kFiles][Places], pad[3];
 	uint32_t sector[kFiles][Places];
 	Value v[kFiles][Places];
+	uint8_t rest[kPart * kSector - 12 - 12 - 4 - 12 - 4 - 20 - 96 - 12 * kFiles - 36 * kFiles - 4];       // 0, for later. BOOT.NDS writes it back as it was, and the sum covers it
 	uint32_t crc;
-	uint8_t rest[2 * kSector - 12 - 12 - 4 - 8 - 20 - 48 - 12 * kFiles - 36 * kFiles - 4];
 };
-static_assert(sizeof(Record) == 2 * kSector, "two sectors; its sum says whether both are there");
+static_assert(sizeof(Record) == kPart * kSector && sizeof(Record::index) + sizeof(Record::pad) == 96 && kNamesAt >= sizeof(Record), "kPart sectors; its sum says whether all are there");
 constexpr uint8_t kMagic[8] = {'P', 'L', 'M', 'A', 'R', 'K', '1', 0};
 
 inline void recordNew(Record *r) { memset(r, 0, sizeof *r); memcpy(r->magic, kMagic, 8); r->version = kVersion; r->state = Rest; }
@@ -320,7 +320,7 @@ inline bool recordWhole(const Record *r) {
 
 // What entry `place` of file `f` has to hold.
 inline Value target(const Record &r, unsigned f, unsigned place) {
-	const uint16_t mask = r.way == 2 ? r.oldMask : r.inMask;
+	const uint32_t mask = r.way == 2 ? r.oldMask : r.inMask;
 	if (!(mask >> f & 1) || !r.way) return r.v[f][place];
 	if (r.way == 1) return r.v[f][place == Live ? In : place == Old ? Live : Old];
 	return r.v[f][place == Live ? Old : place == Old ? Live : In];
@@ -328,27 +328,28 @@ inline Value target(const Record &r, unsigned f, unsigned place) {
 
 class Switch {
 	Volume &card;
-	uint32_t slot[2][4] = {};               // the sectors of the two places: two of the mark, two of the names
+	uint32_t slot[2][2 * kPart] = {};       // the sectors of the two places: those of the mark, then those of the names
 	int newest = 0;
 	bool sure = true;                       // the card holds what r said at the last save()
-	alignas(32) uint8_t buffer[2 * kSector];
+	alignas(32) uint8_t buffer[kPart * kSector];
+	Record was;                             // what r was, while it is changed: too long for a small stack
 
-	bool two(int place, unsigned first, void *to) {
-		for (unsigned i = 0; i < 2; i++) { const uint8_t *b = card.sector(slot[place][first + i]); if (!b) return false; memcpy((uint8_t *)to + i * kSector, b, kSector); }
+	bool part(int place, unsigned first, void *to) {
+		for (unsigned i = 0; i < kPart; i++) { const uint8_t *b = card.sector(slot[place][first + i]); if (!b) return false; memcpy((uint8_t *)to + i * kSector, b, kSector); }
 		return true;
 	}
-	bool putTwo(int place, unsigned first, const void *from) {
-		for (unsigned i = 0; i < 2; i++) if (!card.put(slot[place][first + i], (const uint8_t *)from + i * kSector)) return false;
+	bool putPart(int place, unsigned first, const void *from) {
+		for (unsigned i = 0; i < kPart; i++) if (!card.put(slot[place][first + i], (const uint8_t *)from + i * kSector)) return false;
 		return true;
 	}
-	uint16_t all(void) const { return (uint16_t)((1u << r.count) - 1); }
+	uint32_t all(void) const { return (1u << r.count) - 1; }
 	static const char *partPath(char *path, unsigned p, unsigned f) {       // as short names, one entry each
 		strcpy(path, p == Old ? PORCH_UPDATE "/old/00.OLD" : PORCH_UPDATE "/in/00.NEW");
 		char *n = path + strlen(path) - 6;
 		n[0] = (char)('0' + f / 10); n[1] = (char)('0' + f % 10);
 		return path;
 	}
-	bool entry(const Record &r, unsigned f, unsigned p, uint16_t mask) const { return mask >> f & 1 && r.sector[f][p]; }
+	bool entry(const Record &r, unsigned f, unsigned p, uint32_t mask) const { return mask >> f & 1 && r.sector[f][p]; }
 	// The entry holds one of the noted values. cutOff: the last write may have reached the card in part, so each 16 bits count alone.
 	static bool known(const uint8_t *e, const Value *v, bool cutOff) {
 		if (!e[0] || e[0] == 0xE5) return false;        // removed on a computer, by Setup or by hand: all the rest still stands there, but its clusters are free or somebody else's
@@ -362,7 +363,7 @@ class Switch {
 	}
 	// Every entry of the files in mask to its target. Looks at all of them before it writes the first.
 	enum Outcome { Done, Changed, Card };
-	Outcome apply(uint16_t mask, bool cutOff) {
+	Outcome apply(uint32_t mask, bool cutOff) {
 		for (int pass = 0; pass < 2; pass++) for (unsigned f = 0; f < r.count; f++) for (unsigned p = 0; p < Places; p++) {
 			if (!entry(r, f, p, mask)) continue;
 			const uint32_t s = r.sector[f][p];
@@ -396,7 +397,7 @@ class Switch {
 		r.way = 0;
 	}
 	void forget(Why why) {                  // somebody changed the files: what lies there is what runs, and nothing else is known
-		const Record was = r;
+		was = r;
 		recordNew(&r);
 		r.seq = was.seq; r.starter = was.starter; r.busy = was.busy; r.why = why; r.gaveUp = was.gaveUp; r.badId = was.badId;
 		r.count = was.count; r.namesIn = was.namesIn; r.namesCrc = was.namesCrc;
@@ -414,7 +415,7 @@ class Switch {
 		return true;
 	}
 	bool finish(bool cutOff = false) {                     // the noted change, then the mark without "moving"
-		const uint16_t mask = r.way == 2 ? r.oldMask : r.inMask;
+		const uint32_t mask = r.way == 2 ? r.oldMask : r.inMask;
 		Outcome o = apply(mask, cutOff);
 		for (int tries = 0; o == Card && tries < 3; tries++) o = apply(mask, true);     // what is done already stays as it is; without this a mixture would be started
 		if (o == Changed && cutOff && !letPartsGo()) o = Card;  // done again at the next start
@@ -435,18 +436,18 @@ public:
 		Place p; Value v;
 		if (!card.find(kMarkFile, &p, &v) || v.size < kMarkBytes || !card.sound(v)) return false;
 		bool there = true;
-		for (int i = 0; i < 2; i++) for (int k = 0; k < 4; k++) there = (slot[i][k] = card.sectorAt(v, byteOf(i, k))) && there;
+		for (int i = 0; i < 2; i++) for (int k = 0; k < 2 * (int)kPart; k++) there = (slot[i][k] = card.sectorAt(v, byteOf(i, k))) && there;
 		return there;
 	}
-	static uint32_t byteOf(int i, int k) { return i * kMarkSecond + (k & 2 ? kNamesAt : 0) + (k & 1) * kSector; }
+	static uint32_t byteOf(int i, int k) { return i * kMarkSecond + k / kPart * kNamesAt + k % kPart * kSector; }
 	// Where in mark.bin a sector of ours is; the menu writes the mark through its file system, which would otherwise undo it. ~0: none of ours.
-	uint32_t byteAt(uint32_t sector) const { for (int i = 0; i < 2; i++) for (int k = 0; k < 4; k++) if (sector && slot[i][k] == sector) return byteOf(i, k); return ~0u; }
+	uint32_t byteAt(uint32_t sector) const { for (int i = 0; i < 2; i++) for (int k = 0; k < 2 * (int)kPart; k++) if (sector && slot[i][k] == sector) return byteOf(i, k); return ~0u; }
 	// False: neither place holds a whole mark, r is a new one then; or one cannot be read (card.unread()): it may be the newer one, and going by
 	// the older could begin a change a second time that was cut off half-way.
 	bool load(void) {
 		bool any = false;
 		for (int i = 0; i < 2; i++) {
-			if (!two(i, 0, buffer)) return recordNew(&r), false;
+			if (!part(i, 0, buffer)) return recordNew(&r), false;
 			const Record *n = (const Record *)buffer;
 			if (!recordWhole(n) || (any && (int32_t)(n->seq - r.seq) <= 0)) continue;
 			memcpy(&r, n, sizeof r); newest = i; any = true;
@@ -457,27 +458,27 @@ public:
 	bool save(void) {                       // over the older one, and looked at afterwards
 		r.seq++;
 		recordSeal(&r);
-		if (putTwo(!newest, 0, &r)) { newest = !newest; return sure = true; }
+		if (putPart(!newest, 0, &r)) { newest = !newest; return sure = true; }
 		return sure = false;            // a card library may still write it later
 	}
 	bool saved(void) const { return sure; }
 
 	// The names that belong to the mark. Read only for what needs them: a change that was begun is finished, or undone, without.
 	bool readNames(void) {
-		return r.count && two(r.namesIn, 2, &names) && !memcmp(names.magic, kNamesMagic, 8) && names.count == r.count && names.crc == r.namesCrc && namesSum(names) == names.crc;
+		return r.count && part(r.namesIn, kPart, &names) && !memcmp(names.magic, kNamesMagic, 8) && names.count == r.count && names.crc == r.namesCrc && namesSum(names) == names.crc;
 	}
 	static uint32_t namesSum(const Names &n) { uint32_t was = n.crc; Names &m = const_cast<Names &>(n); m.crc = 0; const uint32_t sum = crc32(&m, sizeof m); m.crc = was; return sum; }
 	// The menu: other names, in the place the mark does not use; they count from the next save() on.
 	bool putNames(void) {
 		memcpy(names.magic, kNamesMagic, 8);
 		names.crc = namesSum(names);
-		if (!putTwo(!r.namesIn, 2, &names)) return false;
+		if (!putPart(!r.namesIn, kPart, &names)) return false;
 		r.namesIn = !r.namesIn; r.count = names.count; r.namesCrc = names.crc;
 		return true;
 	}
 
 	// Where the entry of each file is, and what it holds. False: one is missing.
-	bool locate(unsigned p, uint16_t mask) {
+	bool locate(unsigned p, uint32_t mask) {
 		char path[40];
 		for (unsigned f = 0; f < r.count; f++) {
 			if (!names.file[f].path[0]) { r.sector[f][p] = 0; r.v[f][p] = {}; continue; }
@@ -489,7 +490,7 @@ public:
 		return true;
 	}
 	// Whether the files of mask at `p` look whole: all clusters there, and the header of a program or of Home right.
-	bool whole(unsigned p, uint16_t mask) {
+	bool whole(unsigned p, uint32_t mask) {
 		for (unsigned f = 0; f < r.count; f++) {
 			if (!(mask >> f & 1)) continue;
 			const Value v = target(r, f, p);
@@ -600,9 +601,9 @@ public:
 
 	// The menu: update/in is whole and may go live at the next start, if the live files are still these then. running: the number of the version that
 	// runs. After readNames() or putNames(). Or, ask(): the old version is wanted back.
-	bool hand(uint16_t mask, uint32_t id, uint32_t running, bool keep = false) {
+	bool hand(uint32_t mask, uint32_t id, uint32_t running, bool keep = false) {
 		if (r.starter != kVersion || r.state != Rest || r.moving || !mask || !r.count) return false;
-		const Record was = r;
+		was = r;
 		if (r.liveId != running || !unchanged()) r.oldId = r.oldMask = r.oldGood = 0;           // put there by Setup, or the first time: update/old does not belong to it
 		if (locate(Live, all())) {
 			r.liveId = running; r.state = keep ? Rest : Go; r.kept = keep; r.inMask = mask; r.inId = id; r.busy = 0; r.why = WhyNone;
@@ -635,9 +636,10 @@ public:
 		r.stood = 0; return false;
 	}
 
-	// The menu: it is good. v becomes what the entries hold, update/in is nobody's any more.
+	// The menu: it is good. v becomes what the entries hold, update/in is nobody's any more. Not while a change is half done: somebody started the menu past BOOT.NDS, which still has to finish it.
 	bool good(void) {
-		const Record was = r;
+		if (r.state != Trial || r.moving) return false;
+		was = r;
 		settle();
 		r.state = Rest; r.why = WhyNone; r.inMask = 0; r.busy = 1; r.stood = r.kept = 0;   // the parts are removed next
 		if (save()) return true;

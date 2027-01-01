@@ -74,6 +74,7 @@ bool gamePreviewLeaving();   // its last picture stands or fades: gamePreviewExi
 void gamePreviewReleaseHeld();             // the picture the next release leaves stands until gamePreviewExitHold(0)
 void gamePreviewExitHold(unsigned frames);   // that picture stands so long before it fades; 0: it fades from now on
 bool gamePreviewCaseFallback();
+extern bool gamePreviewNotNow;        // no clip for now, whatever the game has: its box stands there instead ("Your DSi" lies over the row)
 bool gamePreviewNoneFor(int slot);   // no clip for this tile of the page, as far as is known without the card
 void gamePreviewNoteChange(const char *path);   // a write to the card (navFsHooks.cpp): whole and in small letters, null when unknown
 #ifdef HOME_GUEST

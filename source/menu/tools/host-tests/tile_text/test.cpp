@@ -55,11 +55,11 @@ static string narrow(const u16string &t) { string o; for (char16_t c : t) o += c
 static bool lay(TileText &t, const string &s, bool heads = true) { return t.take(s.data(), u32(s.size()), heads ? u"Porchlight " : nullptr) && t.lay(look(), wide); }
 static string shape(const TileText &t) { string o; for (int i = 0; i < t.rows(); ++i) o += string(1, "#-+"[t.row(i).kind]) + std::to_string(t.row(i).y) + " " + narrow(t.words(i)) + "\n"; return o; }
 // ---- the plain way: letters one by one
-typedef vector<std::u32string> Words;
+typedef vector<std::u32string> Split;
 struct Plain { char kind; std::u32string words; };
 static std::u32string wider(const u16string &t) { std::u32string o; for (size_t i = 0; i < t.size(); ++i) if (t[i] >= 0xD800 && t[i] < 0xDC00) { o += char32_t(0x10000 + ((t[i] - 0xD800) << 10) + (t[i + 1] - 0xDC00)); ++i; } else o += t[i]; return o; }
 static int wide32(const std::u32string &t) { u16string o; for (char32_t c : t) if (c > 0xFFFF) { o += char16_t(0xD800 + ((c - 0x10000) >> 10)); o += char16_t(0xDC00 + ((c - 0x10000) & 0x3FF)); } else o += char16_t(c); return wide(o, true); }
-static vector<Plain> plainly(const vector<std::pair<bool, Words>> &all, int room) {      // lines of the text: a version or not, its words
+static vector<Plain> plainly(const vector<std::pair<bool, Split>> &all, int room) {      // lines of the text: a version or not, its words
 	vector<Plain> o;
 	for (const auto &l : all) {
 		if (l.first) { o.push_back({'#', U"Porchlight " + l.second[0]}); continue; }
@@ -109,6 +109,8 @@ static void drawn() {                                          // NUI-M/upright/
 	CHECK(t.rests() == int(rests.size())); for (int i = 0; i < t.rests(); ++i) CHECK(t.rest(i) == rests[i]);
 	CHECK(t.tiles() == 2 && t.tile(0).high == 297 && t.tile(1).y == 301 && t.tile(1).high == 199 && !t.thin());
 	test = "three lines"; CHECK(lay(t, "# 0.3 2026-12-12\nChange themes without restarting.\nHome works in homebrew too.\nSwitching games is faster.\n")); sizes(t); CHECK(t.rests() == 1 && t.tiles() == 1 && t.tile(0).high == 76 && t.rows() == 4);
+	test = "people read Beta 5, the files are called Beta-5"; CHECK(lay(t, "# Beta-5 2027-01-20\nUp-to-date by itself.\n")); CHECK(shape(t).rfind("#", 0) == 0 && shape(t).find("Porchlight Beta 5\n") != string::npos && shape(t).find("Up-to-date by itself.") != string::npos, "%s", shape(t).c_str());
+	CHECK(Words::called("Beta-5\nnext line") == "Beta 5" && Words::of("0.3") == u"0.3");
 	test = "one version, the box says which"; CHECK(lay(t, "# 0.3 2026-12-12\nA\nB\n", false)); sizes(t); CHECK(shape(t) == "-9 A\n-22 B\n" && t.tiles() == 1 && t.tile(0).high == 50);
 }
 static void broken() {
@@ -132,10 +134,10 @@ static void broken() {
 static void anyText() {
 	test = "any text"; TileText t;
 	for (int n = 0; n < 1500; ++n) {
-		vector<std::pair<bool, Words>> all; string s; const int kind = roll(4);
+		vector<std::pair<bool, Split>> all; string s; const int kind = roll(4);
 		for (int l = 1 + roll(kind ? 12 : 60); l > 0; --l) {
 			if (all.empty() || !roll(5)) { all.push_back({true, {U"0." + std::u32string(1, U'0' + roll(10))}}); s += "# 0." + string(1, char(all.back().second[0][2])) + " 2026-12-12\n"; }
-			Words w; for (int k = 1 + roll(16); k > 0; --k) { std::u32string o; for (int c = 1 + roll(roll(12) ? 9 : 90); c > 0; --c) o += kind == 2 && !roll(3) ? char32_t(0x3041 + roll(80)) : kind == 3 && !roll(5) ? char32_t(0x1F600 + roll(60)) : char32_t(U'a' + roll(26)); w.push_back(o); }
+			Split w; for (int k = 1 + roll(16); k > 0; --k) { std::u32string o; for (int c = 1 + roll(roll(12) ? 9 : 90); c > 0; --c) o += kind == 2 && !roll(3) ? char32_t(0x3041 + roll(80)) : kind == 3 && !roll(5) ? char32_t(0x1F600 + roll(60)) : char32_t(U'a' + roll(26)); w.push_back(o); }
 			all.push_back({false, w}); for (size_t k = 0; k < w.size(); ++k) { if (k) s += ' '; for (char32_t c : w[k]) s += utf8(c); } s += '\n';
 		}
 		CHECK(lay(t, s)); sizes(t); const vector<Plain> want = plainly(all, 175); CHECK(int(want.size()) == t.rows(), "%d lines, not %d", t.rows(), int(want.size()));
@@ -192,7 +194,7 @@ static void pages() {
 	test = "one version is damaged"; { string d = past({{"0.3", 20261212}, {"0.2", 20261128}}); d[d.size() - 3] ^= 1; put(all, d); } tell(TileDid::Press, 1); CHECK(up != list && up->title == u"0.2" && up->name == u"This page is damaged" && !up->lines() && !up->own() && up->back == u"Back"); tell(TileDid::Back); CHECK(up == list && at == 1);
 	test = "no memory for it"; for (int k = 1; k < 9; ++k) { put(all, past({{"0.3", 20261212}, {"0.2", 20261128}})); refuse = k; tell(TileDid::Press, 0); const bool out = !refuse; refuse = 0; CHECK(up == list ? out : up->title == u"0.3"); if (up != list) tell(TileDid::Back); CHECK(up == list); } TilePages::drop();
 	{ TileText t; for (int k = 1; k < 5; ++k) { refuse = k; const bool ok = lay(t, newsLong); CHECK(ok == (k == 5 || refuse), "%d", k); refuse = 0; if (!ok) CHECK(!t.rows() && !t.tiles() && !t.rests()); } write(five); for (int k = 1; k < 6; ++k) { refuse = k; const bool there = !!sheetNews(file, "0.2", "0.6"); CHECK(there == !!refuse); refuse = 0; } for (int k = 1; k < 5; ++k) { refuse = k; const bool there = !!sheetHistory(all, "0.2"); CHECK(there == !!refuse); refuse = 0; } }
-	test = "512 versions"; { vector<std::pair<string, uint32_t>> v; for (int i = 512; i > 0; --i) v.push_back({std::to_string(i / 100) + "." + std::to_string(i % 100), uint32_t(20000000 + (i / 20) * 10000 + 100 * (1 + i % 12) + 1 + i % 28)}); put(all, past(v)); auto p = sheetHistory(all, "0.1"); CHECK(p && p->lines() == 512); TileLine t; p->line(511, t); CHECK(t.word == u"0.1" && t.on); for (int i = 0; i < 512; i += 73) { auto g = p->press(i); CHECK(g.way == TileGo::Open && g.page && g.page->title == plain(v[i].first.c_str()) && textOf(*g.page).size()); }
+	test = "512 versions"; { vector<std::pair<string, uint32_t>> v; for (int i = 512; i > 0; --i) v.push_back({std::to_string(i / 100) + "." + std::to_string(i % 100), uint32_t(20000000 + (i / 20) * 10000 + 100 * (1 + i % 12) + 1 + i % 28)}); put(all, past(v)); auto p = sheetHistory(all, "0.1"); CHECK(p && p->lines() == 512); TileLine t; p->line(511, t); CHECK(t.word == u"0.1" && t.on); for (int i = 0; i < 512; i += 73) { auto g = p->press(i); CHECK(g.way == TileGo::Open && g.page && g.page->title == Words::of(v[i].first.c_str()) && textOf(*g.page).size()); }
 		v.push_back({"0.0", 20000101}); put(all, past(v)); CHECK(!sheetHistory(all, "0.1")); }
 	test = "a damaged history"; { const string d = past({{"0.3", 20261212}, {"0.2", 20261128}, {"0.1", 20261101}}); for (size_t cut = 0; cut <= d.size(); ++cut) for (int bit : {0, 1, 128}) { string e = d.substr(0, bit ? d.size() : cut); if (bit && cut < d.size()) e[cut] ^= char(bit); put(all, e); auto p = sheetHistory(all, "0.2"); if (!p) continue; CHECK(p->lines() > 0 && p->lines() <= 3); for (int i = 0; i < p->lines(); ++i) { TileLine t; p->line(i, t); auto g = p->press(i); CHECK(g.way == TileGo::Open && g.page); if (g.page->name != u"This page is damaged") CHECK(textOf(*g.page) == "-9 Fixed a crash.\n-22 Home is faster.\n"); } } }
 	test = "the longest there can be"; { string s = "# 0.3 2026-12-12\n"; while (s.size() < 8000) s += "Every piece of news here is as long as a piece may be, which is one hundred and fifty signs, and the next one has just the same words as this one had.\n"; measured = 0; TileText t; CHECK(lay(t, s)); sizes(t); printf("8 KB: %d lines, %u letters measured, %d dots, %d places\n", t.rows(), measured, t.rest(t.rests() - 1), t.rests()); }

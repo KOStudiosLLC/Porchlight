@@ -14,6 +14,7 @@ int main() {
 		assert(startsTheCard(top, "BOOT.NDS", false, false)); assert(startsTheCard(top, "boot.nds", false, false));
 		assert(startsTheCard(top, "ntrboot.nds", false, false)); assert(startsTheCard(top, "title", true, false));
 		assert(startsTheCard(top, "launcher.nds", false, false)); assert(startsTheCard(top, "UNLAUNCH.DSI", false, false)); assert(!startsTheCard(top, "UNLAUNCH.DSI", false, true));
+		assert(startsTheCard(top, "Porchlight.nds", false, false)); assert(!startsTheCard(top, "Porchlight.nds", true, false));
 		assert(!startsTheCard(top, "BOOT.NDS", false, true)); assert(!startsTheCard(top, "title", true, true));
 		assert(!startsTheCard(top, "title", false, false)); assert(!startsTheCard(top, "boot.nds", true, false));
 		assert(!startsTheCard(top, "Boot Camp.nds", false, false)); assert(!startsTheCard(top, "roms", true, false));
