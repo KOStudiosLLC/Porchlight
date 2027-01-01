@@ -54,6 +54,8 @@ A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer waits for a 
 
 A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer stops the console for good. There the second processor's part of Home runs in the main memory, which most programs give to that processor first; while it waited for the first one, that one got nothing from the memory any more and never answered. The first processor comes first now, from the tap until the program goes on.
 
+After such a program was closed in Home, the next one did not start: both screens stayed on one colour. There the first processor waited for the second one's answer by reading the main memory without a pause, and left it no turn to answer. It leaves one now.
+
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.
