@@ -351,6 +351,17 @@ void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFou
         arm9->at[w / 4] = 0xEB000000 | ((to->end9 - (arm9->base + w) - 8) >> 2 & 0xFFFFFF);     /* bl */
         ++f->end9;
     }
+    /* the same of an older library (libnds up to 1.8): in DSi mode the end is a number: cmp r11, #1; ldreq r8, =end; subne r8, r8, #0xC000; str r8, [r1].
+     * Nothing else may load that number. Its DS half goes through the resident part like the other one. */
+    for (uint32_t w = 0; w + 16 <= arm9->bytes && w < 0x1000; w += 4) {
+        uint32_t *i = arm9->at + w / 4, odd = 0;
+        const uint32_t at = w + 12 + (i[1] & 0xFFF);
+        if (i[0] != 0xE35B0001 || (i[1] & 0xFFFFF000) != 0x059F8000 || i[2] != 0x12488903 || i[3] != 0xE5818000) continue;
+        if ((at & 3) || at + 4 > arm9->bytes || arm9->at[at / 4] <= to->end || arm9->at[at / 4] > 0x03000000 || loads(arm9, at, &odd) != 1) continue;
+        arm9->at[at / 4] = to->end;
+        i[2] = 0x1B000000 | ((to->end9 - (arm9->base + w + 8) - 8) >> 2 & 0xFFFFFF);           /* blne */
+        ++f->end9;
+    }
     hbMemory(arm9, arm7, to, f);
     f->mail = mail(arm9) + mail(arm7);
     f->waits = waits(arm9, to);

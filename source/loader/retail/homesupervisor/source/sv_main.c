@@ -102,6 +102,14 @@ extern bool hopGoes(void), hopKeep(uint32_t rows);
 #define HW_PAL_A ((volatile uint16_t *)0x05000000u)   /* entry 0 of the main engine's layer palette: its backdrop */
 #define HW_PAL_B ((volatile uint16_t *)0x05000400u)
 #define UNCACHED(a)       ((a) + 0x0A000000u)   /* 0x02xxxxxx -> 0x0Cxxxxxx mirror */
+/* Between two looks at a word of the ARM7's. In the hold of a DSi-mode program this side is first at the main memory and the ARM7's code lies there
+ * (homeGuestHook.c memoryTake): a wait that reads that memory and nothing else leaves it no turn, and the answer never comes (endDispatch, seen on a
+ * console). The other waits look at the display's line too, which is turn enough. */
+#ifdef HSV_KEPT
+static inline void letArm7Run(void) { for (uint32_t n = 0; n < 64u; ++n) __asm__ volatile (""); }
+#else
+#define letArm7Run() ((void)0)
+#endif
 
 /* ---- asm (sv_start.s) ---------------------------------------------------- */
 extern uint32_t hsvCallGuest(uint32_t entry, const HomeGuestBoot *boot, const uint32_t *guestMpu, const uint32_t *svMpu);
@@ -2277,6 +2285,7 @@ static __attribute__((noreturn, noinline, optimize("Os"), target("thumb"))) void
         REG32(HW_ENGINE(0)) = REG32(HW_ENGINE(1)) = 0x10000u;                /* on, without a layer */
         REG16(R_MBRIGHT_A) = REG16(R_MBRIGHT_B) = 0;
         for (;;) {
+            letArm7Run();
             const uint32_t v = REG16(R_VCOUNT);
             if (v >= 192u && was < 192u && step < 5u) {
                 step++;
@@ -2353,6 +2362,7 @@ static __attribute__((noinline, optimize("Os") HOP_T)) bool endDispatch(uint32_t
     setPhase9(HSV_A9_END);
     const volatile HsvLinkEndAns *reply = (const volatile HsvLinkEndAns *)UNCACHED(HSV_LINK_BASE + HSV_END_ANS_OFFSET);
     for (;;) {
+        letArm7Run();
         if (reply->seq != L->a9.seq) continue;
         if (reply->barrierStatus == 1u) {
             if (!closed) return false;

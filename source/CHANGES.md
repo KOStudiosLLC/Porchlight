@@ -48,6 +48,16 @@ pre-existing settings during removal. The package includes version history and a
 
 **30 December 2026, for Beta 3.** An SD card that needs longer than a few milliseconds no longer makes Home refuse its own pictures, letters and sound for the whole visit; it is given half a second and asked again. The first pause of a game that went on after the console was off is drawn in the theme's colour. The small picture of a paused game is always the one of its latest pause. The first move up or down in Home slides the other row in with its own icons. The row of games stays away while a manual opens. Setup passes over a damaged cover picture and a game file whose name a card cannot hold, goes on without a picture viewer, and leaves other people's folders alone.
 
+**1 January 2027, after Beta 4.** Games at the top of the card stand in the row of games, or in its letter folders, when there are games in folders too; until now they were left out. The files that start the console or another menu from there (BOOT.NDS, ntrboot.nds, LAUNCHER.nds, UNLAUNCH.DSI) are not listed unless hidden files are shown.
+
+Home opens over homebrew built with an older library (libnds up to 1.8, and programs made with its start routine, like many BlocksDS ones): the loader did not know the place where such a program says how far memory goes, so Home stayed away and a tap on POWER restarted the console.
+
+A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer waits for a transfer of the SD card that is over. Two notes in the card controller's status stand until a program's driver takes them back, and not every driver does; Home took them for work under way and put the tap off for six seconds or longer.
+
+A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer stops the console for good. There the second processor's part of Home runs in the main memory, which most programs give to that processor first; while it waited for the first one, that one got nothing from the memory any more and never answered. The first processor comes first now, from the tap until the program goes on.
+
+After such a program was closed in Home, the next one did not start: both screens stayed on one colour. There the first processor waited for the second one's answer by reading the main memory without a pause, and left it no turn to answer. It leaves one now.
+
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.

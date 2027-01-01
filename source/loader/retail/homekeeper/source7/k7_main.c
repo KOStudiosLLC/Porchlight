@@ -132,10 +132,19 @@ static bool cardSought(void) {
 	start.found = true;
 	return false;
 }
+/* The controller at work (bit 14), or a block of a read that the program has not fetched yet. The status has a bit for such a block, and one for "a block
+ * may come" (8, 9); both stand until the driver takes them back. One that moves its data by words goes by the flags of that buffer instead (0x100: full,
+ * not empty) and may leave them for ever. Taken for work, they put a tap off for 180 tries, six seconds: nothing happened. A block is fetched within the
+ * picture: one that is still said to be there at the fifth try is left over as well. */
+static bool cardData(void) {
+	const u32 status = SD16(0x1E), words = SD16(0x100);
+	if (status & BIT(14)) return true;
+	return (words & BIT(1)) ? words & (BIT(8) | BIT(9)) : (status & BIT(8)) && ((volatile HsvLink*)HSV_LINK_BASE)->a7.retries < 4;
+}
 static bool cardBusy(void) {
 	const u32 command = SD16(0x00) & 0x3F;
 	if (cardSought()) return true;
-	if ((SD16(0x1E) & 0x4300) || (*(vu32*)0x04000218 & *(vu32*)0x0400021C & BIT(8)) || command > 25 || !(BIT(command) & CARD_IN_USE)) return true;
+	if (cardData() || (*(vu32*)0x04000218 & *(vu32*)0x0400021C & BIT(8)) || command > 25 || !(BIT(command) & CARD_IN_USE)) return true;
 	for (u32 n = 0; n < 4; n++) if ((NDMA0(6 + 7 * n) & 0x9F000000) == 0x88000000) return true;     /* a channel waits for the card's data */
 	return false;
 }
@@ -167,25 +176,27 @@ extern int home_sdmmc_ready(void), home_sdmmc_wait(void), home_sdmmc_lost(void);
 extern void home_sdmmc_stop(void);
 /* A command without looking at how it went: set the length of a block, or read the card's first one and let it go. */
 static void cardCommand(bool data) {
-	SD16(0x1C) = 0;
-	SD16(0x1E) = 0;
-	SD16(0x04) = data ? 0 : 512;
-	SD16(0x06) = 0;
+	vu16* sd = &SD16(0);
+	__asm__ ("" : "+r"(sd));                                     /* one address for all of them: there is little room here */
+	sd[0x1C / 2] = 0;
+	sd[0x1E / 2] = 0;
+	sd[0x04 / 2] = data ? 0 : 512;
+	sd[0x06 / 2] = 0;
 	if (data) {
-		SD16(0xD8) = 0;                                     /* by halfwords */
-		SD16(0x100) = 0;
-		SD16(0x26) = 512;
-		SD16(0x0A) = 1;
-		SD16(0x08) = 0x100;
+		sd[0xD8 / 2] = 0;                                     /* by halfwords */
+		sd[0x100 / 2] = 0;
+		sd[0x26 / 2] = 512;
+		sd[0x0A / 2] = 1;
+		sd[0x08 / 2] = 0x100;
 	}
-	SD16(0x00) = data ? 0x3C12 : 0x0410;
+	sd[0x00 / 2] = data ? 0x3C12 : 0x0410;
 	for (u32 n = 0; n < 200000; n++) {
-		const u32 now = SD16(0x1E);
+		const u32 now = sd[0x1E / 2];
 		if (now & 0x007F) break;
 		if (data && (now & BIT(8))) {
-			SD16(0x1E) = (u16)~BIT(8);
-			for (u32 i = 0; i < 256; i++) (void)SD16(0x30);
-		} else if (!(now & BIT(14)) && (SD16(0x1C) & (data ? BIT(2) : BIT(0)))) break;
+			sd[0x1E / 2] = (u16)~BIT(8);
+			for (u32 i = 0; i < 256; i++) (void)sd[0x30 / 2];
+		} else if (!(now & BIT(14)) && (sd[0x1C / 2] & (data ? BIT(2) : BIT(0)))) break;
 	}
 }
 static void cardGiveBack(void) {

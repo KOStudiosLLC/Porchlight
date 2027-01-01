@@ -13,12 +13,14 @@ int main() {
 	for (const char *top : {"sd:", "sd:/", "fat:/"}) {
 		assert(startsTheCard(top, "BOOT.NDS", false, false)); assert(startsTheCard(top, "boot.nds", false, false));
 		assert(startsTheCard(top, "ntrboot.nds", false, false)); assert(startsTheCard(top, "title", true, false));
+		assert(startsTheCard(top, "launcher.nds", false, false)); assert(startsTheCard(top, "UNLAUNCH.DSI", false, false)); assert(!startsTheCard(top, "UNLAUNCH.DSI", false, true));
+		assert(startsTheCard(top, "Porchlight.nds", false, false)); assert(!startsTheCard(top, "Porchlight.nds", true, false));
 		assert(!startsTheCard(top, "BOOT.NDS", false, true)); assert(!startsTheCard(top, "title", true, true));
 		assert(!startsTheCard(top, "title", false, false)); assert(!startsTheCard(top, "boot.nds", true, false));
 		assert(!startsTheCard(top, "Boot Camp.nds", false, false)); assert(!startsTheCard(top, "roms", true, false));
 	}
 	for (const char *deep : {"sd:/roms", "sd:/roms/", "sd:/title", "fat:/homebrew/x", "", "recent"})
-		assert(!startsTheCard(deep, "BOOT.NDS", false, false) && !startsTheCard(deep, "title", true, false));
+		assert(!startsTheCard(deep, "BOOT.NDS", false, false) && !startsTheCard(deep, "LAUNCHER.nds", false, false) && !startsTheCard(deep, "title", true, false));
 }
 '''
 with tempfile.TemporaryDirectory() as t:

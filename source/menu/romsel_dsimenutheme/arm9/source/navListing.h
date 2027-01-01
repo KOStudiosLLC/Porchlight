@@ -113,7 +113,10 @@ inline bool startsTheCard(const char *folder, const char *name, bool isDirectory
 #ifndef HOME_GUEST
 	if (!isDirectory && strcasecmp(name, "Porchlight.nds") == 0) return true;      // the way back from the other menu (porchlight/porchOther.twl.cpp), until it is cleared away
 #endif
-	if (!isDirectory) return strcasecmp(name, "BOOT.NDS") == 0 || strcasecmp(name, "ntrboot.nds") == 0;
+	if (!isDirectory) {
+		for (const char *const starts : {"BOOT.NDS", "ntrboot.nds", "LAUNCHER.nds", "UNLAUNCH.DSI"}) if (strcasecmp(name, starts) == 0) return true;
+		return false;
+	}
 	return strcasecmp(name, "title") == 0 && installedTitles((std::string(folder, colon + 1 - folder) + "/" + name).c_str());
 }
 

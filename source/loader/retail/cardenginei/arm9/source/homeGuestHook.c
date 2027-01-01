@@ -356,6 +356,29 @@ __attribute__((target("arm"), noinline, aligned(32))) void homeReadStart(ReadSta
 }
 #endif
 
+#ifdef KPR_PART
+/* The first processor comes first at the main memory (04000204 bit 15 off), from the call to the other side until the program goes on. The loader and most
+ * programs give it to the second, whose part of Home runs in that memory here and asks there again and again whether this side has answered (in a DS-mode
+ * game that code lies in its own memory). This side then got nothing any more from the first line on that its cache did not have: every program stood still
+ * for good at the first tap (seen on a console; no emulator knows of it). Called again while the request stands: the program may have written the word. */
+#define HG_EXMEMCNT    (*(vu16*)0x04000204)
+#define HG_ARM7_FIRST  0x8000
+static bool memoryTaken;
+static void memoryTake(void) {
+	const u16 now = HG_EXMEMCNT;
+	if (!(now & HG_ARM7_FIRST)) return;
+	HG_EXMEMCNT = now & ~HG_ARM7_FIRST;
+	memoryTaken = true;
+}
+static void memoryBack(void) {
+	if (memoryTaken) HG_EXMEMCNT |= HG_ARM7_FIRST;
+	memoryTaken = false;
+}
+#else
+#define memoryTake() ((void)0)
+#define memoryBack() ((void)0)
+#endif
+
 #define HG_VCOUNT (*(vu16*)0x04000006)
 #define HG_ANY_LINE_FRAMES 8u   /* a request that found no interrupt in a VBlank for this long is taken on any line */
 
@@ -400,7 +423,10 @@ int homeGuestIpcPre9(const u32* bios) {
 		homeGuestLineDrop(&L->a7x);
 		if (L->a7x.pausedSeq != L->a7.seq) {
 			/* called again only when it could be taken now: that side stands for two pictures each time, and a card read would wait with it */
-			if (HG_VCOUNT >= 192 && homeGuestQuiet9()) HG_IPC_SYNC = (HG_IPC_SYNC & 0x4F00) | 0x2000;
+			if (HG_VCOUNT >= 192 && homeGuestQuiet9()) {
+				memoryTake();
+				HG_IPC_SYNC = (HG_IPC_SYNC & 0x4F00) | 0x2000;
+			}
 			return 0;
 		}
 	} else
@@ -440,6 +466,7 @@ int homeGuestIpcPre9(const u32* bios) {
 	const u32 seq = L->a7.seq;
 	L->a9x.pauseSeq = seq;
 	homeGuestLineWriteBack(&L->a9x);
+	memoryTake();
 	HG_IPC_SYNC = (HG_IPC_SYNC & 0x4F00) | 0x2000;
 	if (exact) {
 		exact = htp9Pause(&st);
@@ -450,6 +477,7 @@ int homeGuestIpcPre9(const u32* bios) {
 		htp9Legacy(HSV_TP_WHY_NO_FREE);
 	}
 	const bool handled = homeGuestHook();
+	if (handled) memoryBack();                         /* (declined: the request stands, and the other side may be about to wait for this one) */
 	if (exact) {
 		htp9After();
 	}

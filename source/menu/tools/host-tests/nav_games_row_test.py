@@ -100,7 +100,10 @@ CASES = [
     ('their own beside the pack, one just taken away', pack + ['Games/a.nds', 'Gone/a.nds', 'roms/nds/New/b.nds', 'roms/nds/x.nds'], '', ['New/|Games/=sd:/Games|x.nds|3,2,0', 'own 2:New/|x.nds|3,2,0']),
     ('games in two opened folders, one just taken away', ['NDS/a.nds', 'NDS/Gone.nds', 'roms/nds/b.nds', 'roms/nds/c.nds', 'roms/nds/d.nds'], '', ['b.nds|c.nds|d.nds|a.nds=sd:/NDS/a.nds|4,0,0', 'own 3:b.nds|c.nds|d.nds|4,0,0']),
     ('a folder that shows only what lies elsewhere has no way up in it', ['roms/gba/x.gba', 'roms/nes/y.nes', 'roms/nds/'], '', ['gba/|nes/|2,2,0', 'own 2:gba/|nes/|2,2,0']),
-    ('the top of the card', ['A.nds', 'RPG/b.nds', 'New/c.nds', 'Photos/a.jpg', '_nds/x/y.nds', 'title/a/b.app'], '', ['New/|RPG/|2,2,0', 'own 2:New/|RPG/|2,2,0']),
+    ('the top of the card', ['A.nds', 'RPG/b.nds', 'New/c.nds', 'Photos/a.jpg', '_nds/x/y.nds', 'title/a/b.app'], '', ['New/|RPG/|A.nds|3,2,0', 'own 3:New/|RPG/|A.nds|3,2,0']),
+    ('games at the top beside the row\'s own folder', pack + ['A.nds', 'roms/nds/RPG/a.nds', 'roms/nds/New/b.nds', 'roms/nds/Z.nds'], '', ['New/|RPG/|Z.nds|A.nds=sd:/A.nds|4,2,0', 'own 3:New/|RPG/|Z.nds|4,2,0']),
+    ('games at the top beside one folder', ['A.nds', 'Games/b.nds', 'Games/c.nds'], '', ['Games/|A.nds|2,1,0', 'own 2:Games/|A.nds|2,1,0']),
+    ('a heap at the top', pack + ['Apple %02d.nds' % i for i in range(30)] + ['Zoo %02d.nds' % i for i in range(20)] + ['roms/nds/New/a.nds', 'roms/nds/Yak.nds'], '', ['New/|A - Y/=games:/A - Y|Z/=games:/Z|3,3,0', 'own 1:New/|3,3,0', 'LETTERS']),
     ('games at the top only', ['A.nds', 'Photos/a.jpg', '_nds/x/y.nds'], '', ['A.nds|1,0,0', 'own 1:A.nds|1,0,0']),
     ('none', pack, '', ['0,0,0', 'own 0:0,0,0']),
     ('letters', pack + heap + ['roms/nds/New/a.nds', 'roms/gba/x.gba'], '', ['New/|gba/=sd:/roms/gba|A - B/=games:/A - B|C/=games:/C|4,4,0', 'own 1:New/|4,4,0',
@@ -115,7 +118,7 @@ def check(exe, tmp, what=CASES):
         if want[-1:] == ['LETTERS']: want = want[:-1]; got = got[:len(want)]
         if r.returncode or got != want: wrong.append((name, r.returncode, [g for g in got if g not in want] or got, r.stderr[-300:]))
     return wrong
-CONTROLS = [(None, None), ('elsewhere(e.path) && !NavGames::gone(e.path)', 'elsewhere(e.path)'), ('elsewhere(l.path) && !NavGames::gone(l.path)', 'elsewhere(l.path)'), ('return many || (top && !ownLoose);', 'return many;'), ('if (NavGames::grouped() || home + name != whole)', 'if (true)'), ('NavGames::passedBy(e.name.c_str(), top)', 'false'),
+CONTROLS = [(None, None), ('elsewhere(e.path) && !NavGames::gone(e.path)', 'elsewhere(e.path)'), ('elsewhere(l.path) && !NavGames::gone(l.path)', 'elsewhere(l.path)'), ('if (NavGames::grouped() || home + name != whole)', 'if (true)'), ('NavGames::passedBy(e.name.c_str(), top)', 'false'),
     ('!strcasecmp(no.c_str(), e.name.c_str())', 'false'), ('if (!navOrderStore.has(NavGames::home()) || navOrderIsAside(NavGames::home().c_str()))', ''), ('fileStartPos = entries.size();', 'fileStartPos = 0;'),
     ('if (!many) for (const NavGames::Loose &l', 'if (false) for (const NavGames::Loose &l'), ('if (here) {', 'if (true) {'), ('names = navFileOpsRow(navGamesOwn(row)), kept;', 'names = navFileOpsRow(row), kept;'), ('navOrderStore.get(folder, kept);', ''), ('navOrderStore.aside(folder) ? std::vector<std::string>() : ', ''), ('{ NavGames::goLetter(-1); return false; }', 'return false;')]
 with tempfile.TemporaryDirectory() as t:

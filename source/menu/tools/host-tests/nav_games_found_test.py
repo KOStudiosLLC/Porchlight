@@ -25,7 +25,10 @@ struct Desk : Card {
 	void close() override {}
 	const std::vector<Loose> *was = nullptr;   // the games of a row found before, for a folder that is not read now
 	bool before(const std::string &f, std::vector<Loose> &to) override { if (was) for (const Loose &l : *was) if (l.path.substr(0, std::max<size_t>(1, l.path.rfind('/'))) == f) to.push_back(l); return was; }
-	Is game(const std::string &, const std::string &n) override { for (const char *e : {".nds", ".gba", ".nes"}) if (n.size() > 4 && !strcasecmp(n.c_str() + n.size() - 4, e)) return n[0] == '.' ? Is::None : !strcasecmp(e, ".nds") ? Is::Ds : Is::Other; return Is::None; }
+	Is game(const std::string &f, const std::string &n) override {
+		if (f == "/" && n == "BOOT.NDS") return Is::None;   // (navListing.h startsTheCard)
+		for (const char *e : {".nds", ".gba", ".nes"}) if (n.size() > 4 && !strcasecmp(n.c_str() + n.size() - 4, e)) return n[0] == '.' ? Is::None : !strcasecmp(e, ".nds") ? Is::Ds : Is::Other;
+		return Is::None; }
 };
 static bool same(const Row &a, const Row &b, bool loose) {
 	if (a.base != b.base || a.not_here != b.not_here || a.folders.size() != b.folders.size() || a.opened != b.opened || a.letters.size() != b.letters.size()) return false;
@@ -78,7 +81,9 @@ def g(folder, n, name='Game'): return ['%s/%s %d.nds' % (folder, name, i) for i 
 heap = ['roms/nds/%s %d (USA).nds' % (w, i) for w, n in (('Apple', 20), ('Banana', 15), ('The Cat', 10), ('0559 - Dog', 41), ('7th Egg', 3), ('Zoo', 2), ('Élan', 1), ('ポケット', 2)) for i in range(n)]
 CASES = [
     ('nothing', pack[:4], ''), ('only the console\'s own', ['title/a.nds', '_nds/b.nds', 'hiya/c.nds', 'sys/d.nds'], ''),
-    ('games at the top only', ['A.nds', 'B.nds', '_nds/x.nds', 'Photos/a.jpg'], '/A.nds /B.nds', '/,Photos'), ('at the top and elsewhere', pack + ['A.nds'] + g('roms/nds', 1), '/roms/nds/Game 0.nds', '/roms/nds'),
+    ('games at the top only', ['A.nds', 'B.nds', '_nds/x.nds', 'Photos/a.jpg'], '/A.nds /B.nds', '/,Photos'), ('at the top and elsewhere', pack + ['A.nds'] + g('roms/nds', 1), '/A.nds /roms/nds/Game 0.nds', '/roms/nds'),
+    ('at the top and one folder', ['A.nds'] + g('Games', 2), '/Games=2 /A.nds', '/'), ('at the top and folders under nds', pack + ['A.nds', 'B.nds'] + g('roms/nds/RPG', 3) + g('roms/nds', 1) + g('Mine', 2), '/roms/nds/RPG=3 /Mine=2 /A.nds /B.nds /roms/nds/Game 0.nds', '/roms/nds'),
+    ('a heap at the top', pack + ['Apple %d.nds' % i for i in range(30)] + ['Zoo %d.nds' % i for i in range(20)] + g('roms/nds/New', 2) + g('roms/nds', 1, 'Zebra'), '/roms/nds/New=2 [A 30] [Z 21]', '/roms/nds'),
     ('folders under nds', pack + g('roms/nds/RPG', 3) + g('roms/nds/Puzzle', 2), '/roms/nds/Puzzle=2 /roms/nds/RPG=3', '/roms/nds'),
     ('and loose ones', pack + g('roms/nds/RPG', 3) + g('roms/nds/Puzzle', 2) + g('roms/nds', 1), '/roms/nds/Puzzle=2 /roms/nds/RPG=3 /roms/nds/Game 0.nds', '/roms/nds'),
     ('one folder only', pack + g('roms/nds/RPG', 2), '/roms/nds/RPG/Game 0.nds /roms/nds/RPG/Game 1.nds', '/roms/nds/RPG'),
@@ -93,7 +98,7 @@ CASES = [
     ('forty', pack + g('roms/nds', 40), None), ('a heap', pack + heap + g('roms/nds/New', 2), '/roms/nds/New=2 [A - B 38] [C 10] [D 41] [E - Z 3] [Other 2]'),
     ('empties and others', pack + g('roms/nds/RPG', 1) + g('roms/nds/New', 1) + ['roms/nds/Notes/a.txt', 'roms/nds/Just made/'], '/roms/nds/New=1 /roms/nds/RPG=1', '/roms/nds,Notes'),
     ('nds in nds', pack + g('roms/nds/nds/RPG', 1) + g('roms/nds/New', 1), '/roms/nds/New=1 /roms/nds/nds/RPG=1', '/roms/nds,nds'),
-    ('the top, games in their folders', g('RPG', 1) + g('New', 1) + ['Photos/a.jpg', 'A.nds', 'title/x/y.app'], '/New=1 /RPG=1', '/,Photos'),
+    ('the top, games in their folders', g('RPG', 1) + g('New', 1) + ['Photos/a.jpg', 'A.nds', 'title/x/y.app'], '/New=1 /RPG=1 /A.nds', '/,Photos'),
     ('a folder that is called like a system', pack + g('roms/nds/Mini', 2) + g('roms/nds/RPG', 1) + ['roms/nds/gba/x.gba'], '/roms/nds/Mini=2 /roms/nds/RPG=1 /roms/nds/gba*=1', '/roms/nds'),
     ('very deep', ['a/b/c/d/e/f/g/h/i/x.nds'], ''), ('deep', ['a/b/c/d/x.nds'], '/a/b/c/d/x.nds'),
 ]
@@ -135,8 +140,8 @@ def big(exe, tmp):
     card(c, pack + sorted(names)); got = run(exe, c); n = [int(x.split(']')[0].split(' ')[-1]) for x in got.split('[')[1:]]; assert sum(n) == 2000 and 'BAD' not in got, got[:300]; return len(n)
 CONTROLS = [(None, None), ('&& !p.belowDs', ''), ('(p.filled || passage(p.name.c_str(), !base) || systemOf(p.name.c_str()))', 'true'), ('p.parent == base && (opened[i] || ', 'p.parent == base && (false || '), ('{ open(0); nothing(0); return r; }', '{ open(0); return r; }'), ('if (weight(of) > weight(base)) base = of;', ''), ('std::stable_partition(r.folders', 'if (false) std::stable_partition(r.folders'),
     ('if (top) for (const char *no', 'if (false) for (const char *no'), ("name[0] == '_'", 'false'), ('for (const char *no : {"saves", ', 'for (const char *no : {"savesx", '),
-    ('v.size() == 1 && (!at || !w.places[at].games)', 'v.size() == 1 && false'), ('v.size() == 1 && (!at || !w.places[at].games)', 'v.size() == 1'), ('if (passage(p.name.c_str(), !of)) { self(self, c); continue; }', ''),
-    ('if (i.hidden) return true;', ''), ('if (of) open(of);', 'open(of);'), ('places[places[i].parent].below += places[i].below;', ''), ('(system ? systems : r.folders)', '(system ? r.folders : systems)'),
+    ('v.size() == 1 && !w.places[at].games', 'v.size() == 1 && false'), ('v.size() == 1 && !w.places[at].games', 'v.size() == 1'), ('v.size() == 1 && !w.places[at].games', 'v.size() == 1 && (!at || !w.places[at].games)'), ('if (passage(p.name.c_str(), !of)) { self(self, c); continue; }', ''),
+    ('if (i.hidden) return true;', ''), ('\t\topen(of);', '\t\tif (of) open(of);'), ('places[places[i].parent].below += places[i].below;', ''), ('(system ? systems : r.folders)', '(system ? r.folders : systems)'),
     ('<= (size_t)Page) { doing = Done; return; }', '< 30) { doing = Done; return; }'), ('if (d >= 3 && d <= 4', 'if (d == 9'), ('is != Other && r.letters', 'r.letters'), ('if (got == Card::Got::Refused) unread.push_back(at);', ''), ('{ unread.push_back(at); ++at; if (done()) sum(); }', '{ ++at; if (done()) sum(); }'),
     ('h.u32() != sum(head.data() + Head, first - Head)', 'h.u32() == 0'), ('const uint32_t place = o.s.size();', 'const uint32_t place = o.s.size() - first;'),
     ('size == fileSize && ', ''), ('if (lacks <= 0) continue;', 'continue;'), ('if (w.places[is].games < n)', 'if (false)'), ('if (!e.system) p.ds += lacks;', 'p.ds += lacks;'), ('r.loose.insert(r.loose.end(), was.begin(), was.end());', ''), ('>= most) { cut = true; return true; }', '>= most) return true;'),

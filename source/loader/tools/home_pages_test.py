@@ -18,6 +18,7 @@ body = body.replace('for (;;) {} /* ARM7 is rebooting', 'longjmp(done, 1); /* AR
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#define letArm7Run() ((void)0)
 #define HGA_EXIT_SWITCH 7u
 #define HGA_EXIT_CLOSE 6u
 #include "home_close.h"
