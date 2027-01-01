@@ -50,6 +50,8 @@ pre-existing settings during removal. The package includes version history and a
 
 Home opens over homebrew built with an older library (libnds up to 1.8, and programs made with its start routine, like many BlocksDS ones): the loader did not know the place where such a program says how far memory goes, so Home stayed away and a tap on POWER restarted the console.
 
+A tap on POWER in a DSiWare title or in DSi-mode homebrew no longer waits for a transfer of the SD card that is over. Two notes in the card controller's status stand until a program's driver takes them back, and not every driver does; Home took them for work under way and put the tap off for six seconds or longer.
+
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.
