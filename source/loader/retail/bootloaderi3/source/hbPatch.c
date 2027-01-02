@@ -335,6 +335,33 @@ void hbMemory(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFo
     if (f->again) f->again += mirrorsAside(arm9, to);               /* (alone, such a word is rather a number in a table) */
 }
 
+/* An instruction's constant: eight bits, turned. Not every number is one. */
+static bool constant(uint32_t v, uint32_t *bits)
+{
+    for (uint32_t r = 0; r < 32; r += 2) {
+        const uint32_t b = r ? v << r | v >> (32 - r) : v;
+        if (b < 0x100) { *bits = r << 7 | b; return true; }
+    }
+    return false;
+}
+/* BlocksDS from January 2027 on has its start routine in C. Behind it stands the number its two processors meet by, "BlocksDS", and before that, once:
+ * sub rD, rN, #0xC000, from the end of memory. In DSi mode that is the end of all 16 MB: down to the resident part's start instead. In DS mode the
+ * program ends far below that anyway. */
+static void startInC(const HbImage *m, const HbPlaces *to, HbFound *f)
+{
+    uint32_t down;
+    if (!constant(0x03000000 - to->end, &down)) return;
+    for (uint32_t w = 0; w + 8 <= m->bytes; w += 4) {
+        if (m->at[w / 4] != 0x6B734453 || m->at[w / 4 + 1] != 0x426C6F63) continue;
+        uint32_t at = 0, n = 0;
+        for (uint32_t o = w > 0x400 ? w - 0x400 : 0; o < w; o += 4)
+            if ((m->at[o / 4] & 0xFFF00FFF) == 0xE2400903) { at = o; ++n; }
+        if (n != 1) continue;
+        if (to->twl) m->at[at / 4] = (m->at[at / 4] & 0xFFFFF000) | down;
+        ++f->end9;
+    }
+}
+
 void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFound *f)
 {
     *f = (HbFound){0};
@@ -362,6 +389,7 @@ void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFou
         i[2] = 0x1B000000 | ((to->end9 - (arm9->base + w + 8) - 8) >> 2 & 0xFFFFFF);           /* blne */
         ++f->end9;
     }
+    startInC(arm9, to, f);
     hbMemory(arm9, arm7, to, f);
     f->mail = mail(arm9) + mail(arm7);
     f->waits = waits(arm9, to);

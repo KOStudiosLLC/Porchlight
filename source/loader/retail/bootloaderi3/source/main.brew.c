@@ -275,7 +275,7 @@ int arm7_main(void) {
 	if (held) {
 		brewInstall();
 		const HbImage m9 = { (uint32_t*)arm9.to, arm9.to, arm9.bytes & ~3 }, m7 = { (uint32_t*)arm7.to, arm7.to, arm7.bytes & ~3 };
-		const HbPlaces to = { KEEPER9->handler, KEEPER7->handler, BREW->end9, BREW->vector9, BREW_BASE, BREW->rights9, BREW->side9, (uint32_t*)BREW->side9, BREW->wait9 };
+		const HbPlaces to = { KEEPER9->handler, KEEPER7->handler, BREW->end9, BREW->vector9, BREW_BASE, BREW->rights9, BREW->side9, (uint32_t*)BREW->side9, twl, BREW->wait9 };
 		_Static_assert(BREW_BASE < KPR_BASE && KPR_ARENA_END <= (BREW_BASE & 0xFFFE0000) + 0x20000, "hbPatch.c, ownMap: the region for what is ours");
 		HbFound found;
 		hbPatch(&m9, &m7, &to, &found);

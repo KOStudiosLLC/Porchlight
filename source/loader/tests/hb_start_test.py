@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """hb_start_test.py <new folder>
 Homebrew's start routine says where memory ends. The loader makes that end the resident part's start (bootloaderi3/source/hbPatch.c): in the routine of today's
-libraries, and in the one of libnds up to 1.8 (a number for DSi mode, the step down for DS mode)."""
+libraries, in the one of libnds up to 1.8 (a number for DSi mode, the step down for DS mode), and in BlocksDS's of January 2027, which is in C."""
 from pathlib import Path
 import subprocess, sys
 root = Path(__file__).resolve().parents[1]
@@ -25,6 +25,13 @@ static void older(uint32_t number) {
 }
 static uint32_t goesTo(unsigned i) { return BASE + 4 * i + 8 + (uint32_t)((int32_t)(nine[i] << 8) >> 6); }
 static bool untouched(uint32_t number) { return nine[AT + 2] == 0x12488903 && nine[NUMBER] == number && !f.end9; }
+/* in C: somewhere in the program, sub r2, r2, #0xC000, and behind the routine "BlocksDS" */
+enum { STEP = 0x400 / 4, MARK = 0x700 / 4 };
+static void inC(bool twl) {
+	for (unsigned i = 0; i < N; ++i) nine[i] = seven[i] = 0xE1A00000;
+	nine[STEP] = 0xE2422903; nine[MARK] = 0x6B734453; nine[MARK + 1] = 0x426C6F63; to.twl = twl;
+}
+static uint32_t steps(uint32_t i) { const uint32_t r = (i >> 8 & 15) * 2, b = i & 0xFF; return r ? b >> r | b << (32 - r) : b; }
 int main(void) {
 	to.handler9 = 0x02F71000; to.handler7 = 0x02F6C100; to.end = 0x02F68000; to.end9 = 0x02F68100; to.side9 = 0x02F69000; to.side = side;
 	older(0x02FF0000); run();
@@ -37,7 +44,13 @@ int main(void) {
 	older(0x02FF0000); nine[AT + 3] = 0xE5828000; run(); CHECK(untouched(0x02FF0000));
 	older(0x02FF0000); nine[AT + 2] = 0xE2488903; run();                             /* today's: one step down, always */
 	CHECK(f.end9 == 1 && nine[AT + 2] >> 24 == 0xEB && goesTo(AT + 2) == to.end9 && nine[NUMBER] == 0x02FF0000);
-	puts("PASS the end of memory in today's start routine and in the older one");
+	inC(true); run();
+	CHECK(f.end9 == 1 && nine[STEP] >> 12 == 0xE2422 && 0x03000000 - steps(nine[STEP]) == to.end);
+	inC(false); run(); CHECK(f.end9 == 1 && nine[STEP] == 0xE2422903);               /* DS mode: far below us anyway */
+	inC(true); nine[STEP + 8] = 0xE2433903; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);      /* two of them: which one? */
+	inC(true); nine[MARK + 1] = 0; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);
+	inC(true); nine[STEP] = 0xE1A00000; nine[0x100 / 4] = 0xE2422903; run(); CHECK(!f.end9 && nine[0x100 / 4] == 0xE2422903);    /* too far away to be the routine's */
+	puts("PASS the end of memory in today's start routine, the older one and the one in C");
 }
 '''
 c = out / 'hb_start.c'; c.write_text(code); src = root / 'retail/bootloaderi3/source'

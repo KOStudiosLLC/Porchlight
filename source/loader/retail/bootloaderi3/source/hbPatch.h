@@ -22,6 +22,7 @@ typedef struct HbPlaces {           /* addresses in the resident part */
     uint32_t rights9;               /* code: like vector9, from a stub in the program's fast memory that has opened its protection map; r0 = the map */
     uint32_t side9;                 /* room for HB_SIDE pieces of three instructions */
     uint32_t *side;                 /* the same, where it can be written */
+    bool twl;                       /* the program runs in DSi mode */
     uint32_t wait9;                 /* code: 13 pieces of three instructions, one for each register: waits for the vertical blank, takes a request in it */
 } HbPlaces;
 

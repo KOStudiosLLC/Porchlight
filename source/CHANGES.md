@@ -61,3 +61,5 @@ After such a program was closed in Home, the next one did not start: both screen
 ## Good to know
 - Setup keeps the original TWiLight Menu++ title program on the card and installs a matching Porchlight title program. Removing Porchlight restores the original.
 - Save in each suspended game and close it before changing versions. A different loader or Home image can make suspended games unable to resume.
+
+**2 January 2027.** Home opens over homebrew built with BlocksDS from January 2027 on, whose start routine is written in C: the loader did not find the place where it says how far memory goes.
