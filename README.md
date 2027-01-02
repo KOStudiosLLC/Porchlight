@@ -85,9 +85,9 @@
 </tr>
 </table>
 
-<p align="center"><a href="https://youtu.be/pmqaLfeX2XA"><img src="media/real.jpg" width="720" alt="Watch it on a real DSi: Kirby Super Star Ultra is paused on the top screen, three more paused games lie on the lower one"></a></p>
+<p align="center"><a href="https://youtu.be/7mlE3A82My4"><img src="media/real.jpg" width="720" alt="Watch it on a real DSi: Mario Kart DS and Elite Beat Agents lie paused on the lower screen"></a></p>
 <h3 align="center">On a real DSi, with real games.</h3>
-<p align="center">Eight minutes on YouTube, at real speed.</p>
+<p align="center">Three minutes on YouTube.</p>
 
 > **This is a beta.** Back up your whole SD card before you install it.
 
