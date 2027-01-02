@@ -22,6 +22,7 @@ typedef struct HbPlaces {           /* addresses in the resident part */
     uint32_t rights9;               /* code: like vector9, from a stub in the program's fast memory that has opened its protection map; r0 = the map */
     uint32_t side9;                 /* room for HB_SIDE pieces of three instructions */
     uint32_t *side;                 /* the same, where it can be written */
+    bool twl;                       /* the program runs in DSi mode */
     uint32_t wait9;                 /* code: 13 pieces of three instructions, one for each register: waits for the vertical blank, takes a request in it */
 } HbPlaces;
 
@@ -54,6 +55,8 @@ void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFou
  * False: no such emulator, or not all is found: nothing is changed. Its places (save->hook) go to the pieces at around9 then; was: what stood there. */
 struct BrewSave;
 bool hbSave(const HbImage *arm9, uint32_t around9, struct BrewSave *save, uint32_t was[4]);
+/* Where a program has the two words by which it is told that Home comes (brew7.c), 0: it has none */
+uint32_t hbPause(const HbImage *arm9);
 /* the DSi half of the second processor's program, only if it is held */
 void hbPower(const HbImage *arm7i, HbFound *found);
 #endif

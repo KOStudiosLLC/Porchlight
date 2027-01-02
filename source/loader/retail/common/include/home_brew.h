@@ -48,6 +48,7 @@ typedef struct BrewHeader {
     uint32_t tick9;                         /* a word for the program's handler, in place of handler9, when a save is to be looked after at each vertical blank
                                                (self9.c, brew.s brewTick9): made by the build */
     uint32_t ticks;                         /* 1: it is to be so: set by the boot code */
+    uint32_t pause;                         /* the two words by which the program is told that Home comes (brew7.c), 0: it has none. Set by the boot code */
 } BrewHeader;
 
 /* What a program's card driver reads into one area of memory is noted (home_keeper.h KPR_FILED). */

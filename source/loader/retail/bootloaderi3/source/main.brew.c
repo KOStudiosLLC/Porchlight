@@ -275,7 +275,7 @@ int arm7_main(void) {
 	if (held) {
 		brewInstall();
 		const HbImage m9 = { (uint32_t*)arm9.to, arm9.to, arm9.bytes & ~3 }, m7 = { (uint32_t*)arm7.to, arm7.to, arm7.bytes & ~3 };
-		const HbPlaces to = { KEEPER9->handler, KEEPER7->handler, BREW->end9, BREW->vector9, BREW_BASE, BREW->rights9, BREW->side9, (uint32_t*)BREW->side9, BREW->wait9 };
+		const HbPlaces to = { KEEPER9->handler, KEEPER7->handler, BREW->end9, BREW->vector9, BREW_BASE, BREW->rights9, BREW->side9, (uint32_t*)BREW->side9, twl, BREW->wait9 };
 		_Static_assert(BREW_BASE < KPR_BASE && KPR_ARENA_END <= (BREW_BASE & 0xFFFE0000) + 0x20000, "hbPatch.c, ownMap: the region for what is ours");
 		HbFound found;
 		hbPatch(&m9, &m7, &to, &found);
@@ -286,6 +286,7 @@ int arm7_main(void) {
 		else KEEPER9->vector = found.fault9;
 		if (held && arm7i.bytes) hbPower(&(const HbImage){ (uint32_t*)arm7i.to, arm7i.to, arm7i.bytes & ~3 }, &found);
 		BREW->table9 = found.irq9;
+		if (held) BREW->pause = hbPause(&m9);
 		if (!held) {                            /* as it is in its file, and nobody at the end of memory */
 			fileRead((char*)arm9.to, &file, arm9.from, arm9.bytes);
 			fileRead((char*)arm7.to, &file, arm7.from, arm7.bytes);

@@ -32,6 +32,8 @@ brewTaken9:     .word 0, 0
                 .word brewFiled
                 .word brewTickGame
 brewTicks9:     .word 0
+	.global brewPause
+brewPause:      .word 0
 
 @ In place of the program's entry: no caches, no protection unit, interrupts off. The hold's entry goes to the BIOS's
 @ interrupt pointer in the DTCM, wherever the program puts that later: its contents stay. Until the program has a handler

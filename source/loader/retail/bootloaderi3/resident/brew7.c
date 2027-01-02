@@ -89,7 +89,7 @@ static void restart(void) {
 #define SD_BAD    0x807F                        /* its status: an answer that did not come, or was wrong */
 #define SD_LOST   0xC4388000u                   /* the card's own word that it could not keep something: said once, in whichever answer comes next */
 #define SD_BUSY   TMIO_STAT1_CMD_BUSY
-static struct { u32 seq, at, late, said; u8 out, fed; } work __attribute__((aligned(32)));   /* said: all its answers since the last command with data */
+static struct { u32 seq, at, late, said; u8 out, fed, tap; } work;   /* said: all its answers since the last command with data */
 static u32 answer(void) { return sdmmc_read16(REG_SDRESP0) | (u32)sdmmc_read16(REG_SDRESP1) << 16; }
 static void command(u32 what, u32 about) {
 	sdmmc_write16(REG_SDSTATUS0, 0);
@@ -167,7 +167,7 @@ static bool saveFrame(void) {
 		}
 		if (work.out) return true;
 	}
-	if (seq == brewDone.seq || ((volatile HsvLink*)HSV_LINK_BASE)->a7.phase == HSV_A7_REQUEST) return true;     /* (Home comes: nothing more is begun) */
+	if (seq == brewDone.seq || ((volatile HsvLink*)KPR_LINK)->a7.phase == HSV_A7_REQUEST) return true;     /* (Home comes: nothing more is begun) */
 	if (!cardReady()) {
 		if (++work.late > PATIENCE) through(1);
 		return true;
@@ -202,11 +202,35 @@ static void switchOff(void) {
 	for (u32 n = 0; n < 2000 && !cardReady(); n++) swiDelay(0x400);         /* what the card has taken it puts away, for at most some tenths of a second */
 	for (;;) { writePowerManagement(PM_CONTROL_REG, PM_SYSTEM_PWR); swiDelay(64); }
 }
+/* A program may ask to be told before it is held (README.md, "For homebrew"): one that has the sound processor at work, or the speakers at the other
+ * rate, leaves Home without sound, and only the program itself can put that away and set it up again. Two words of its own: [0] not 0: Home is coming,
+ * 0: it is over; [1] not 0: it is ready. The tap is kept here until then, so that nothing of the visit has begun yet. The program has so many pictures
+ * for it, counted in [0]: one that is loading something does not look, and Home comes all the same. */
+#define PAUSE_PICTURES 20u
+extern volatile u32* volatile brewPause;        /* brew.s */
+static void tapFrame(void) {
+	volatile HsvLink* const L = (volatile HsvLink*)KPR_LINK;
+	volatile HsvA7Private* P = &L->a7p;
+	__asm__ ("" : "+r"(P));                         /* one address for all of them: there is little room here */
+	volatile u32* const words = brewPause;
+	if (!words || L->a7.magic != HSV_LINK_MAGIC) return;
+	work.tap |= P->powerPending;
+	P->powerPending = 0;
+	if (!P->powerAllowed) work.tap = 0;
+	if (work.tap) {
+		const u32 pictures = words[0] + 1;
+		words[0] = pictures;
+		if (pictures < PAUSE_PICTURES && !words[1]) return;
+		P->powerPending = work.tap;
+		work.tap = 0;
+	} else if (!P->pending && L->a9.phase != HSV_A9_IN_SESSION) words[0] = 0;
+}
 static bool frame7(bool off) {
 	static u16 waited;
 	if (off && brewSave.kind && brewSave.bytes) brewDone.off = 1;
 	if (off) return brewDone.off;
 	brewDone.pictures = brewDone.pictures + 1;
+	tapFrame();
 	if (brewDone.off && ++waited > OFF_FRAMES) switchOff();
 	return saveFrame();
 }

@@ -335,6 +335,62 @@ void hbMemory(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFo
     if (f->again) f->again += mirrorsAside(arm9, to);               /* (alone, such a word is rather a number in a table) */
 }
 
+/* An instruction's constant: eight bits, turned. Not every number is one. */
+static bool constant(uint32_t v, uint32_t *bits)
+{
+    for (uint32_t r = 0; r < 32; r += 2) {
+        const uint32_t b = r ? v << r | v >> (32 - r) : v;
+        if (b < 0x100) { *bits = r << 7 | b; return true; }
+    }
+    return false;
+}
+/* BlocksDS from January 2027 on has its start routine in C. Once in it: sub rD, rN, #0xC000, from the end of memory. In DSi mode that is the end of all
+ * 16 MB: down to the resident part's start instead. In DS mode the program ends far below that anyway. Where the routine is, one of two things says:
+ * behind it stands the number its two processors meet by, "BlocksDS"; or, in the builds that do not have it, the routine itself chooses between the three
+ * ends there are, right before the step: mov rX, #0x03000000; mov(ne) rX, #0x02800000; mov(eq) rX, #0x02400000. */
+#define ROUTINE 0x400u
+static bool chooses(const HbImage *m, uint32_t step)
+{
+    uint32_t ends = 0;
+    for (uint32_t o = step > ROUTINE ? step - ROUTINE : 0; o < step; o += 4) {
+        const uint32_t i = m->at[o / 4];
+        if ((i & 0x0FFF0000) != 0x03A00000 || i >> 28 == 15) continue;
+        const uint32_t v = number(i);
+        ends |= v == 0x03000000 ? 1 : v == 0x02800000 ? 2 : v == 0x02400000 ? 4 : 0;
+    }
+    return ends == 7;
+}
+static void startInC(const HbImage *m, const HbPlaces *to, HbFound *f)
+{
+    uint32_t down, last = 0;
+    const bool other = f->end9;                 /* it has one of the older routines: then such numbers are somebody else's */
+    if (!constant(0x03000000 - to->end, &down)) return;
+    for (uint32_t w = 0; w + 4 <= m->bytes; w += 4) {
+        if ((m->at[w / 4] & 0xFFF00FFF) != 0xE2400903) continue;
+        const uint32_t before = last;
+        last = w + 4;
+        bool its = false, two = before && w + 4 - before < ROUTINE;
+        for (uint32_t o = w + 4; o < w + 4 + ROUTINE && o + 8 <= m->bytes && !two; o += 4) {
+            two = (m->at[o / 4] & 0xFFF00FFF) == 0xE2400903;
+            if (m->at[o / 4] == 0x6B734453 && m->at[o / 4 + 1] == 0x426C6F63) { its = true; break; }
+        }
+        if (two || (!its && (other || !chooses(m, w)))) continue;
+        if (to->twl) m->at[w / 4] = (m->at[w / 4] & 0xFFFFF000) | down;
+        ++f->end9;
+    }
+}
+
+uint32_t hbPause(const HbImage *m)
+{
+    static const uint32_t tag[10] = { 0x454D4F48, 0x5541502D, 0x412D4553, 0x44454B53 };    /* "HOME-PAUSE-ASKED"; the rest is 0 */
+    for (uint32_t w = -m->base & 31; w + 64 <= m->bytes; w += 32) {
+        uint32_t n = 0;
+        while (n < 10 && m->at[w / 4 + n] == tag[n]) ++n;
+        if (n == 10) return m->base + w + 32;
+    }
+    return 0;
+}
+
 void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFound *f)
 {
     *f = (HbFound){0};
@@ -362,6 +418,7 @@ void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFou
         i[2] = 0x1B000000 | ((to->end9 - (arm9->base + w + 8) - 8) >> 2 & 0xFFFFFF);           /* blne */
         ++f->end9;
     }
+    startInC(arm9, to, f);
     hbMemory(arm9, arm7, to, f);
     f->mail = mail(arm9) + mail(arm7);
     f->waits = waits(arm9, to);
