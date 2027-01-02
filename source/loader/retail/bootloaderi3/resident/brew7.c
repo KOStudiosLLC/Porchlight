@@ -167,7 +167,7 @@ static bool saveFrame(void) {
 		}
 		if (work.out) return true;
 	}
-	if (seq == brewDone.seq || ((volatile HsvLink*)HSV_LINK_BASE)->a7.phase == HSV_A7_REQUEST) return true;     /* (Home comes: nothing more is begun) */
+	if (seq == brewDone.seq || ((volatile HsvLink*)KPR_LINK)->a7.phase == HSV_A7_REQUEST) return true;     /* (Home comes: nothing more is begun) */
 	if (!cardReady()) {
 		if (++work.late > PATIENCE) through(1);
 		return true;
