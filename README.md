@@ -85,7 +85,7 @@
 </tr>
 </table>
 
-<p align="center"><a href="https://youtu.be/7mlE3A82My4"><img src="media/real.jpg" width="720" alt="Watch it on a real DSi: Mario Kart DS and Elite Beat Agents lie paused on the lower screen"></a></p>
+<p align="center"><a href="https://youtu.be/7mlE3A82My4"><img src="media/real.jpg" width="720" alt="Watch it on a real DSi: Elite Beat Agents is on the upper screen, Mario Kart DS and Pokémon Platinum lie paused on the lower one"></a></p>
 <h3 align="center">On a real DSi, with real games.</h3>
 <p align="center">Three minutes on YouTube.</p>
 
