@@ -55,6 +55,8 @@ void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFou
  * False: no such emulator, or not all is found: nothing is changed. Its places (save->hook) go to the pieces at around9 then; was: what stood there. */
 struct BrewSave;
 bool hbSave(const HbImage *arm9, uint32_t around9, struct BrewSave *save, uint32_t was[4]);
+/* Where a program has the two words by which it is told that Home comes (brew7.c), 0: it has none */
+uint32_t hbPause(const HbImage *arm9);
 /* the DSi half of the second processor's program, only if it is held */
 void hbPower(const HbImage *arm7i, HbFound *found);
 #endif

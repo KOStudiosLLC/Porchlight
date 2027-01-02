@@ -34,6 +34,24 @@ For the zip that people copy to the card by hand, unpack the Python download and
 
 To bundle Python on a supported computer, see `desktop/release/pack_program.py`. It takes PyInstaller, NumPy, Pillow, lz4 and pypdfium2 from the folder you name.
 
+## For homebrew
+
+Home opens over a homebrew program in DSi mode and plays its sounds through the DSi's sound processor. It borrows that only if the program has left everything as the console starts with it: the sound processor off, its memory (blocks B and C) with the first processor, the address windows of those blocks as the official header has them (`MBK7 = 0x07C03740`, `MBK8 = 0x07403700`) and the speakers at 32 kHz with the whole mix on the ordinary channels (`SNDEXTCNT = 0x8008` or `0x800F`). Otherwise Home opens without sound.
+
+A program that needs the sound processor or the other rate for itself can ask to be told before it is held. It has this block in its first processor's binary, on a boundary of 32 bytes:
+
+```c
+struct __attribute__((aligned(32))) {
+    char     tag[16];           /* "HOME-PAUSE-ASKED", without an end */
+    uint32_t zero[4];           /* 0 */
+    volatile uint32_t ask;      /* not 0: Home is about to come. 0: nobody is there, or the visit is over */
+    volatile uint32_t answer;   /* the program's: not 0, it is ready */
+    uint32_t pad[6];
+} notice = { "HOME-PAUSE-ASKED" };
+```
+
+Once in every picture the program looks at `ask`, through an address that is not cached. When it is no longer 0, the program puts away what it has of the above and sets `answer`. Home waits 20 pictures for that and comes then all the same. When `ask` is 0 again, the program clears `answer` and sets everything up as it was. Without Porchlight nobody ever writes there.
+
 ## Updates
 `menu/updates` is the program that fetches a new version over Wi-Fi. `build/updates-page` names the page it asks, and `menu/romsel_dsimenutheme/arm9/source/porchlight/porchKeys.h` holds the public halves of the keys it trusts.
 The DSi asks that page for a file and sends nothing about the person, the console or the games.

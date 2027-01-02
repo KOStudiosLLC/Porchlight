@@ -362,6 +362,17 @@ static void startInC(const HbImage *m, const HbPlaces *to, HbFound *f)
     }
 }
 
+uint32_t hbPause(const HbImage *m)
+{
+    static const uint32_t tag[10] = { 0x454D4F48, 0x5541502D, 0x412D4553, 0x44454B53 };    /* "HOME-PAUSE-ASKED"; the rest is 0 */
+    for (uint32_t w = -m->base & 31; w + 64 <= m->bytes; w += 32) {
+        uint32_t n = 0;
+        while (n < 10 && m->at[w / 4 + n] == tag[n]) ++n;
+        if (n == 10) return m->base + w + 32;
+    }
+    return 0;
+}
+
 void hbPatch(const HbImage *arm9, const HbImage *arm7, const HbPlaces *to, HbFound *f)
 {
     *f = (HbFound){0};

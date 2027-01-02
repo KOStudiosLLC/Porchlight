@@ -345,8 +345,8 @@ static void frame(void) {
 		REG_IE |= IRQ_IPC_SYNC;
 	}
 	if (OWN_CARD) cardWatch();
-	if (ce7.frame && ce7.frame(false)) cardOurs();
 	homeGuestPowerFrame(true, !(REG_EXTKEYINPUT & BIT(7)), true);
+	if (ce7.frame && ce7.frame(false)) cardOurs();              /* (behind the line above: it may keep a tap back, brew7.c) */
 	chipWatch();
 	/* five seconds with the first processor taking no interrupt: the unmodified console's answer to a tap */
 	if (homeGuestCloseDue() && !(homeGuestSaveTimer() & ~HSV_SAVE_LOST) && !*ce7.readOngoing) leave(NULL, KPR_WAY_BACK, NULL);

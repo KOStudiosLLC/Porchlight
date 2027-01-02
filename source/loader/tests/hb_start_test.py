@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """hb_start_test.py <new folder>
 Homebrew's start routine says where memory ends. The loader makes that end the resident part's start (bootloaderi3/source/hbPatch.c): in the routine of today's
-libraries, in the one of libnds up to 1.8 (a number for DSi mode, the step down for DS mode), and in BlocksDS's of January 2027, which is in C."""
+libraries, in the one of libnds up to 1.8 (a number for DSi mode, the step down for DS mode), and in BlocksDS's of January 2027, which is in C. And a program
+that asks to be told before it is held (README.md, "For homebrew") is found."""
 from pathlib import Path
 import subprocess, sys
 root = Path(__file__).resolve().parents[1]
@@ -32,6 +33,7 @@ static void inC(bool twl) {
 	nine[STEP] = 0xE2422903; nine[MARK] = 0x6B734453; nine[MARK + 1] = 0x426C6F63; to.twl = twl;
 }
 static uint32_t steps(uint32_t i) { const uint32_t r = (i >> 8 & 15) * 2, b = i & 0xFF; return r ? b >> r | b << (32 - r) : b; }
+static uint32_t pause(uint32_t base) { HbImage a = { nine, base, sizeof nine }; return hbPause(&a); }
 int main(void) {
 	to.handler9 = 0x02F71000; to.handler7 = 0x02F6C100; to.end = 0x02F68000; to.end9 = 0x02F68100; to.side9 = 0x02F69000; to.side = side;
 	older(0x02FF0000); run();
@@ -50,7 +52,15 @@ int main(void) {
 	inC(true); nine[STEP + 8] = 0xE2433903; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);      /* two of them: which one? */
 	inC(true); nine[MARK + 1] = 0; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);
 	inC(true); nine[STEP] = 0xE1A00000; nine[0x100 / 4] = 0xE2422903; run(); CHECK(!f.end9 && nine[0x100 / 4] == 0xE2422903);    /* too far away to be the routine's */
-	puts("PASS the end of memory in today's start routine, the older one and the one in C");
+	{
+		static const uint32_t tag[4] = { 0x454D4F48, 0x5541502D, 0x412D4553, 0x44454B53 };
+		inC(true); CHECK(!pause(BASE));
+		memcpy(&nine[0x200 / 4], tag, sizeof tag); CHECK(!pause(BASE));              /* the letters alone: it is somebody's text */
+		memset(&nine[0x210 / 4], 0, 0x30); CHECK(pause(BASE) == BASE + 0x220);
+		CHECK(!pause(BASE + 4));                                                    /* not at a whole line of the cache */
+		nine[0x220 / 4] = 1; CHECK(!pause(BASE));
+	}
+	puts("PASS the end of memory in today's start routine, the older one and the one in C; the program that asks to be told");
 }
 '''
 c = out / 'hb_start.c'; c.write_text(code); src = root / 'retail/bootloaderi3/source'
