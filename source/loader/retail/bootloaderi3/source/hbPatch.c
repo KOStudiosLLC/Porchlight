@@ -344,20 +344,38 @@ static bool constant(uint32_t v, uint32_t *bits)
     }
     return false;
 }
-/* BlocksDS from January 2027 on has its start routine in C. Behind it stands the number its two processors meet by, "BlocksDS", and before that, once:
- * sub rD, rN, #0xC000, from the end of memory. In DSi mode that is the end of all 16 MB: down to the resident part's start instead. In DS mode the
- * program ends far below that anyway. */
+/* BlocksDS from January 2027 on has its start routine in C. Once in it: sub rD, rN, #0xC000, from the end of memory. In DSi mode that is the end of all
+ * 16 MB: down to the resident part's start instead. In DS mode the program ends far below that anyway. Where the routine is, one of two things says:
+ * behind it stands the number its two processors meet by, "BlocksDS"; or, in the builds that do not have it, the routine itself chooses between the three
+ * ends there are, right before the step: mov rX, #0x03000000; mov(ne) rX, #0x02800000; mov(eq) rX, #0x02400000. */
+#define ROUTINE 0x400u
+static bool chooses(const HbImage *m, uint32_t step)
+{
+    uint32_t ends = 0;
+    for (uint32_t o = step > ROUTINE ? step - ROUTINE : 0; o < step; o += 4) {
+        const uint32_t i = m->at[o / 4];
+        if ((i & 0x0FFF0000) != 0x03A00000 || i >> 28 == 15) continue;
+        const uint32_t v = number(i);
+        ends |= v == 0x03000000 ? 1 : v == 0x02800000 ? 2 : v == 0x02400000 ? 4 : 0;
+    }
+    return ends == 7;
+}
 static void startInC(const HbImage *m, const HbPlaces *to, HbFound *f)
 {
-    uint32_t down;
+    uint32_t down, last = 0;
+    const bool other = f->end9;                 /* it has one of the older routines: then such numbers are somebody else's */
     if (!constant(0x03000000 - to->end, &down)) return;
-    for (uint32_t w = 0; w + 8 <= m->bytes; w += 4) {
-        if (m->at[w / 4] != 0x6B734453 || m->at[w / 4 + 1] != 0x426C6F63) continue;
-        uint32_t at = 0, n = 0;
-        for (uint32_t o = w > 0x400 ? w - 0x400 : 0; o < w; o += 4)
-            if ((m->at[o / 4] & 0xFFF00FFF) == 0xE2400903) { at = o; ++n; }
-        if (n != 1) continue;
-        if (to->twl) m->at[at / 4] = (m->at[at / 4] & 0xFFFFF000) | down;
+    for (uint32_t w = 0; w + 4 <= m->bytes; w += 4) {
+        if ((m->at[w / 4] & 0xFFF00FFF) != 0xE2400903) continue;
+        const uint32_t before = last;
+        last = w + 4;
+        bool its = false, two = before && w + 4 - before < ROUTINE;
+        for (uint32_t o = w + 4; o < w + 4 + ROUTINE && o + 8 <= m->bytes && !two; o += 4) {
+            two = (m->at[o / 4] & 0xFFF00FFF) == 0xE2400903;
+            if (m->at[o / 4] == 0x6B734453 && m->at[o / 4 + 1] == 0x426C6F63) { its = true; break; }
+        }
+        if (two || (!its && (other || !chooses(m, w)))) continue;
+        if (to->twl) m->at[w / 4] = (m->at[w / 4] & 0xFFFFF000) | down;
         ++f->end9;
     }
 }

@@ -32,6 +32,10 @@ static void inC(bool twl) {
 	for (unsigned i = 0; i < N; ++i) nine[i] = seven[i] = 0xE1A00000;
 	nine[STEP] = 0xE2422903; nine[MARK] = 0x6B734453; nine[MARK + 1] = 0x426C6F63; to.twl = twl;
 }
+static void chooses(bool twl) {
+	inC(twl); nine[MARK] = nine[MARK + 1] = 0xE1A00000;
+	nine[STEP - 60] = 0xE3A01403; nine[STEP - 55] = 0x13A0150A; nine[STEP - 50] = 0x03A01509;
+}
 static uint32_t steps(uint32_t i) { const uint32_t r = (i >> 8 & 15) * 2, b = i & 0xFF; return r ? b >> r | b << (32 - r) : b; }
 static uint32_t pause(uint32_t base) { HbImage a = { nine, base, sizeof nine }; return hbPause(&a); }
 int main(void) {
@@ -51,6 +55,15 @@ int main(void) {
 	inC(false); run(); CHECK(f.end9 == 1 && nine[STEP] == 0xE2422903);               /* DS mode: far below us anyway */
 	inC(true); nine[STEP + 8] = 0xE2433903; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);      /* two of them: which one? */
 	inC(true); nine[MARK + 1] = 0; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);
+	/* the same routine without that number: it is the one that chooses between the three ends of memory (RoBrew) */
+	chooses(true); run();
+	CHECK(f.end9 == 1 && nine[STEP] >> 12 == 0xE2422 && 0x03000000 - steps(nine[STEP]) == to.end);
+	chooses(false); run(); CHECK(f.end9 == 1 && nine[STEP] == 0xE2422903);
+	for (unsigned i = 0; i < 3; ++i) { chooses(true); nine[STEP - 60 + 5 * i] = 0xE1A00000; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903); }
+	chooses(true); nine[STEP + 8] = 0xE2433903; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);
+	chooses(true); nine[STEP - 8] = 0xE2433903; run(); CHECK(!f.end9 && nine[STEP] == 0xE2422903);
+	chooses(true); nine[4] = 0xE2488903; run();     /* today's routine in the same program: that one, and nothing else */
+	CHECK(f.end9 == 1 && goesTo(4) == to.end9 && nine[STEP] == 0xE2422903);
 	inC(true); nine[STEP] = 0xE1A00000; nine[0x100 / 4] = 0xE2422903; run(); CHECK(!f.end9 && nine[0x100 / 4] == 0xE2422903);    /* too far away to be the routine's */
 	{
 		static const uint32_t tag[4] = { 0x454D4F48, 0x5541502D, 0x412D4553, 0x44454B53 };
