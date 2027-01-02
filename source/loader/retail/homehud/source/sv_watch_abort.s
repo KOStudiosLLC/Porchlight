@@ -56,9 +56,8 @@ hsvWatchAbort:
 #ifndef KPR_PART
 	bic   r11, sp, #1
 #else
-	bic   r11, sp, #3
-	bic   r0, r11, #31
-	mcr   p15, 0, r0, c7, c6, 1      @ (written with the caches off: a homebrew program's map may have this place cached)
+	bic   r11, sp, #3                @ (the console's code stores these four words before it turns the unit off: where a homebrew program's map
+                                     @ has this place cached, as the newest BlocksDS does, they are in the cache and nowhere else. Never drop that line)
 #endif
 	ldr   r0, [r11, #8]
 	str   r0, [r12, #48]             @ the game's r12, beside r0-r11
